@@ -1,0 +1,195 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Archery Range | Bluegrass Pixel Co.</title><meta name="description" content="Play Archery Range free in your browser. A quick game from Bluegrass Pixel Co. in Frankfort, KY."><meta name="theme-color" content="#0d2a1d"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2313341f'/%3E%3Crect x='3' y='3' width='4' height='4' fill='%23ffd23f'/%3E%3Crect x='9' y='3' width='4' height='4' fill='%235cbf3a'/%3E%3Crect x='3' y='9' width='4' height='4' fill='%235cbf3a'/%3E%3Crect x='9' y='9' width='4' height='4' fill='%23ffd23f'/%3E%3C/svg%3E"></head><body>
+<script>/* shared helpers for the Metro Blocks sports mini games */
+(()=>{
+const MG=window.MG={W:640,H:360,keys:{},pts:new Map(),mouse:{x:320,y:180},h:{},e:{},btns:[],tap:null,playing:false,t:0,id:'',accent:'#f2b630'};
+const css=`html,body{margin:0;height:100%;background:#0b1018;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:ui-monospace,Menlo,Consolas,monospace;color:#fff}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+canvas{display:block;background:#000;touch-action:none}
+button{font-family:inherit}
+#bar{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:6px}
+#bar button{background:rgba(0,0,0,.65);color:#fff;border:1px solid #fff6;border-radius:6px;padding:7px 11px;font-weight:700;font-size:12px;cursor:pointer}
+#ov{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:rgba(5,8,14,.84)}
+#ov[hidden]{display:none}
+.card{max-width:min(430px,90vw);text-align:center;padding:16px 20px;border:2px solid var(--a);border-radius:10px;background:#101828}
+.card h1{margin:0 0 6px;font-size:22px;color:var(--a);letter-spacing:.06em}
+.card p{margin:6px 0;font-size:13px;line-height:1.45;color:#cfd6e4}
+.card .st{font-size:30px;color:#ffd34d;letter-spacing:.2em;margin:4px 0}
+.card button{margin:8px 5px 0;padding:10px 18px;font-weight:700;font-size:14px;border-radius:6px;border:0;background:var(--a);color:#111;cursor:pointer}
+.card button.s{background:#2a3550;color:#fff}`;
+const inFrame=window.parent!==window;
+const post=m=>{try{parent.postMessage(m,'*')}catch(e){}};
+MG.clamp=(v,a,b)=>v<a?a:v>b?b:v;
+MG.rnd=(a,b)=>a+Math.random()*(b-a);
+MG.pick=a=>a[Math.floor(Math.random()*a.length)];
+let ac=null;
+MG.beep=(f=440,d=.08,type='square',v=.05)=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=f;gn.gain.value=v;gn.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(gn);gn.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+MG.text=(g,s,x,y,sz=12,col='#fff',al='left')=>{g.font='700 '+sz+'px ui-monospace,Menlo,Consolas,monospace';g.textAlign=al;g.fillStyle='rgba(0,0,0,.6)';g.fillText(s,x+1,y+1);g.fillStyle=col;g.fillText(s,x,y);g.textAlign='left'};
+MG.inBtn=(x,y)=>MG.btns.some(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
+const heldBtn=b=>{if(b.keys&&b.keys.some(k=>MG.keys[k]))return true;for(const q of MG.pts.values())if(q.x>=b.x&&q.x<=b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h)return true;return false};
+MG.drawBtns=g=>{
+  for(const b of MG.btns){
+    if(b.hide)continue;
+    g.fillStyle=MG.h[b.id]?'rgba(255,255,255,.45)':'rgba(255,255,255,.17)';g.fillRect(b.x,b.y,b.w,b.h);
+    g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1;g.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1);
+    if(b.label)MG.text(g,b.label,b.x+b.w/2,b.y+b.h/2+4,b.sz||11,'#fff','center');
+  }
+};
+/* pull-back / keyboard aimer: calls o.fire(angle,power 0..1) */
+MG.aimer=o=>{
+  const a=Object.assign({ang:0,pow:0,min:-Math.PI,max:Math.PI,maxPull:120,zone:()=>true,rot:{dec:['arrowleft','a'],inc:['arrowright','d']},rate:1.2,drag:false,charging:false,dir:1,enabled:true,fire(){}},o);
+  a.update=dt=>{
+    let p=null;
+    for(const q of MG.pts.values())if(!q.btn&&a.zone(q.sx,q.sy)){p=q;break}
+    if(p&&a.enabled){
+      a.drag=true;const vx=p.sx-p.x,vy=p.sy-p.y,l=Math.hypot(vx,vy);
+      if(l>6){a.ang=MG.clamp(Math.atan2(vy,vx),a.min,a.max);a.pow=Math.min(1,l/a.maxPull)}else a.pow=0;
+    }else if(a.drag){a.drag=false;const pw=a.pow;a.pow=0;if(pw>.08&&a.enabled)a.fire(a.ang,pw)}
+    if(!a.drag){
+      const k=MG.keys;
+      if(a.rot.dec.some(x=>k[x]))a.ang=MG.clamp(a.ang-a.rate*dt,a.min,a.max);
+      if(a.rot.inc.some(x=>k[x]))a.ang=MG.clamp(a.ang+a.rate*dt,a.min,a.max);
+      if(k[' ']&&a.enabled){a.charging=true;a.pow+=a.dir*dt*1.15;if(a.pow>=1){a.pow=1;a.dir=-1}if(a.pow<=0){a.pow=0;a.dir=1}}
+      else if(a.charging){a.charging=false;const pw=a.pow;a.pow=0;a.dir=1;if(pw>.05&&a.enabled)a.fire(a.ang,pw)}
+    }
+  };
+  return a;
+};
+MG.setup=o=>{
+  MG.id=o.id;MG.accent=o.accent||'#f2b630';MG.title=o.title;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  const mv=document.createElement('meta');mv.name='viewport';mv.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';document.head.appendChild(mv);
+  document.title=o.title;document.documentElement.style.setProperty('--a',MG.accent);
+  const w=document.createElement('div');w.id='wrap';
+  const cv=document.createElement('canvas');cv.width=MG.W;cv.height=MG.H;w.appendChild(cv);document.body.appendChild(w);
+  const bar=document.createElement('div');bar.id='bar';document.body.appendChild(bar);
+  const sq=document.createElement('button');sq.id='sq';sq.textContent='Save & quit';sq.hidden=true;sq.onclick=()=>MG.saveQuit();bar.appendChild(sq);
+  const bk=document.createElement('button');bk.id='back';bk.textContent=inFrame?'✕ City':'← More games';bk.onclick=()=>MG.exit();bar.appendChild(bk);
+  const ov=document.createElement('div');ov.id='ov';document.body.appendChild(ov);
+  MG.cv=cv;MG.g=cv.getContext('2d');MG.ov=ov;MG.o=o;
+  const fit=()=>{const s=Math.min(innerWidth/MG.W,innerHeight/MG.H);cv.style.width=MG.W*s+'px';cv.style.height=MG.H*s+'px'};
+  addEventListener('resize',fit);fit();
+  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*MG.W/r.width,y:(e.clientY-r.top)*MG.H/r.height}};
+  cv.addEventListener('pointerdown',e=>{
+    e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    const p=pos(e);p.sx=p.x;p.sy=p.y;p.btn=MG.inBtn(p.x,p.y);MG.pts.set(e.pointerId,p);MG.mouse={x:p.x,y:p.y};
+    if(!p.btn)MG.tap={x:p.x,y:p.y};
+  });
+  cv.addEventListener('pointermove',e=>{const p=pos(e);MG.mouse={x:p.x,y:p.y};const q=MG.pts.get(e.pointerId);if(q){q.x=p.x;q.y=p.y}});
+  const up=e=>{MG.pts.delete(e.pointerId)};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',up);
+  addEventListener('keydown',e=>{
+    const k=e.key.toLowerCase();
+    if(k==='escape'){MG.exit();return}
+    if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
+    MG.keys[k]=true;
+  });
+  addEventListener('keyup',e=>{MG.keys[e.key.toLowerCase()]=false});
+  addEventListener('blur',()=>{MG.keys={}});
+  MG.intro();
+  return MG.g;
+};
+const KEY=()=>'mbmini.'+MG.id;
+MG.checkpoint=o=>{MG.cp=o};
+MG.loadSave=()=>{try{const s=localStorage.getItem(KEY());return s?JSON.parse(s):null}catch(e){return null}};
+MG.clearSave=()=>{try{localStorage.removeItem(KEY())}catch(e){}};
+MG.saveQuit=()=>{if(MG.cp){try{localStorage.setItem(KEY(),JSON.stringify(MG.cp))}catch(e){}}MG.exit()};
+MG.exit=()=>{if(inFrame)post({t:'exit'});else location.href='/#minis'};
+MG.intro=()=>{
+  const o=MG.o;MG.stop();
+  MG.ov.hidden=false;
+  const sv=MG.loadSave();
+  MG.ov.innerHTML='<div class="card"><h1>'+o.title+'</h1><p>'+o.how+'</p>'+(sv?'<button id="cont">CONTINUE</button><button class="s" id="go">New game</button>':'<button id="go">PLAY</button>')+''+(inFrame?'<button class="s" id="bk2">Back to the city</button>':'')+'</div>';
+  MG.ov.querySelector('#go').onclick=()=>{MG.clearSave();MG.cp=null;MG.ov.hidden=true;MG.keys={};MG.pts.clear();MG.start()};
+  const ct=MG.ov.querySelector('#cont');if(ct)ct.onclick=()=>{MG.ov.hidden=true;MG.keys={};MG.pts.clear();MG.cp=sv;MG.start(sv)};
+  const b=MG.ov.querySelector('#bk2');if(b)b.onclick=()=>MG.exit();
+  if(MG.drawIdle)MG.drawIdle(MG.g);
+};
+MG.run=fn=>{
+  MG.fn=fn;MG.playing=true;{const s=document.getElementById('sq');if(s)s.hidden=false}MG.last=performance.now();
+  const loop=now=>{
+    MG.raf=0;if(!MG.playing)return;
+    const dt=Math.min(.05,(now-MG.last)/1000);MG.last=now;MG.t+=dt;
+    for(const b of MG.btns){const hd=heldBtn(b);MG.e[b.id]=hd&&!MG.h[b.id];MG.h[b.id]=hd}
+    MG.fn(dt,MG.g);MG.tap=null;
+    if(MG.playing)MG.raf=requestAnimationFrame(loop);
+  };
+  if(!MG.raf)MG.raf=requestAnimationFrame(loop);
+};
+MG.stop=()=>{MG.playing=false;{const s=document.getElementById('sq');if(s)s.hidden=true}if(MG.raf){cancelAnimationFrame(MG.raf);MG.raf=0}};
+MG.end=(stars,head,msg)=>{
+  MG.stop();MG.clearSave();MG.cp=null;stars=MG.clamp(stars|0,0,3);
+  post({t:'reward',game:MG.id,stars});
+  const pay=[0,400,700,1000][stars];
+  setTimeout(()=>{
+    MG.ov.hidden=false;
+    MG.ov.innerHTML='<div class="card"><h1>'+head+'</h1><div class="st">'+'★'.repeat(stars)+'<span style="color:#444">'+'★'.repeat(3-stars)+'</span></div><p>'+msg+'</p>'+(inFrame?(pay?'<p>City earnings: <b>$'+pay+'</b></p>':'<p>Not completed: no payout.</p>'):'')+'<button id="again">Play again</button>'+(inFrame?'<button class="s" id="bk2">Back to the city</button>':'')+'</div>';
+    MG.ov.querySelector('#again').onclick=()=>{MG.clearSave();MG.ov.hidden=true;MG.keys={};MG.pts.clear();MG.start()};
+    const b=MG.ov.querySelector('#bk2');if(b)b.onclick=()=>MG.exit();
+  },900);
+};
+})();
+</script>
+<script>
+const g=MG.setup({id:'archery',title:'ARCHERY RANGE',accent:'#e8d070',
+ how:'6 arrows at the target. Move the mouse / drag your finger (or use the arrow keys) to aim. <b>Hold</b> click, touch or <b>Space</b> to draw and steady your aim, then <b>release</b> to shoot. Don’t let go too early, and watch the wind flag!'});
+const TX=320,TY=150,RING=9;let S;
+MG.start=(sv)=>{S={arrow:0,score:0,sx:TX,sy:TY+60,draw:0,hold:0,breath:100,state:'aim',res:[],hits:[],wind:MG.rnd(-14,14),msg:'',mt:0,t:0};MG.btns=[];if(sv){S.arrow=sv.arrow;S.score=sv.score;S.hits=sv.hits;S.msg='Welcome back';S.mt=1}cpA();MG.run(frame)};
+const cpA=()=>{if(S.arrow<6)MG.checkpoint({arrow:S.arrow,score:S.score,hits:S.hits})};
+function frame(dt){
+  const k=MG.keys;
+  if(S.state==='aim'){
+    const mvx=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0),mvy=(k.s||k.arrowdown?1:0)-(k.w||k.arrowup?1:0);
+    if(mvx||mvy){S.sx+=mvx*150*dt;S.sy+=mvy*150*dt}
+    else if(MG.pts.size||MG.mouseMoved){const m=MG.mouse;S.sx+=(m.x-S.sx)*Math.min(1,10*dt);S.sy+=(m.y-S.sy)*Math.min(1,10*dt)}
+    S.sx=MG.clamp(S.sx,20,620);S.sy=MG.clamp(S.sy,20,330);
+    const holding=k[' ']||MG.pts.size>0;
+    if(holding){S.draw=Math.min(1,S.draw+dt/.7);S.hold+=dt;if(S.breath>0)S.breath=Math.max(0,S.breath-35*dt)}
+    else{
+      if(S.draw>0)release();
+      S.breath=Math.min(100,S.breath+22*dt);
+    }
+  }
+  S.t+=dt;if(S.mt>0)S.mt-=dt;
+  if(S.state==='result'&&S.t>1.5){S.arrow++;if(S.arrow>=6){S.state='done';finish()}else{S.state='aim';S.draw=0;S.hold=0;S.wind=MG.rnd(-14,14);cpA()}}
+  draw();
+}
+addEventListener('pointermove',()=>{MG.mouseMoved=true});
+function sway(){
+  const steady=S.draw>.95&&S.breath>0;
+  const amp=steady?7:30;
+  return{x:Math.sin(MG.t*1.9)*amp+Math.sin(MG.t*3.1)*amp*.4,y:Math.cos(MG.t*1.5)*amp+Math.sin(MG.t*2.7)*amp*.4};
+}
+function release(){
+  const sw=sway();let x=S.sx+sw.x+S.wind,y=S.sy+sw.y;
+  if(S.draw<.9)y+=(1-S.draw)*90;
+  const d=Math.hypot(x-TX,y-TY);let pts=0;
+  for(let r=1;r<=10;r++){if(d<=r*RING){pts=11-r;break}}
+  S.hits.push({x,y,p:pts});S.score+=pts;S.state='result';S.t=0;S.msg=pts===10?'BULLSEYE! 10':pts>0?pts+' points':'Miss';S.mt=1.4;
+  MG.beep(pts>=9?880:pts>0?500:150,.12,'triangle',.07);S.draw=0;
+}
+function finish(){const t=S.score;MG.end(t>=52?3:t>=44?2:t>=34?1:0,t>=44?'SHARPSHOOTER':'RANGE CLOSED','You scored <b>'+t+'</b> out of 60.')}
+function draw(){
+  g.fillStyle='#8fc0e8';g.fillRect(0,0,640,170);g.fillStyle='#4f8f3f';g.fillRect(0,170,640,190);g.fillStyle='#437f35';for(let i=0;i<8;i++)g.fillRect(0,185+i*24,640,10);
+  g.fillStyle='#fff';[[60,40,50],[420,30,60],[540,60,40]].forEach(([x,y,w])=>g.fillRect(x,y,w,10));
+  // target stand
+  g.fillStyle='#6a4a2a';g.fillRect(TX-4,TY+RING*10,8,70);g.fillRect(TX-28,TY+RING*10+60,56,6);
+  const cols=['#f4f4f4','#f4f4f4','#222','#222','#2d6bd6','#2d6bd6','#d33','#d33','#ffd34d','#ffd34d'];
+  for(let r=10;r>=1;r--){g.fillStyle=cols[r-1];g.beginPath();g.arc(TX,TY,r*RING,0,7);g.fill();g.strokeStyle='#0004';g.lineWidth=1;g.stroke()}
+  for(const h of S.hits){g.fillStyle='#8a5a2a';g.fillRect(h.x-1,h.y-1,3,3);g.strokeStyle='#ddd';g.beginPath();g.moveTo(h.x,h.y);g.lineTo(h.x-9,h.y+14);g.stroke()}
+  // wind flag
+  g.fillStyle='#ddd';g.fillRect(600,220,2,50);const w=S.wind/14;g.fillStyle='#e8553d';g.beginPath();g.moveTo(602,222);g.lineTo(602+w*28,226+Math.sin(MG.t*6)*3);g.lineTo(602,232);g.fill();
+  MG.text(g,'WIND '+(S.wind>0?'→ ':'← ')+Math.abs(S.wind).toFixed(0),600,290,11,'#fff','center');
+  // crosshair with sway
+  if(S.state==='aim'){
+    const sw=sway(),x=S.sx+sw.x,y=S.sy+sw.y;
+    g.strokeStyle=S.draw>.95?'#7be06a':'#fff';g.lineWidth=1.5;g.beginPath();g.arc(x,y,9,0,7);g.moveTo(x-14,y);g.lineTo(x+14,y);g.moveTo(x,y-14);g.lineTo(x,y+14);g.stroke();
+  }
+  // bow
+  const dr=S.draw*14;g.strokeStyle='#6a3a1a';g.lineWidth=4;g.beginPath();g.arc(320,372,64,Math.PI*1.18,Math.PI*1.82);g.stroke();
+  g.strokeStyle='#eee';g.lineWidth=1;g.beginPath();g.moveTo(320-52,324);g.lineTo(320,330+dr*2);g.lineTo(320+52,324);g.stroke();
+  g.fillStyle='#000a';g.fillRect(12,70,90,8);g.fillStyle='#7be06a';g.fillRect(13,71,88*S.draw,6);MG.text(g,'DRAW',12,66,9);
+  g.fillStyle='#000a';g.fillRect(12,96,90,8);g.fillStyle='#6ab0ff';g.fillRect(13,97,88*S.breath/100,6);MG.text(g,'BREATH',12,92,9);
+  MG.text(g,'ARROW '+Math.min(6,S.arrow+1)+'/6',12,24,13);MG.text(g,'SCORE '+S.score,12,44,16,'#ffd34d');
+  if(S.mt>0)MG.text(g,S.msg,320,60,24,'#ffd34d','center');
+}
+</script></body></html>
