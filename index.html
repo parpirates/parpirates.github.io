@@ -97,6 +97,10 @@ section{padding:64px 0}
 .lb-card tr.me td{background:rgba(255,210,63,.12)}
 .lb-empty{padding:18px;color:var(--mute);margin:0}
 .lb-note{color:var(--mute);font-size:15px;margin:0}
+.mfilter{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 18px}
+.mfilter button{min-height:40px;padding:0 16px;border-radius:999px;background:var(--g1);border:2px solid var(--g3);font-weight:800;font-size:15px}
+.mfilter button.on{background:var(--y);border-color:var(--y);color:#1b1b1b}
+.mini[hidden]{display:none}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .mini{background:var(--g1);border-radius:16px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;border:2px solid rgba(255,255,255,.05);transition:transform .15s,border-color .15s}
 .mini:hover{transform:translateY(-3px);border-color:var(--y)}
@@ -198,96 +202,103 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
    <h2>Quick games</h2>
    <p>18 bite-size games you can finish in a few minutes, from golf and baseball to the Metro Blocks city arcade.</p>
   </div>
-  <div class="mgrid">
-   <a class="mini" href="/Pin-High-Golf/">
+  <div class="mfilter" role="group" aria-label="Filter quick games">
+   <button type="button" class="on" data-f="all" aria-pressed="true">All 18</button>
+   <button type="button" data-f="sports" aria-pressed="false">Sports</button>
+   <button type="button" data-f="racing" aria-pressed="false">Racing</button>
+   <button type="button" data-f="skill" aria-pressed="false">Action &amp; skill</button>
+   <button type="button" data-f="arcade" aria-pressed="false">Arcade</button>
+  </div>
+  <div class="mgrid" id="mgrid">
+   <a class="mini" data-cat="sports" href="/Pin-High-Golf/">
     <img src="img/minis/pin-high-golf.jpg" alt="Pin High Golf gameplay: a ball flying over the pond toward the green" width="640" height="360" loading="lazy">
     <span class="mt"><b>Pin High Golf</b><i>Sports</i></span>
     <span class="md">Pocket golf with ten courses of eighteen holes. Easy to pick up, hard to put down.</span>
    </a>
-   <a class="mini" href="/Walk-Off/">
-    <img src="img/minis/walk-off.jpg" alt="Walk-Off Baseball gameplay: a pitch heading into the strike zone" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Walk-Off Baseball</b><i>Sports</i></span>
-    <span class="md">Quick three-inning games across ten ballparks. You pitch and you hit.</span>
-   </a>
-   <a class="mini" href="minis/arcade.html">
-    <img src="img/minis/arcade.jpg" alt="Star Blaster gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Star Blaster</b><i>Arcade</i></span>
-    <span class="md">Retro arcade shooter. Clear wave after wave before time runs out.</span>
-   </a>
-   <a class="mini" href="minis/pong.html">
-    <img src="img/minis/pong.jpg" alt="Neon Pong gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Neon Pong</b><i>Arcade</i></span>
-    <span class="md">First to 7 beats the machine. The ball keeps getting faster.</span>
-   </a>
-   <a class="mini" href="minis/racing.html">
-    <img src="img/minis/racing.jpg" alt="Metro Grand Prix gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Metro Grand Prix</b><i>Racing</i></span>
-    <span class="md">Three laps against three rivals. Stay on the asphalt!</span>
-   </a>
-   <a class="mini" href="minis/motocross.html">
-    <img src="img/minis/motocross.jpg" alt="Motocross Mayhem gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Motocross Mayhem</b><i>Racing</i></span>
-    <span class="md">Hit the dirt jumps and lean to land clean.</span>
-   </a>
-   <a class="mini" href="minis/atv.html">
-    <img src="img/minis/atv.jpg" alt="ATV Trail Blazer gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>ATV Trail Blazer</b><i>Racing</i></span>
-    <span class="md">Grab all 8 checkpoint rings before the clock hits zero.</span>
-   </a>
-   <a class="mini" href="minis/skate.html">
-    <img src="img/minis/skate.jpg" alt="Skate Park Run gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Skate Park Run</b><i>Action</i></span>
-    <span class="md">Ollie the cones and land kickflips for big points.</span>
-   </a>
-   <a class="mini" href="minis/basketball.html">
-    <img src="img/minis/basketball.jpg" alt="Hoop Shootout gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Hoop Shootout</b><i>Sports</i></span>
-    <span class="md">10 shots from around the arc. Pull back and let it fly.</span>
-   </a>
-   <a class="mini" href="minis/football.html">
-    <img src="img/minis/football.jpg" alt="Gridiron Run gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Gridiron Run</b><i>Sports</i></span>
-    <span class="md">Dodge the defense and run it in for a touchdown.</span>
-   </a>
-   <a class="mini" href="minis/soccer.html">
-    <img src="img/minis/soccer.jpg" alt="Soccer Shootout gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Soccer Shootout</b><i>Sports</i></span>
-    <span class="md">5 penalty kicks against the keeper. Pick your corner.</span>
-   </a>
-   <a class="mini" href="minis/hockey.html">
-    <img src="img/minis/hockey.jpg" alt="Ice Hockey gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Ice Hockey</b><i>Sports</i></span>
-    <span class="md">Skate, steer the puck and slam it past the goalie.</span>
-   </a>
-   <a class="mini" href="minis/pickleball.html">
-    <img src="img/minis/pickleball.jpg" alt="Pickleball gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Pickleball</b><i>Sports</i></span>
-    <span class="md">First to 7 (win by 2) against the club pro.</span>
-   </a>
-   <a class="mini" href="minis/boxing.html">
-    <img src="img/minis/boxing.jpg" alt="Boxing Gym gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Boxing Gym</b><i>Sports</i></span>
-    <span class="md">One 75-second round against the gym champ.</span>
-   </a>
-   <a class="mini" href="minis/bowling.html">
-    <img src="img/minis/bowling.jpg" alt="Strike Zone Bowling gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Strike Zone Bowling</b><i>Sports</i></span>
-    <span class="md">A full 10 frames. Line it up and go for strikes.</span>
-   </a>
-   <a class="mini" href="minis/discgolf.html">
+   <a class="mini" data-cat="sports" href="minis/discgolf.html">
     <img src="img/minis/discgolf.jpg" alt="Disc Golf gameplay" width="640" height="360" loading="lazy">
     <span class="mt"><b>Disc Golf</b><i>Sports</i></span>
     <span class="md">5 holes, par 3 each. Throw, curve and sink it.</span>
    </a>
-   <a class="mini" href="minis/archery.html">
+   <a class="mini" data-cat="sports" href="/Walk-Off/">
+    <img src="img/minis/walk-off.jpg" alt="Walk-Off Baseball gameplay: a pitch heading into the strike zone" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Walk-Off Baseball</b><i>Sports</i></span>
+    <span class="md">Quick three-inning games across ten ballparks. You pitch and you hit.</span>
+   </a>
+   <a class="mini" data-cat="sports" href="minis/basketball.html">
+    <img src="img/minis/basketball.jpg" alt="Hoop Shootout gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Hoop Shootout</b><i>Sports</i></span>
+    <span class="md">10 shots from around the arc. Pull back and let it fly.</span>
+   </a>
+   <a class="mini" data-cat="sports" href="minis/football.html">
+    <img src="img/minis/football.jpg" alt="Gridiron Run gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Gridiron Run</b><i>Sports</i></span>
+    <span class="md">Dodge the defense and run it in for a touchdown.</span>
+   </a>
+   <a class="mini" data-cat="sports" href="minis/soccer.html">
+    <img src="img/minis/soccer.jpg" alt="Soccer Shootout gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Soccer Shootout</b><i>Sports</i></span>
+    <span class="md">5 penalty kicks against the keeper. Pick your corner.</span>
+   </a>
+   <a class="mini" data-cat="sports" href="minis/hockey.html">
+    <img src="img/minis/hockey.jpg" alt="Ice Hockey gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Ice Hockey</b><i>Sports</i></span>
+    <span class="md">Skate, steer the puck and slam it past the goalie.</span>
+   </a>
+   <a class="mini" data-cat="sports" href="minis/pickleball.html">
+    <img src="img/minis/pickleball.jpg" alt="Pickleball gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Pickleball</b><i>Sports</i></span>
+    <span class="md">First to 7 (win by 2) against the club pro.</span>
+   </a>
+   <a class="mini" data-cat="sports" href="minis/bowling.html">
+    <img src="img/minis/bowling.jpg" alt="Strike Zone Bowling gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Strike Zone Bowling</b><i>Sports</i></span>
+    <span class="md">A full 10 frames. Line it up and go for strikes.</span>
+   </a>
+   <a class="mini" data-cat="sports" href="minis/boxing.html">
+    <img src="img/minis/boxing.jpg" alt="Boxing Gym gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Boxing Gym</b><i>Sports</i></span>
+    <span class="md">One 75-second round against the gym champ.</span>
+   </a>
+   <a class="mini" data-cat="racing" href="minis/racing.html">
+    <img src="img/minis/racing.jpg" alt="Metro Grand Prix gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Metro Grand Prix</b><i>Racing</i></span>
+    <span class="md">Three laps against three rivals. Stay on the asphalt!</span>
+   </a>
+   <a class="mini" data-cat="racing" href="minis/motocross.html">
+    <img src="img/minis/motocross.jpg" alt="Motocross Mayhem gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Motocross Mayhem</b><i>Racing</i></span>
+    <span class="md">Hit the dirt jumps and lean to land clean.</span>
+   </a>
+   <a class="mini" data-cat="racing" href="minis/atv.html">
+    <img src="img/minis/atv.jpg" alt="ATV Trail Blazer gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>ATV Trail Blazer</b><i>Racing</i></span>
+    <span class="md">Grab all 8 checkpoint rings before the clock hits zero.</span>
+   </a>
+   <a class="mini" data-cat="skill" href="minis/skate.html">
+    <img src="img/minis/skate.jpg" alt="Skate Park Run gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Skate Park Run</b><i>Action</i></span>
+    <span class="md">Ollie the cones and land kickflips for big points.</span>
+   </a>
+   <a class="mini" data-cat="skill" href="minis/archery.html">
     <img src="img/minis/archery.jpg" alt="Archery Range gameplay" width="640" height="360" loading="lazy">
     <span class="mt"><b>Archery Range</b><i>Skill</i></span>
     <span class="md">6 arrows. Steady your breath and watch the wind.</span>
    </a>
-   <a class="mini" href="minis/climbing.html">
+   <a class="mini" data-cat="skill" href="minis/climbing.html">
     <img src="img/minis/climbing.jpg" alt="Rock Wall Climb gameplay" width="640" height="360" loading="lazy">
     <span class="mt"><b>Rock Wall Climb</b><i>Skill</i></span>
     <span class="md">Grab every hold in time and reach the top.</span>
+   </a>
+   <a class="mini" data-cat="arcade" href="minis/arcade.html">
+    <img src="img/minis/arcade.jpg" alt="Star Blaster gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Star Blaster</b><i>Arcade</i></span>
+    <span class="md">Retro arcade shooter. Clear wave after wave before time runs out.</span>
+   </a>
+   <a class="mini" data-cat="arcade" href="minis/pong.html">
+    <img src="img/minis/pong.jpg" alt="Neon Pong gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Neon Pong</b><i>Arcade</i></span>
+    <span class="md">First to 7 beats the machine. The ball keeps getting faster.</span>
    </a>
   </div>
  </div>
@@ -408,6 +419,11 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
  </div>
 </div>
 
+<script>
+(function(){var f=document.querySelector('.mfilter');if(!f)return;f.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var v=b.dataset.f;
+f.querySelectorAll('button').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+document.querySelectorAll('#mgrid .mini').forEach(function(m){m.hidden=!(v==='all'||m.dataset.cat===v)})})})();
+</script>
 <script src="/lib/bp.js"></script>
 <script type="module">
 /* ===== SETTINGS: paste these from your Supabase project (Settings > API) ===== */
