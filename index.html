@@ -82,6 +82,20 @@ section{padding:64px 0}
 .night p{margin:0;color:var(--mute);font-size:15.5px}
 /* quick games */
 .minis{padding-top:8px}
+/* leaderboards */
+.lb{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.lb-top{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.lb select{min-height:48px;border-radius:14px;border:2px solid var(--g3);background:var(--g1);color:#fff;font:800 17px Nunito,sans-serif;padding:0 14px;max-width:100%}
+.lb-card{background:var(--g1);border-radius:18px;padding:8px 0;overflow:hidden}
+.lb-card table{width:100%;border-collapse:collapse}
+.lb-card td,.lb-card th{padding:11px 18px;text-align:left}
+.lb-card th{font:400 15px 'Lilita One';color:var(--mute);letter-spacing:.03em}
+.lb-card tr+tr td{border-top:1px solid rgba(255,255,255,.06)}
+.lb-card td:first-child{width:56px;font:400 20px 'Lilita One';color:var(--y)}
+.lb-card td:last-child,.lb-card th:last-child{text-align:right}
+.lb-card tr.me td{background:rgba(255,210,63,.12)}
+.lb-empty{padding:18px;color:var(--mute);margin:0}
+.lb-note{color:var(--mute);font-size:15px;margin:0}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .mini{background:var(--g1);border-radius:16px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;border:2px solid rgba(255,255,255,.05);transition:transform .15s,border-color .15s}
 .mini:hover{transform:translateY(-3px);border-color:var(--y)}
@@ -125,6 +139,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   <ul>
    <li><a href="#games">Games</a></li>
    <li><a href="#minis">Quick games</a></li>
+   <li><a href="#leaderboards">Leaderboards</a></li>
    <li><a href="#about">About</a></li>
    <li><a href="#family">Family night</a></li>
   </ul>
@@ -285,6 +300,19 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
  </div>
 </section>
 
+<section id="leaderboards">
+ <div class="wrap lb">
+  <div class="head"><h2>Leaderboards</h2></div>
+  <div class="lb-top">
+   <label for="lbGame" class="hide">Game</label>
+   <select id="lbGame" aria-label="Choose a game"><option>Loading games…</option></select>
+   <a class="btn" id="lbPlay" href="minis/arcade.html">Play this game</a>
+  </div>
+  <div class="lb-card" id="lbBox"><p class="lb-empty">Loading…</p></div>
+  <p class="lb-note" id="lbNote">Sign in and finish any quick game to get on the board. Best score per player counts.</p>
+ </div>
+</section>
+
 <section class="about" id="about">
  <div class="wrap">
   <div>
@@ -385,6 +413,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
  </div>
 </div>
 
+<script src="/lib/bp.js"></script>
 <script type="module">
 /* ===== SETTINGS: paste these from your Supabase project (Settings > API) ===== */
 const SUPABASE_URL = 'https://qvpbfneywarjreoiwyta.supabase.co';        // e.g. 'https://abcd1234.supabase.co'
@@ -406,8 +435,7 @@ for(let y=nowY;y>=nowY-100;y--){const o=document.createElement('option');o.value
 let sb=null;
 if(SUPABASE_URL && SUPABASE_ANON_KEY){
   try{
-    await new Promise((ok,bad)=>{const s=document.createElement('script');s.src='/lib/supabase.js';s.onload=ok;s.onerror=bad;document.head.appendChild(s)});
-    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+    sb=await window.BP.load();
   }catch(e){console.error('Account service failed to load',e)}
 }
 
@@ -456,13 +484,14 @@ $('fUp').onsubmit=async e=>{
   e.preventDefault();const m=$('upMsg');
   const u=$('upUser').value.trim(),p=$('upPass').value,p2=$('upPass2').value;
   if(!validUser(u))return setMsg(m,'Usernames are 3–16 letters, numbers or _.');
+  if(!window.BP.nameOk(u))return setMsg(m,"That username isn't allowed. Please pick a different one.");
   if(p.length<8)return setMsg(m,'Password needs at least 8 characters.');
   if(p!==p2)return setMsg(m,"Those passwords don't match.");
   setMsg(m,'Creating your account…',true);
   const {data,error}=await sb.auth.signUp({email:toEmail(u),password:p,options:{data:{username:u}}});
-  if(error){setMsg(m,/registered|exists/i.test(error.message)?'That username is taken. Try another.':error.message);return}
+  if(error){setMsg(m,/registered|exists/i.test(error.message)?'That username is taken. Try another.':/database error|USERNAME_NOT_ALLOWED/i.test(error.message)?"That username isn't allowed. Please pick a different one.":error.message);return}
   if(!data.session){setMsg(m,'Account made, but email confirmation is turned on in Supabase. Turn it off (see setup notes).');return}
-  setMsg(m,'');e.target.reset();render();
+  setMsg(m,'');e.target.reset();render();lbShow();
 };
 
 $('fIn').onsubmit=async e=>{
@@ -472,11 +501,38 @@ $('fIn').onsubmit=async e=>{
   setMsg(m,'Signing in…',true);
   const {error}=await sb.auth.signInWithPassword({email:toEmail(u),password:p});
   if(error){setMsg(m,'Wrong username or password.');return}
-  setMsg(m,'');e.target.reset();render();
+  setMsg(m,'');e.target.reset();render();lbShow();
 };
 
-$('signOut').onclick=async()=>{await sb?.auth.signOut();render()};
+$('signOut').onclick=async()=>{await sb?.auth.signOut();render();lbShow()};
 render();
+
+// ===== Leaderboards =====
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lbGames=[];
+async function lbInit(){
+  if(!sb){$('lbBox').innerHTML='<p class="lb-empty">Leaderboards are offline right now.</p>';return}
+  lbGames=await window.BP.games();
+  if(!lbGames.length){$('lbBox').innerHTML='<p class="lb-empty">Leaderboards are offline right now.</p>';return}
+  $('lbGame').innerHTML=lbGames.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.label)+'</option>').join('');
+  const want=(location.hash.match(/^#leaderboards-(\w+)/)||[])[1];
+  if(want&&lbGames.some(g=>g.id===want))$('lbGame').value=want;
+  $('lbGame').onchange=lbShow;lbShow();
+}
+async function lbShow(){
+  if(!lbGames.length)return;
+  const g=lbGames.find(x=>x.id===$('lbGame').value)||lbGames[0];
+  $('lbPlay').href='minis/'+g.id+'.html';
+  $('lbBox').innerHTML='<p class="lb-empty">Loading…</p>';
+  const rows=await window.BP.leaderboard(g.id,10);
+  let me='';if(sb){const {data}=await sb.auth.getSession();me=data.session?.user?.user_metadata?.username||''}
+  const fmt=v=>{const n=+v;return(g.unit.includes('margin')&&n>0?'+':'')+(Number.isInteger(n)?n:n.toFixed(1))};
+  $('lbBox').innerHTML=rows.length?'<table><tr><th>#</th><th>Player</th><th>'+esc(g.unit[0].toUpperCase()+g.unit.slice(1))+(g.lower_is_better?' (lowest wins)':'')+'</th></tr>'+
+    rows.map(r=>'<tr'+(me&&r.username.toLowerCase()===me.toLowerCase()?' class="me"':'')+'><td>'+r.rank+'</td><td>'+esc(r.username)+'</td><td>'+fmt(r.score)+'</td></tr>').join('')+'</table>'
+    :'<p class="lb-empty">No scores yet for '+esc(g.label)+'. Be the first!</p>';
+  $('lbNote').textContent=me?'Signed in as '+me+'. Your best score in each quick game is saved automatically.':'Sign in and finish any quick game to get on the board. Best score per player counts.';
+}
+lbInit();
 </script>
 </body>
 </html>

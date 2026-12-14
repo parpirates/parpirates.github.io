@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Metro Arcade: Star Blaster | Bluegrass Pixel Co.</title><meta name="description" content="Play Metro Arcade: Star Blaster free in your browser. A quick game from Bluegrass Pixel Co. in Frankfort, KY."><meta name="theme-color" content="#0d2a1d"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2313341f'/%3E%3Crect x='3' y='3' width='4' height='4' fill='%23ffd23f'/%3E%3Crect x='9' y='3' width='4' height='4' fill='%235cbf3a'/%3E%3Crect x='3' y='9' width='4' height='4' fill='%235cbf3a'/%3E%3Crect x='9' y='9' width='4' height='4' fill='%23ffd23f'/%3E%3C/svg%3E"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Metro Arcade: Star Blaster | Bluegrass Pixel Co.</title><meta name="description" content="Play Metro Arcade: Star Blaster free in your browser. A quick game from Bluegrass Pixel Co. in Frankfort, KY."><meta name="theme-color" content="#0d2a1d"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2313341f'/%3E%3Crect x='3' y='3' width='4' height='4' fill='%23ffd23f'/%3E%3Crect x='9' y='3' width='4' height='4' fill='%235cbf3a'/%3E%3Crect x='3' y='9' width='4' height='4' fill='%235cbf3a'/%3E%3Crect x='9' y='9' width='4' height='4' fill='%23ffd23f'/%3E%3C/svg%3E"><script src="/lib/bp.js"></script><style>.lbm{font-size:14px;opacity:.9}.lbm a{color:inherit}</style></head><body>
 <script>/* shared helpers for the Metro Blocks sports mini games */
 (()=>{
 const MG=window.MG={W:640,H:360,keys:{},pts:new Map(),mouse:{x:320,y:180},h:{},e:{},btns:[],tap:null,playing:false,t:0,id:'',accent:'#f2b630'};
@@ -116,15 +116,17 @@ MG.run=fn=>{
   if(!MG.raf)MG.raf=requestAnimationFrame(loop);
 };
 MG.stop=()=>{MG.playing=false;{const s=document.getElementById('sq');if(s)s.hidden=true}if(MG.raf){cancelAnimationFrame(MG.raf);MG.raf=0}};
-MG.end=(stars,head,msg)=>{
+MG.end=(stars,head,msg,score)=>{
   MG.stop();MG.clearSave();MG.cp=null;stars=MG.clamp(stars|0,0,3);
+  const lbSave=(!inFrame&&window.BP&&score!=null)?BP.submit(MG.id,score):null;
   post({t:'reward',game:MG.id,stars});
   const pay=[0,400,700,1000][stars];
   setTimeout(()=>{
     MG.ov.hidden=false;
-    MG.ov.innerHTML='<div class="card"><h1>'+head+'</h1><div class="st">'+'★'.repeat(stars)+'<span style="color:#444">'+'★'.repeat(3-stars)+'</span></div><p>'+msg+'</p>'+(inFrame?(pay?'<p>City earnings: <b>$'+pay+'</b></p>':'<p>Not completed: no payout.</p>'):'')+'<button id="again">Play again</button>'+(inFrame?'<button class="s" id="bk2">Back to the city</button>':'')+'</div>';
+    MG.ov.innerHTML='<div class="card"><h1>'+head+'</h1><div class="st">'+'★'.repeat(stars)+'<span style="color:#444">'+'★'.repeat(3-stars)+'</span></div><p>'+msg+'</p>'+(inFrame?(pay?'<p>City earnings: <b>$'+pay+'</b></p>':'<p>Not completed: no payout.</p>'):'')+(lbSave?'<p class="lbm" id="lbm">Saving your score…</p>':'')+'<button id="again">Play again</button>'+(inFrame?'<button class="s" id="bk2">Back to the city</button>':'')+'</div>';
     MG.ov.querySelector('#again').onclick=()=>{MG.clearSave();MG.ov.hidden=true;MG.keys={};MG.pts.clear();MG.start()};
     const b=MG.ov.querySelector('#bk2');if(b)b.onclick=()=>MG.exit();
+    if(lbSave)lbSave.then(r=>{const m=document.getElementById('lbm');if(!m)return;m.innerHTML=r==='saved'?'Saved to the <a href="/#leaderboards" target="_top">leaderboard</a>':r==='guest'?'<a href="/#leaderboards" target="_top">Sign in</a> to save your scores':r==='error'?'Score not saved (try again in a few seconds)':''});
   },900);
 };
 })();
@@ -166,7 +168,7 @@ function frame(dt){
   draw();
 }
 function hurt(){S.lives--;S.inv=1.5;MG.beep(120,.25,'sawtooth',.08);en.forEach(e=>{if(e.y>270)e.y=200})}
-function finish(){S.over=true;const s=S.score>=2200?3:S.score>=1400?2:S.score>=600?1:0;MG.end(s,s?'HIGH SCORE!':'GAME OVER','You scored '+S.score+' points on wave '+S.wave+'.')}
+function finish(){S.over=true;const s=S.score>=2200?3:S.score>=1400?2:S.score>=600?1:0;MG.end(s,s?'HIGH SCORE!':'GAME OVER','You scored '+S.score+' points on wave '+S.wave+'.',S.score)}
 function draw(){
   g.fillStyle='#07040f';g.fillRect(0,0,640,360);
   for(let i=0;i<60;i++){g.fillStyle='#fff';g.globalAlpha=.3+(i%4)*.15;g.fillRect((i*97)%640,(i*53+MG.t*20*(1+i%3))%360,1.5,1.5)}g.globalAlpha=1;
