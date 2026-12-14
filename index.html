@@ -406,8 +406,8 @@ for(let y=nowY;y>=nowY-100;y--){const o=document.createElement('option');o.value
 let sb=null;
 if(SUPABASE_URL && SUPABASE_ANON_KEY){
   try{
-    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-    sb=createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+    await new Promise((ok,bad)=>{const s=document.createElement('script');s.src='/lib/supabase.js';s.onload=ok;s.onerror=bad;document.head.appendChild(s)});
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
   }catch(e){console.error('Account service failed to load',e)}
 }
 

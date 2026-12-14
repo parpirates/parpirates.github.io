@@ -1,0 +1,15 @@
+{
+  "name": "Bluegrass Brawl",
+  "short_name": "Brawl",
+  "description": "A free 3D platform fighter with 20 original fighters and 20 Kentucky stages.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0d2a1d",
+  "theme_color": "#0d2a1d",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

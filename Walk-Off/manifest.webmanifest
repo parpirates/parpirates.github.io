@@ -1,0 +1,16 @@
+{
+  "name": "Walk-Off Baseball",
+  "short_name": "Walk-Off",
+  "description": "Pocket baseball in the spirit of the pixel classics. Ten ballparks, three-inning games.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0E2118",
+  "theme_color": "#0E2118",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
