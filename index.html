@@ -80,6 +80,17 @@ section{padding:64px 0}
 .night div{background:var(--g1);border-radius:18px;padding:22px}
 .night h3{font-size:22px;color:var(--y);margin-bottom:6px}
 .night p{margin:0;color:var(--mute);font-size:15.5px}
+/* quick games */
+.minis{padding-top:8px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.mini{background:var(--g1);border-radius:16px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;border:2px solid rgba(255,255,255,.05);transition:transform .15s,border-color .15s}
+.mini:hover{transform:translateY(-3px);border-color:var(--y)}
+.mini img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.mt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 2px}
+.mt b{font:400 20px 'Lilita One'}
+.mt i{font-style:normal;font-size:11.5px;font-weight:800;background:var(--g2);padding:2px 9px;border-radius:999px;white-space:nowrap}
+.md{padding:2px 14px 14px;color:var(--mute);font-size:14px;line-height:1.4}
+@media(max-width:480px){.mgrid{grid-template-columns:1fr 1fr;gap:10px}.mt{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 10px 2px}.mt b{font-size:17px}.md{display:none}}
 footer{padding:36px 0 48px;border-top:1px solid rgba(255,255,255,.07);color:var(--mute);font-size:14.5px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{color:var(--mute)}
@@ -113,6 +124,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   <a class="logo" href="#top"><i><b></b><b></b><b></b><b></b></i>Bluegrass <span>Pixel</span> Co.</a>
   <ul>
    <li><a href="#games">Games</a></li>
+   <li><a href="#minis">Quick games</a></li>
    <li><a href="#about">About</a></li>
    <li><a href="#family">Family night</a></li>
   </ul>
@@ -125,7 +137,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   <div>
    <span class="kicker">Free to play · No downloads</span>
    <h1>Games for the <em>whole family</em>, made in Kentucky.</h1>
-   <p>Fighting, baseball, golf and a whole city to explore. Every game runs right in your browser on a phone, tablet or computer, and every one is free.</p>
+   <p>Fighting, baseball, golf, a whole city to explore and 16 quick games. Every game runs right in your browser on a phone, tablet or computer, and every one is free.</p>
    <div class="cta">
     <a class="btn" href="#games">Pick a game</a>
     <button class="btn ghost" data-open="signup">Create a free account</button>
@@ -182,6 +194,97 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
  </div>
 </section>
 
+<section id="minis" class="minis">
+ <div class="wrap">
+  <div class="head">
+   <h2>Quick games</h2>
+   <p>16 bite-size games from the Metro Blocks city. Each takes just a few minutes.</p>
+  </div>
+  <div class="mgrid">
+   <a class="mini" href="minis/arcade.html">
+    <img src="img/minis/arcade.jpg" alt="Star Blaster gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Star Blaster</b><i>Arcade</i></span>
+    <span class="md">Retro arcade shooter. Clear wave after wave before time runs out.</span>
+   </a>
+   <a class="mini" href="minis/pong.html">
+    <img src="img/minis/pong.jpg" alt="Neon Pong gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Neon Pong</b><i>Arcade</i></span>
+    <span class="md">First to 7 beats the machine. The ball keeps getting faster.</span>
+   </a>
+   <a class="mini" href="minis/racing.html">
+    <img src="img/minis/racing.jpg" alt="Metro Grand Prix gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Metro Grand Prix</b><i>Racing</i></span>
+    <span class="md">Three laps against three rivals. Stay on the asphalt!</span>
+   </a>
+   <a class="mini" href="minis/motocross.html">
+    <img src="img/minis/motocross.jpg" alt="Motocross Mayhem gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Motocross Mayhem</b><i>Racing</i></span>
+    <span class="md">Hit the dirt jumps and lean to land clean.</span>
+   </a>
+   <a class="mini" href="minis/atv.html">
+    <img src="img/minis/atv.jpg" alt="ATV Trail Blazer gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>ATV Trail Blazer</b><i>Racing</i></span>
+    <span class="md">Grab all 8 checkpoint rings before the clock hits zero.</span>
+   </a>
+   <a class="mini" href="minis/skate.html">
+    <img src="img/minis/skate.jpg" alt="Skate Park Run gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Skate Park Run</b><i>Action</i></span>
+    <span class="md">Ollie the cones and land kickflips for big points.</span>
+   </a>
+   <a class="mini" href="minis/basketball.html">
+    <img src="img/minis/basketball.jpg" alt="Hoop Shootout gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Hoop Shootout</b><i>Sports</i></span>
+    <span class="md">10 shots from around the arc. Pull back and let it fly.</span>
+   </a>
+   <a class="mini" href="minis/football.html">
+    <img src="img/minis/football.jpg" alt="Gridiron Run gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Gridiron Run</b><i>Sports</i></span>
+    <span class="md">Dodge the defense and run it in for a touchdown.</span>
+   </a>
+   <a class="mini" href="minis/soccer.html">
+    <img src="img/minis/soccer.jpg" alt="Soccer Shootout gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Soccer Shootout</b><i>Sports</i></span>
+    <span class="md">5 penalty kicks against the keeper. Pick your corner.</span>
+   </a>
+   <a class="mini" href="minis/hockey.html">
+    <img src="img/minis/hockey.jpg" alt="Ice Hockey gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Ice Hockey</b><i>Sports</i></span>
+    <span class="md">Skate, steer the puck and slam it past the goalie.</span>
+   </a>
+   <a class="mini" href="minis/pickleball.html">
+    <img src="img/minis/pickleball.jpg" alt="Pickleball gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Pickleball</b><i>Sports</i></span>
+    <span class="md">First to 7 (win by 2) against the club pro.</span>
+   </a>
+   <a class="mini" href="minis/boxing.html">
+    <img src="img/minis/boxing.jpg" alt="Boxing Gym gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Boxing Gym</b><i>Sports</i></span>
+    <span class="md">One 75-second round against the gym champ.</span>
+   </a>
+   <a class="mini" href="minis/bowling.html">
+    <img src="img/minis/bowling.jpg" alt="Strike Zone Bowling gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Strike Zone Bowling</b><i>Sports</i></span>
+    <span class="md">A full 10 frames. Line it up and go for strikes.</span>
+   </a>
+   <a class="mini" href="minis/discgolf.html">
+    <img src="img/minis/discgolf.jpg" alt="Disc Golf gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Disc Golf</b><i>Sports</i></span>
+    <span class="md">5 holes, par 3 each. Throw, curve and sink it.</span>
+   </a>
+   <a class="mini" href="minis/archery.html">
+    <img src="img/minis/archery.jpg" alt="Archery Range gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Archery Range</b><i>Skill</i></span>
+    <span class="md">6 arrows. Steady your breath and watch the wind.</span>
+   </a>
+   <a class="mini" href="minis/climbing.html">
+    <img src="img/minis/climbing.jpg" alt="Rock Wall Climb gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Rock Wall Climb</b><i>Skill</i></span>
+    <span class="md">Grab every hold in time and reach the top.</span>
+   </a>
+  </div>
+ </div>
+</section>
+
 <section class="about" id="about">
  <div class="wrap">
   <div>
@@ -192,7 +295,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   </div>
   <div class="facts">
    <div class="fact"><b>Frankfort, KY</b><span>Home base, and the inspiration for plenty of stages</span></div>
-   <div class="fact"><b>4 games</b><span>With more on the way</span></div>
+   <div class="fact"><b>20 games</b><span>4 big ones, 16 quick ones, more on the way</span></div>
    <div class="fact"><b>$0</b><span>Free for everyone, always</span></div>
    <div class="fact"><b>All ages</b><span>Made for the whole family</span></div>
   </div>
