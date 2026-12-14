@@ -54,7 +54,7 @@ section{padding:64px 0}
 .head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
 .head h2{font-size:clamp(32px,5vw,44px)}
 .head p{margin:0;color:var(--mute)}
-.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
 .card{background:var(--g1);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;border:2px solid rgba(255,255,255,.05);transition:transform .15s,border-color .15s}
 .card:hover{transform:translateY(-4px);border-color:var(--y)}
 .art{display:block;aspect-ratio:16/10;position:relative;overflow:hidden;background:var(--g2)}
@@ -153,7 +153,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   <div>
    <span class="kicker">Free to play · No downloads</span>
    <h1>Games for the <em>whole family</em>, made in Kentucky.</h1>
-   <p>Fighting, baseball, golf, a whole city to explore and 16 quick games. Every game runs right in your browser on a phone, tablet or computer, and every one is free.</p>
+   <p>A 3D fighter, a whole city to explore and 18 quick games, including golf and baseball. Every game runs right in your browser on a phone, tablet or computer, and every one is free.</p>
    <div class="cta">
     <a class="btn" href="#games">Pick a game</a>
     <button class="btn ghost" data-open="signup">Create a free account</button>
@@ -188,24 +188,6 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
      <a class="btn" href="/Metro-Blocks/">Play</a>
     </div>
    </article>
-   <article class="card">
-    <a class="art" href="/Walk-Off/" tabindex="-1"><img src="img/walk-off.jpg" alt="Walk-Off Baseball gameplay: a pitch heading into the strike zone with the aim circle" width="960" height="600" loading="lazy"></a>
-    <div class="body">
-     <h3>Walk-Off Baseball</h3>
-     <p>Pocket baseball in the spirit of the pixel classics. Ten ballparks and quick three-inning games. You pitch and you hit.</p>
-     <div class="tags"><span>1 player</span><span>Sports</span><span>Works offline</span></div>
-     <a class="btn" href="/Walk-Off/">Play</a>
-    </div>
-   </article>
-   <article class="card">
-    <a class="art" href="/Pin-High-Golf/" tabindex="-1"><img src="img/pin-high-golf.jpg" alt="Pin High Golf gameplay: a ball flying over the pond toward the green" width="960" height="600" loading="lazy"></a>
-    <div class="body">
-     <h3>Pin High Golf</h3>
-     <p>Pocket golf with ten courses and eighteen holes each. Easy to pick up, hard to put down.</p>
-     <div class="tags"><span>1 player</span><span>Sports</span><span>Works offline</span></div>
-     <a class="btn" href="/Pin-High-Golf/">Play</a>
-    </div>
-   </article>
   </div>
  </div>
 </section>
@@ -214,9 +196,19 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
  <div class="wrap">
   <div class="head">
    <h2>Quick games</h2>
-   <p>16 bite-size games from the Metro Blocks city. Each takes just a few minutes.</p>
+   <p>18 bite-size games you can finish in a few minutes, from golf and baseball to the Metro Blocks city arcade.</p>
   </div>
   <div class="mgrid">
+   <a class="mini" href="/Pin-High-Golf/">
+    <img src="img/minis/pin-high-golf.jpg" alt="Pin High Golf gameplay: a ball flying over the pond toward the green" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Pin High Golf</b><i>Sports</i></span>
+    <span class="md">Pocket golf with ten courses of eighteen holes. Easy to pick up, hard to put down.</span>
+   </a>
+   <a class="mini" href="/Walk-Off/">
+    <img src="img/minis/walk-off.jpg" alt="Walk-Off Baseball gameplay: a pitch heading into the strike zone" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Walk-Off Baseball</b><i>Sports</i></span>
+    <span class="md">Quick three-inning games across ten ballparks. You pitch and you hit.</span>
+   </a>
    <a class="mini" href="minis/arcade.html">
     <img src="img/minis/arcade.jpg" alt="Star Blaster gameplay" width="640" height="360" loading="lazy">
     <span class="mt"><b>Star Blaster</b><i>Arcade</i></span>
@@ -324,7 +316,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   </div>
   <div class="facts">
    <div class="fact"><b>Frankfort, KY</b><span>Home base, and the inspiration for plenty of stages</span></div>
-   <div class="fact"><b>20 games</b><span>4 big ones, 16 quick ones, more on the way</span></div>
+   <div class="fact"><b>20 games</b><span>2 big ones, 18 quick ones, more on the way</span></div>
    <div class="fact"><b>$0</b><span>Free for everyone, always</span></div>
    <div class="fact"><b>All ages</b><span>Made for the whole family</span></div>
   </div>
