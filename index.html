@@ -82,6 +82,7 @@ section{padding:64px 0}
 .night p{margin:0;color:var(--mute);font-size:15.5px}
 /* quick games */
 .minis{padding-top:8px}
+.ts{min-height:70px;margin:10px 0 4px}
 /* leaderboards */
 .lb{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .lb-top{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
@@ -367,6 +368,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
     <input id="inUser" name="username" autocomplete="username" required>
     <label for="inPass">Password</label>
     <input id="inPass" name="password" type="password" autocomplete="current-password" required>
+    <div class="ts" id="tsIn"></div>
     <div class="msg" id="inMsg"></div>
     <button class="btn" type="submit">Sign in</button>
    </form>
@@ -394,6 +396,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
      <div class="hint">At least 8 characters.</div>
      <label for="upPass2">Type it again</label>
      <input id="upPass2" type="password" autocomplete="new-password" minlength="8" required>
+     <div class="ts" id="tsUp"></div>
      <div class="msg" id="upMsg"></div>
      <button class="btn" type="submit">Create account</button>
      <div class="note">We only store your username and a scrambled (hashed) copy of your password. No email, no real name. Write your password down: without an email we can't send a reset link. <a href="privacy.html">Privacy</a></div>
@@ -419,6 +422,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
 const SUPABASE_URL = 'https://qvpbfneywarjreoiwyta.supabase.co';        // e.g. 'https://abcd1234.supabase.co'
 const SUPABASE_ANON_KEY = 'sb_publishable_1myZnt1_MUn8gIvxPfPfrQ_mtvVjthE';   // the "anon public" key (safe to put in a web page)
 /* ============================================================================ */
+const TURNSTILE_SITE_KEY = '0x4AAAAAAGvwo6M8T_alNFIy'; // public key from Cloudflare Turnstile (the secret key lives only in Supabase)
 const USER_DOMAIN = 'players.bluegrasspixel.com'; // internal login ID only; no email is ever sent (email confirmation is off)
 
 const $ = id => document.getElementById(id);
@@ -444,6 +448,21 @@ const validUser=u=>/^[A-Za-z0-9_]{3,16}$/.test(u);
 
 function setMsg(el,text,ok){el.textContent=text||'';el.className='msg'+(text?(ok?' ok':' err'):'')}
 
+// ===== Bot check (Cloudflare Turnstile) =====
+const ts={tok:{},id:{},ready:null};
+function tsLoad(){
+  if(!TURNSTILE_SITE_KEY)return Promise.resolve(false);
+  if(!ts.ready)ts.ready=new Promise(ok=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>ok(true);s.onerror=()=>ok(false);document.head.appendChild(s)});
+  return ts.ready;
+}
+async function tsMount(box){
+  if(!(await tsLoad())||ts.id[box]!==undefined||!window.turnstile)return;
+  ts.id[box]=turnstile.render('#'+box,{sitekey:TURNSTILE_SITE_KEY,theme:'dark',action:box,
+    callback:t=>{ts.tok[box]=t},'expired-callback':()=>{ts.tok[box]=''},'error-callback':()=>{ts.tok[box]=''}});
+}
+function tsReset(box){ts.tok[box]='';if(window.turnstile&&ts.id[box]!==undefined)turnstile.reset(ts.id[box])}
+function tsNeed(box,m){if(TURNSTILE_SITE_KEY&&!ts.tok[box]){setMsg(m,'Please finish the quick "are you human?" check.');return true}return false}
+
 function showTab(up){
   $('tIn').setAttribute('aria-selected',!up);$('tUp').setAttribute('aria-selected',up);
   $('fIn').classList.toggle('hide',up);$('fUpWrap').classList.toggle('hide',!up);
@@ -462,7 +481,7 @@ async function render(){
   for(const f of ['fIn','fUp']) for(const el of $(f).elements) el.disabled=!sb;
 }
 
-function open(which){$('modal').classList.add('on');if(which)showTab(which==='signup');render();}
+function open(which){$('modal').classList.add('on');if(which)showTab(which==='signup');render();tsMount('tsIn');tsMount('tsUp');}
 function close(){$('modal').classList.remove('on')}
 $('acctBtn').onclick=()=>open();
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));
@@ -487,8 +506,10 @@ $('fUp').onsubmit=async e=>{
   if(!window.BP.nameOk(u))return setMsg(m,"That username isn't allowed. Please pick a different one.");
   if(p.length<8)return setMsg(m,'Password needs at least 8 characters.');
   if(p!==p2)return setMsg(m,"Those passwords don't match.");
+  if(tsNeed('tsUp',m))return;
   setMsg(m,'Creating your account…',true);
-  const {data,error}=await sb.auth.signUp({email:toEmail(u),password:p,options:{data:{username:u}}});
+  const {data,error}=await sb.auth.signUp({email:toEmail(u),password:p,options:{data:{username:u},captchaToken:ts.tok.tsUp||undefined}});
+  tsReset('tsUp');
   if(error){setMsg(m,/registered|exists/i.test(error.message)?'That username is taken. Try another.':/database error|USERNAME_NOT_ALLOWED/i.test(error.message)?"That username isn't allowed. Please pick a different one.":error.message);return}
   if(!data.session){setMsg(m,'Account made, but email confirmation is turned on in Supabase. Turn it off (see setup notes).');return}
   setMsg(m,'');e.target.reset();render();lbShow();
@@ -498,8 +519,10 @@ $('fIn').onsubmit=async e=>{
   e.preventDefault();const m=$('inMsg');
   const u=$('inUser').value.trim(),p=$('inPass').value;
   if(!validUser(u))return setMsg(m,'Check your username.');
+  if(tsNeed('tsIn',m))return;
   setMsg(m,'Signing in…',true);
-  const {error}=await sb.auth.signInWithPassword({email:toEmail(u),password:p});
+  const {error}=await sb.auth.signInWithPassword({email:toEmail(u),password:p,options:{captchaToken:ts.tok.tsIn||undefined}});
+  tsReset('tsIn');
   if(error){setMsg(m,'Wrong username or password.');return}
   setMsg(m,'');e.target.reset();render();lbShow();
 };
