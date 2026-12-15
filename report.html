@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report a bug | Bluegrass Pixel Co.</title>
+<meta name="description" content="Found a bug in one of our games? Tell us here. No email app needed.">
+<meta name="theme-color" content="#0d2a1d">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2313341f'/%3E%3Crect x='3' y='3' width='4' height='4' fill='%23ffd23f'/%3E%3Crect x='9' y='3' width='4' height='4' fill='%235cbf3a'/%3E%3Crect x='3' y='9' width='4' height='4' fill='%235cbf3a'/%3E%3Crect x='9' y='9' width='4' height='4' fill='%23ffd23f'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<script src="/lib/bp.js"></script>
+<style>
+body{margin:0;background:#0d2a1d;color:#fff;font:600 17px/1.6 Nunito,system-ui,sans-serif}
+main{width:min(640px,100% - 40px);margin:0 auto;padding:40px 0 64px}
+h1{font-family:'Lilita One',sans-serif;font-weight:400;line-height:1.1;font-size:42px;margin:0 0 8px}
+p{color:#cfe3d3}a{color:#ffd23f}
+form{background:#13341f;border-radius:18px;padding:22px;margin-top:18px}
+label{display:block;font-weight:800;margin:14px 0 6px}
+label small{font-weight:600;color:#9fc0a8}
+input,textarea{width:100%;box-sizing:border-box;background:#0d2a1d;color:#fff;border:2px solid #2b5a3a;border-radius:10px;padding:11px 12px;font:600 16px Nunito,system-ui,sans-serif}
+input:focus,textarea:focus{outline:none;border-color:#ffd23f}
+textarea{min-height:110px;resize:vertical}
+.dev{font-size:14px;color:#9fc0a8;margin-top:14px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+button{margin-top:18px;width:100%;background:#ffd23f;color:#13341f;border:0;border-radius:12px;padding:14px;font:800 18px Nunito,system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.msg{border-radius:14px;padding:16px 18px;margin-top:18px}
+.ok{background:#1f5a32}.err{background:#5a1f1f}
+.msg[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">← Back to the games</a></p>
+<h1>Report a bug</h1>
+<p>Something broken, stuck or weird in one of our games? Tell us what happened and we'll fix it. You don't need an account or an email app. Grown-ups, please fill this in for kids.</p>
+
+<form id="f" novalidate>
+ <label for="game">Which game?</label>
+ <input id="game" name="game" maxlength="120" required placeholder="e.g. Metro Blocks, Pin High Golf, Neon Pong">
+
+ <label for="what">What happened?</label>
+ <textarea id="what" name="what" maxlength="2000" required placeholder="e.g. The ball went through the wall on hole 3"></textarea>
+
+ <label for="before">What were you doing right before? <small>(optional)</small></label>
+ <textarea id="before" name="before" maxlength="2000" placeholder="e.g. I had just hit a long drive with the driver"></textarea>
+
+ <label for="contact">Grown-up's email, if you'd like a reply <small>(optional)</small></label>
+ <input id="contact" name="contact" type="email" maxlength="200" autocomplete="email" placeholder="you@example.com">
+
+ <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+
+ <p class="dev" id="devLine"></p>
+ <button id="send" type="submit">Send bug report</button>
+</form>
+
+<div class="msg ok" id="ok" hidden><b>Thanks, we got it!</b> We read every report. If you left an email, we'll write back. <a href="./">Back to the games</a></div>
+<div class="msg err" id="err" hidden></div>
+
+<p style="margin-top:28px;font-size:15px">Prefer email? Write to <a href="mailto:support@bluegrasspixel.com">support@bluegrasspixel.com</a>. See our <a href="privacy.html">privacy page</a> for what we do with reports.</p>
+</main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var $ = function (id) { return document.getElementById(id); };
+  var clip = function (s, n) { return (s || '').trim().slice(0, n); };
+  function device() {
+    var u = navigator.userAgent, d = 'Computer';
+    if (/iPad|Tablet/i.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) d = 'Tablet';
+    else if (/iPhone|Android.+Mobile|Mobile/i.test(u)) d = 'Phone';
+    var os = /iPhone|iPad|iPod/.test(u) ? 'iOS' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' :
+             /CrOS/.test(u) ? 'Chromebook' : /Mac OS X|Macintosh/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : '';
+    var br = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung Internet' :
+             /Firefox|FxiOS/.test(u) ? 'Firefox' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : '';
+    return [d, os, br].filter(Boolean).join(', ') + ' (' + innerWidth + 'x' + innerHeight + ')';
+  }
+  var dev = clip(q.get('device'), 200) || device();
+  var pageUrl = clip(q.get('page'), 300);
+  if (!/^https:\/\/(www\.)?bluegrasspixel\.com\//.test(pageUrl)) pageUrl = '';
+  $('game').value = clip(q.get('game'), 120);
+  $('devLine').textContent = 'We’ll include your device type to help us fix it: ' + dev;
+  if ($('game').value) $('what').focus();
+
+  function fail(text) {
+    var e = $('err');
+    e.innerHTML = '';
+    e.appendChild(document.createTextNode(text + ' You can also email '));
+    var a = document.createElement('a');
+    a.href = 'mailto:support@bluegrasspixel.com?subject=' + encodeURIComponent('Bug report: ' + ($('game').value || 'a game'));
+    a.textContent = 'support@bluegrasspixel.com';
+    e.appendChild(a); e.appendChild(document.createTextNode('.'));
+    e.hidden = false;
+  }
+
+  var last = 0;
+  $('f').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    $('err').hidden = true;
+    if ($('website').value) { $('f').hidden = true; $('ok').hidden = false; return; } /* bot */
+    var row = {
+      game: clip($('game').value, 120),
+      what_happened: clip($('what').value, 2000),
+      before_it: clip($('before').value, 2000) || null,
+      device: dev,
+      page: pageUrl || null,
+      contact: clip($('contact').value, 200) || null
+    };
+    if (!row.game) { $('game').focus(); return fail('Please tell us which game.'); }
+    if (row.what_happened.length < 5) { $('what').focus(); return fail('Please tell us a little about what happened.'); }
+    if (row.contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.contact)) { $('contact').focus(); return fail('That email doesn’t look quite right. Leave it empty if you don’t need a reply.'); }
+    if (Date.now() - last < 15000) return fail('Got it already! Please wait a few seconds before sending another.');
+    $('send').disabled = true; $('send').textContent = 'Sending…';
+    BP.load().then(function (sb) {
+      return sb.from('bug_reports').insert(row);
+    }).then(function (r) {
+      if (r && r.error) throw r.error;
+      last = Date.now();
+      $('f').hidden = true; $('ok').hidden = false;
+    }).catch(function () {
+      fail('Sorry, that didn’t send.');
+    }).then(function () {
+      $('send').disabled = false; $('send').textContent = 'Send bug report';
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1852,6 +1852,8 @@ function initTouch(){
 /* landmarks and the two embedded mini games (Walk-Off Baseball, Pin High Golf) */
 const MINI=JSON.parse(document.getElementById('minidata').textContent);
 const mini={L:null,pay:0};
+/* tells the Report a bug button which mini game is open */
+window.bpBugGame=()=>{try{return mini.L&&!$('miniGame').hidden?'Metro Blocks: '+mini.L.title+' (mini game)':'Metro Blocks'}catch(e){return 'Metro Blocks'}};
 function nearLandmark(){for(const L of LANDMARKS)if(Math.hypot(pl.x-L.x,pl.y-L.y)<30)return L;return null}
 function landmarkAction(){
   const L=nearLandmark();if(!L)return null;
