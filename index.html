@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bluegrass Pixel Co. | Free family games from Frankfort, KY</title>
-<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Walk-Off Baseball and Pin High Golf on a phone or computer.">
+<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Bluegrass Mow-Off, Walk-Off Baseball and Pin High Golf on a phone or computer.">
 <meta name="theme-color" content="#0d2a1d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bluegrass Pixel Co.">
@@ -194,6 +194,15 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
      <a class="btn" href="/Metro-Blocks/">Play</a>
     </div>
    </article>
+   <article class="card">
+    <a class="art" href="/bluegrass-mow-off/" tabindex="-1"><img src="img/bluegrass-mow-off.jpg" alt="Bluegrass Mow-Off gameplay: a driver in a bathtub kart racing a steamboat and a popcorn stand past a red barn" width="960" height="600" loading="lazy"></a>
+    <div class="body">
+     <h3>Bluegrass Mow-Off</h3>
+     <p>A 3D racing game with 12 drivers, 20 silly rides and 8 Kentucky levels. Mow the bluegrass for horsepower, dodge cows and coal carts, and win your way through a career.</p>
+     <div class="tags"><span>1 player</span><span>Racing</span><span>Career</span></div>
+     <a class="btn" href="/bluegrass-mow-off/">Play</a>
+    </div>
+   </article>
   </div>
  </div>
 </section>
@@ -315,7 +324,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
    <a class="btn" id="lbPlay" href="minis/arcade.html">Play this game</a>
   </div>
   <div class="lb-card" id="lbBox"><p class="lb-empty">Loading…</p></div>
-  <p class="lb-note" id="lbNote">Sign in and finish any quick game to get on the board. Best score per player counts.</p>
+  <p class="lb-note" id="lbNote">Sign in and finish any quick game or Mow-Off race to get on the board. Best score per player counts.</p>
  </div>
 </section>
 
@@ -330,7 +339,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   </div>
   <div class="facts">
    <div class="fact"><b>Frankfort, KY</b><span>Home base, and the inspiration for plenty of stages</span></div>
-   <div class="fact"><b>20 games</b><span>2 big ones, 18 quick ones, more on the way</span></div>
+   <div class="fact"><b>21 games</b><span>3 big ones, 18 quick ones, more on the way</span></div>
    <div class="fact"><b>$0</b><span>Free for everyone, always</span></div>
    <div class="fact"><b>All ages</b><span>Made for the whole family</span></div>
   </div>
@@ -556,7 +565,7 @@ async function lbInit(){
 async function lbShow(){
   if(!lbGames.length)return;
   const g=lbGames.find(x=>x.id===$('lbGame').value)||lbGames[0];
-  $('lbPlay').href='minis/'+g.id+'.html';
+  const mow=g.id.match(/^mow(\d)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:'minis/'+g.id+'.html';
   $('lbBox').innerHTML='<p class="lb-empty">Loading…</p>';
   const rows=await window.BP.leaderboard(g.id,10);
   let me='';if(sb){const {data}=await sb.auth.getSession();me=data.session?.user?.user_metadata?.username||''}
@@ -564,7 +573,7 @@ async function lbShow(){
   $('lbBox').innerHTML=rows.length?'<table><tr><th>#</th><th>Player</th><th>'+esc(g.unit[0].toUpperCase()+g.unit.slice(1))+(g.lower_is_better?' (lowest wins)':'')+'</th></tr>'+
     rows.map(r=>'<tr'+(me&&r.username.toLowerCase()===me.toLowerCase()?' class="me"':'')+'><td>'+r.rank+'</td><td>'+esc(r.username)+'</td><td>'+fmt(r.score)+'</td></tr>').join('')+'</table>'
     :'<p class="lb-empty">No scores yet for '+esc(g.label)+'. Be the first!</p>';
-  $('lbNote').textContent=me?'Signed in as '+me+'. Your best score in each quick game is saved automatically.':'Sign in and finish any quick game to get on the board. Best score per player counts.';
+  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores and Mow-Off times are saved automatically.':'Sign in and finish any quick game or Mow-Off race to get on the board. Best score per player counts.';
 }
 lbInit();
 </script>

@@ -1,0 +1,15 @@
+{
+  "name": "Bluegrass Mow-Off",
+  "short_name": "Mow-Off",
+  "description": "Race 20 silly rides through 8 Kentucky levels.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0d2a1d",
+  "theme_color": "#0d2a1d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
