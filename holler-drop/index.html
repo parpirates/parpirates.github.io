@@ -1049,16 +1049,16 @@ function size(){const w=innerWidth,h=innerHeight,k=OPT.retro?Math.min(1,460/Math
 
 /* ================= CONTROLS ================= */
 let locked=false,noLock=false;const playing=()=>mode==='play'&&!paused;
-let lockTry=0;function lock(){if(isTouch)return;lockTry=performance.now();try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(refused)}catch(e){refused()}}let told=0;function refused(){noLock=true;if(!told&&playing()){told=1;setTimeout(()=>{if(!locked&&playing())say('Move the mouse toward a side to keep turning')},2600)}}document.addEventListener('pointerlockerror',refused);
+let lockTry=0,lockAt=-9e9;function lock(){if(isTouch)return;lockTry=performance.now();try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(refused)}catch(e){refused()}}let told=0;function refused(){noLock=true;if(!told&&playing()){told=1;setTimeout(()=>{if(!locked&&playing())say('Move the mouse toward a side to keep turning')},2600)}}document.addEventListener('pointerlockerror',refused);
 const relock=()=>{if(!locked&&!isTouch&&playing()&&performance.now()-lockTry>1400)lock()};
 function unlock(){try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}}
-document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockElement===cv;if(locked&&!l&&playing()&&!G.over)pause(true);locked=l;document.body.classList.toggle('held',l);if(l)noLock=false});
+document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockElement===cv;if(locked&&!l&&playing()&&!G.over)pause(true);if(l&&!locked)lockAt=performance.now();locked=l;document.body.classList.toggle('held',l);if(l)noLock=false});
 function pause(v){if(mode!=='play'||G.over)return;paused=v;for(const k in key)key[k]=0;I.f=I.fp=I.aim=I.run=I.mx=I.mz=0;stk=null;toggleEmo(false);if(v){unlock();show('pause')}else{show('');lock();lastT=performance.now()}}
 let edge=0,edgeY=0,lastTouch=-9e9;const ramp=u=>{const a=Math.abs(u-.5)*2;return a<.34?0:Math.sign(u-.5)*Math.min(1,(a-.34)/.56)};
 /* swap between touch and mouse on the fly, for laptops with touch screens */
 function setTouch(v){if(isTouch===v)return;isTouch=v;document.body.classList.toggle('tch',v);if(mode==='play'){$('#touch').classList.toggle('hide',!v);hotbar()}I.aim=I.f=0}
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){lastTouch=performance.now();setTouch(true)}},true);
-addEventListener('mousemove',e=>{if(performance.now()-lastTouch<1500||!e.movementX&&!e.movementY)return;if(isTouch){if(Math.abs(e.movementX)+Math.abs(e.movementY)>3)setTouch(false);return}if(!playing())return;const s=.0022*OPT.sens;I.lx+=clamp(e.movementX,-250,250)*s;I.ly-=clamp(e.movementY,-250,250)*s;if(!locked){edge=ramp(e.clientX/innerWidth);edgeY=-ramp(e.clientY/innerHeight)}else edge=edgeY=0});
+addEventListener('mousemove',e=>{if(performance.now()-lastTouch<1500||!e.movementX&&!e.movementY)return;if(isTouch){if(Math.abs(e.movementX)+Math.abs(e.movementY)>3)setTouch(false);return}if(!playing())return;/* browsers can send one wild jump as the mouse locks */if(performance.now()-lockAt<130)return;const s=.0022*OPT.sens;I.lx+=clamp(e.movementX,-250,250)*s;I.ly-=clamp(e.movementY,-250,250)*s;if(!locked){edge=ramp(e.clientX/innerWidth);edgeY=-ramp(e.clientY/innerHeight)}else edge=edgeY=0});
 cv.addEventListener('mousedown',e=>{audioOn();if(!playing()||isTouch)return;relock();if(e.button===0){I.f=1;I.fp=1}if(e.button===2)I.aim=1});addEventListener('mouseup',e=>{if(e.button===0)I.f=0;if(e.button===2)I.aim=0});addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(playing()&&P.alive)cycle(e.deltaY>0?1:-1)},{passive:true});
 function cycle(d){const n=P.guns.length;P.bm=null;equip(P,(P.cur+d+n)%n)}
