@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bluegrass Pixel Co. | Free family games from Frankfort, KY</title>
-<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Metro Blocks Online, Bluegrass Mow-Off, Holler Drop, Gorge Glide, River Road, Bluegrass 92, Walk-Off Baseball and Bluegrass Links on a phone or computer.">
+<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Metro Blocks Online, Bluegrass Mow-Off, Holler Drop, Gorge Glide, River Road, Bluegrass 92, Moonbow Squadron, Walk-Off Baseball and Bluegrass Links on a phone or computer.">
 <meta name="theme-color" content="#0d2a1d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bluegrass Pixel Co.">
@@ -299,6 +299,15 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
      <a class="btn" href="/bluegrass-92/">Play</a>
     </div>
    </article>
+   <article class="card">
+    <a class="art" href="/moonbow-squadron/" tabindex="-1"><img src="img/moonbow-squadron.jpg" alt="Moonbow Squadron gameplay: a red plane flies up a moonlit river toward a rainbow in the night sky" width="960" height="600" loading="lazy"></a>
+    <div class="body">
+     <h3>Moonbow Squadron</h3>
+     <p>A 3D flying shooter. The Scrap Baron is hauling Kentucky off one piece at a time, so go get it back through 18 missions with a giant boss in each. Dogfight in the open sky, try a new daily flight, unlock planes and paint, share a screen, or fly with up to 3 friends online.</p>
+     <div class="tags"><span>1–4 players</span><span>Online</span><span>Flying</span></div>
+     <a class="btn" href="/moonbow-squadron/">Play</a>
+    </div>
+   </article>
   </div>
  </div>
 </section>
@@ -422,7 +431,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
    <a class="btn" id="lbPlay" href="minis/arcade.html">Play this game</a>
   </div>
   <div class="lb-card" id="lbBox"><p class="lb-empty">Loading…</p></div>
-  <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game or Bluegrass 92 trail to get on the board. Best score per player counts.</p>
+  <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail or Moonbow Squadron run to get on the board. Best score per player counts.</p>
  </div>
 </section>
 
@@ -445,7 +454,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   </div>
   <div class="facts">
    <div class="fact"><b>Frankfort, KY</b><span>Home base, and the inspiration for plenty of stages</span></div>
-   <div class="fact"><b>26 games</b><span>8 big ones, 18 quick ones, more on the way</span></div>
+   <div class="fact"><b>27 games</b><span>9 big ones, 18 quick ones, more on the way</span></div>
    <div class="fact"><b>$0</b><span>Free for everyone, always</span></div>
    <div class="fact"><b>Something for all ages</b><span>Quick games for everyone, plus bigger ones for older kids</span></div>
   </div>
@@ -669,7 +678,7 @@ async function lbInit(){
 async function lbShow(){
   if(!lbGames.length)return;
   const g=lbGames.find(x=>x.id===$('lbGame').value)||lbGames[0];
-  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:/^river\d$/.test(g.id)?'/river-road/':/^b92/.test(g.id)?'/bluegrass-92/':g.id==='hollerdrop'?'/holler-drop/':g.id==='pong'?'minis/firefly-rally.html':'minis/'+g.id+'.html';
+  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:/^river\d$/.test(g.id)?'/river-road/':/^b92/.test(g.id)?'/bluegrass-92/':g.id==='hollerdrop'?'/holler-drop/':/^moon(bow|rush|daily)$/.test(g.id)?'/moonbow-squadron/':g.id==='pong'?'minis/firefly-rally.html':'minis/'+g.id+'.html';
   $('lbBox').innerHTML='<p class="lb-empty">Loading…</p>';
   const rows=await window.BP.leaderboard(g.id,10);
   let me='';if(sb){const {data}=await sb.auth.getSession();me=data.session?.user?.user_metadata?.username||''}
@@ -677,7 +686,7 @@ async function lbShow(){
   $('lbBox').innerHTML=rows.length?'<table><tr><th>#</th><th>Player</th><th>'+esc(g.unit[0].toUpperCase()+g.unit.slice(1))+(g.lower_is_better?' (lowest wins)':'')+'</th></tr>'+
     rows.map(r=>'<tr'+(me&&r.username.toLowerCase()===me.toLowerCase()?' class="me"':'')+'><td>'+r.rank+'</td><td>'+esc(r.username)+'</td><td>'+fmt(r.score)+'</td></tr>').join('')+'</table>'
     :'<p class="lb-empty">No scores yet for '+esc(g.label)+'. Be the first!</p>';
-  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores, Mow-Off and Gorge Glide times, and Holler Drop, River Road and Bluegrass 92 scores are saved automatically.':'Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game or Bluegrass 92 trail to get on the board. Best score per player counts.';
+  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores, Mow-Off and Gorge Glide times, and Holler Drop, River Road and Bluegrass 92 scores are saved automatically.':'Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail or Moonbow Squadron run to get on the board. Best score per player counts.';
 }
 lbInit();
 </script>
