@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bluegrass Pixel Co. | Free family games from Frankfort, KY</title>
-<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Metro Blocks Online, Bluegrass Mow-Off, Holler Drop, Gorge Glide, Walk-Off Baseball and Pin High Golf on a phone or computer.">
+<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Metro Blocks Online, Bluegrass Mow-Off, Holler Drop, Gorge Glide, River Road, Walk-Off Baseball and Pin High Golf on a phone or computer.">
 <meta name="theme-color" content="#0d2a1d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bluegrass Pixel Co.">
@@ -208,7 +208,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
  <canvas id="sky" aria-hidden="true"></canvas>
  <div class="wrap">
   <h1>Games for the whole family, made in Kentucky.</h1>
-  <p>24 free games that run right in your browser on a phone, tablet or computer. Nothing to download.</p>
+  <p>25 free games that run right in your browser on a phone, tablet or computer. Nothing to download.</p>
   <div class="cta">
    <a class="btn" href="#games">Pick a game</a>
    <button class="btn ghost" data-open="signup">Create a free account</button>
@@ -279,6 +279,15 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
      <p>A 3D mountain bike race down 13 Kentucky trails. Pick from 8 riders with their own special moves, jump canyons and glide on a patchwork quilt. Chase your best time, race a friend on one screen, or run a Family Cup with up to 3 friends online.</p>
      <div class="tags"><span>1–4 players</span><span>Online</span><span>Biking</span></div>
      <a class="btn" href="/gorge-glide/">Play</a>
+    </div>
+   </article>
+   <article class="card">
+    <a class="art" href="/river-road/" tabindex="-1"><img src="img/river-road.jpg" alt="River Road gameplay: a band plays a lantern-lit bandstand at dusk while the town dances" width="960" height="600" loading="lazy"><img class="pal" src="img/cast/wren.webp" alt="" loading="lazy"></a>
+    <div class="body">
+     <h3>River Road</h3>
+     <p>A 3D story at dusk along the river. A storm blew away the band's sheet music, and the show is tonight. Solve three puzzles, catch fireflies with Biscuit the dog, then play the concert. Go solo, or team up with up to 3 friends online.</p>
+     <div class="tags"><span>1–4 players</span><span>Online</span><span>Adventure</span></div>
+     <a class="btn" href="/river-road/">Play</a>
     </div>
    </article>
   </div>
@@ -404,7 +413,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
    <a class="btn" id="lbPlay" href="minis/arcade.html">Play this game</a>
   </div>
   <div class="lb-card" id="lbBox"><p class="lb-empty">Loading…</p></div>
-  <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race, Holler Drop match or Gorge Glide time trial to get on the board. Best score per player counts.</p>
+  <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial or solo River Road game to get on the board. Best score per player counts.</p>
  </div>
 </section>
 
@@ -427,7 +436,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   </div>
   <div class="facts">
    <div class="fact"><b>Frankfort, KY</b><span>Home base, and the inspiration for plenty of stages</span></div>
-   <div class="fact"><b>24 games</b><span>6 big ones, 18 quick ones, more on the way</span></div>
+   <div class="fact"><b>25 games</b><span>7 big ones, 18 quick ones, more on the way</span></div>
    <div class="fact"><b>$0</b><span>Free for everyone, always</span></div>
    <div class="fact"><b>Something for all ages</b><span>Quick games for everyone, plus bigger ones for older kids</span></div>
   </div>
@@ -651,7 +660,7 @@ async function lbInit(){
 async function lbShow(){
   if(!lbGames.length)return;
   const g=lbGames.find(x=>x.id===$('lbGame').value)||lbGames[0];
-  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:g.id==='hollerdrop'?'/holler-drop/':'minis/'+g.id+'.html';
+  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:/^river\d$/.test(g.id)?'/river-road/':g.id==='hollerdrop'?'/holler-drop/':'minis/'+g.id+'.html';
   $('lbBox').innerHTML='<p class="lb-empty">Loading…</p>';
   const rows=await window.BP.leaderboard(g.id,10);
   let me='';if(sb){const {data}=await sb.auth.getSession();me=data.session?.user?.user_metadata?.username||''}
@@ -659,7 +668,7 @@ async function lbShow(){
   $('lbBox').innerHTML=rows.length?'<table><tr><th>#</th><th>Player</th><th>'+esc(g.unit[0].toUpperCase()+g.unit.slice(1))+(g.lower_is_better?' (lowest wins)':'')+'</th></tr>'+
     rows.map(r=>'<tr'+(me&&r.username.toLowerCase()===me.toLowerCase()?' class="me"':'')+'><td>'+r.rank+'</td><td>'+esc(r.username)+'</td><td>'+fmt(r.score)+'</td></tr>').join('')+'</table>'
     :'<p class="lb-empty">No scores yet for '+esc(g.label)+'. Be the first!</p>';
-  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores, Mow-Off and Gorge Glide times and Holler Drop scores are saved automatically.':'Sign in and finish any quick game, Mow-Off race, Holler Drop match or Gorge Glide time trial to get on the board. Best score per player counts.';
+  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores, Mow-Off and Gorge Glide times, and Holler Drop and River Road scores are saved automatically.':'Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial or solo River Road game to get on the board. Best score per player counts.';
 }
 lbInit();
 </script>
