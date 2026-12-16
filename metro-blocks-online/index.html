@@ -203,7 +203,7 @@ body.touch #tb button{min-height:34px}
 #mRot{display:block;margin:.2em auto .8em;font-size:.95em}
 #sb{position:absolute;left:50%;top:12%;transform:translateX(-50%);background:rgba(10,12,18,.92);border:2px solid var(--line);padding:.6em .9em;min-width:56%;max-width:94%;z-index:30;font-size:.9em;pointer-events:none}
 #sb table{width:100%;border-collapse:collapse;margin-top:.4em}#sb td,#sb th{padding:.15em .5em;text-align:left}#sb td+td,#sb th+th{text-align:right}
-#chatIn{position:absolute;left:2%;right:2%;bottom:1.5%;z-index:31;font:inherit;font-size:1em;padding:.5em;background:#000;color:#fff;border:2px solid var(--hi);box-sizing:border-box}
+#emP{position:absolute;left:50%;top:36%;transform:translateX(-50%);z-index:31;display:grid;grid-template-columns:repeat(3,1fr);gap:.4em;width:72%;max-width:34em;padding:.5em;background:rgba(10,12,18,.94);border:2px solid var(--hi);box-sizing:border-box}#emP[hidden]{display:none}#emP button{font:inherit;min-height:44px;padding:.4em .3em;background:#1b2230;color:#fff;border:1px solid var(--line);cursor:pointer}#emP small{opacity:.6;margin-left:.4em}body.touch #emP small{display:none}
 #hNet,#hWp{color:#9fe3ff;font-size:.85em}
 body.touch #hNet{grid-area:n;pointer-events:auto}body.touch #hWp{grid-area:w;pointer-events:auto}
 </style>
@@ -217,7 +217,7 @@ body.touch #hNet{grid-area:n;pointer-events:auto}body.touch #hWp{grid-area:w;poi
  <div id="prompt"><button class="px" id="promptX" aria-label="Hide prompt">✕</button><span id="pT"></span><div class="bar"><i id="pB"></i></div></div>
  <div id="menu" class="ov"><div class="card">
   <h1>METRO BLOCKS<br>ONLINE</h1>
-  <p class="ver">Online beta 2</p>
+  <p class="ver">Online beta 3</p>
   <button id="mRot" class="tog" hidden>Sideways play: off</button>
   <p class="sub">One shared city. Work odd jobs, race, fight for cash drops, rob the cargo run and build your empire. Up to 8 players per room.</p>
   <label>Your callsign<input id="company" value="" placeholder="e.g. BluegrassBandit" maxlength="16" autocomplete="off"></label><p id="nameErr" class="sub" style="color:#ff7a7a" hidden>Type a callsign first.</p>
@@ -229,12 +229,12 @@ body.touch #hNet{grid-area:n;pointer-events:auto}body.touch #hWp{grid-area:w;poi
   <div class="cont"><button id="bSolo">Free roam alone</button><button onclick="location.href='/Metro-Blocks/'">Back to Metro Blocks</button></div>
   <p id="netMsg" class="sub"></p>
   <div id="mSnd" class="sndrow"></div>
-  <ul class="keys"><li><b>WASD</b> move or drive</li><li><b>SHIFT</b> run</li><li><b>E</b> enter or exit a vehicle</li><li><b>F</b> hold to act, shop or play</li><li><b>X</b> attack (hold)</li><li><b>C</b> switch weapon</li><li><b>R</b> use a medkit</li><li><b>Q</b> phone</li><li><b>P</b> job board</li><li><b>ENTER</b> chat</li><li><b>TAB</b> scoreboard</li><li><b>H</b> horn or siren</li><li><b>SPACE</b> handbrake</li><li><b>M</b> radar or city map</li><li><b>G</b> cancel GPS</li><li><b>ESC</b> pause</li></ul>
+  <ul class="keys"><li><b>WASD</b> move or drive</li><li><b>SHIFT</b> run</li><li><b>E</b> enter or exit a vehicle</li><li><b>F</b> hold to act, shop or play</li><li><b>X</b> attack (hold)</li><li><b>C</b> switch weapon</li><li><b>R</b> use a medkit</li><li><b>Q</b> phone</li><li><b>P</b> job board</li><li><b>ENTER</b> or <b>1-6</b> quick messages</li><li><b>TAB</b> scoreboard</li><li><b>H</b> horn or siren</li><li><b>SPACE</b> handbrake</li><li><b>M</b> radar or city map</li><li><b>G</b> cancel GPS</li><li><b>ESC</b> pause</li></ul>
  </div></div>
  <div id="proj" class="ov" hidden><div class="card xc"><button class="ovx" aria-label="Close">✕</button><h1 style="font-size:1.6em">JOB BOARD</h1><div id="plist"></div><div class="cont"><button id="pClose">Close (P)</button></div></div></div>
 
- <div id="pause" class="ov" hidden><div class="card xc"><button class="ovx" aria-label="Close">✕</button><h1>PAUSED</h1><p class="ver">Metro Blocks Online beta 2</p>
-  <div class="mn"><button id="pResume">Resume</button><button id="pSave">Save game</button><button id="pSQ">Save and quit</button><button id="pChat">Chat</button><button id="pCtl">Controls</button><div id="pSnd" class="sndrow"></div><button id="pSteer" class="tog">Touch steering: point to drive</button><button id="pRot" class="tog">Sideways play: off</button><button id="pMain" class="dg">Main menu</button></div>
+ <div id="pause" class="ov" hidden><div class="card xc"><button class="ovx" aria-label="Close">✕</button><h1>PAUSED</h1><p class="ver">Metro Blocks Online beta 3</p>
+  <div class="mn"><button id="pResume">Resume</button><button id="pSave">Save game</button><button id="pSQ">Save and quit</button><button id="pChat">Quick messages</button><button id="pCtl">Controls</button><div id="pSnd" class="sndrow"></div><button id="pSteer" class="tog">Touch steering: point to drive</button><button id="pRot" class="tog">Sideways play: off</button><button id="pMain" class="dg">Main menu</button></div>
   <p id="pMsg" class="msg"></p><p id="pStats" class="sub"></p></div></div>
  <div id="ctrl" class="ov" hidden><div class="card xc"><button class="ovx" aria-label="Close">✕</button><h1>CONTROLS</h1><ul id="ctrlKeys" class="keys"></ul><div class="mn"><button id="cBack">Back</button></div></div></div>
  <div id="win" class="ov" hidden><div class="card xc"><button class="ovx" aria-label="Close">✕</button><h1 id="wT">CAREER COMPLETE</h1><p id="wD" class="sub"></p>
@@ -258,7 +258,7 @@ body.touch #hNet{grid-area:n;pointer-events:auto}body.touch #hWp{grid-area:w;poi
   <div id="bmInfo" hidden><button class="ovx" id="biX" aria-label="Close">✕</button><b id="biT"></b><span id="biK"></span><span id="biD"></span><div class="bmBtns"><button id="biGo">Start GPS</button><button id="biOff">Cancel GPS</button></div></div>
  </div>
  <div id="miniGame" hidden></div>
- <div id="sb" hidden></div><input id="chatIn" hidden maxlength="80" placeholder="Say something. Enter sends, Esc cancels." autocomplete="off">
+ <div id="sb" hidden></div><div id="emP" role="group" aria-label="Quick messages" hidden></div>
 <script src="lib/peerjs.min.js"></script>
 <script>/* Metro Blocks sound. Every sound and every song is made right here with the Web Audio API, so nothing is downloaded and it all works offline and in the app. */
 (()=>{
@@ -1861,7 +1861,7 @@ function drawRadar(m){
 }
 function toggleMap(){SET.map=SET.map==='radar'?'city':'radar';saveSet();mmMeShow();say(SET.map==='radar'?'Radar map. Press M for the full map.':'Whole city map. Press M for the full map.')}
 let TOUCH=false;
-const TOUCH_KEYS='<li><b>STICK</b> walk, or point where you want to drive (push fully to run)</li><li><b>MAP</b> tap it to open the full map, pick a place and start GPS. Use + and &minus; under it to zoom, drag it to look around, and Me to come back to you</li><li><b>ACT</b> hold to act</li><li><b>E</b> get in or out of a vehicle</li><li><b>PHONE</b> players, invite link, medkit</li><li><b>FIRE</b> hold to attack; tap the weapon line under your health to switch</li><li><b>H</b> horn</li><li><b>BRAKE</b> handbrake</li><li><b>II</b> pause menu (Chat is there)</li><li><b>LIST</b> job board</li><li>Tap the room line to see the scoreboard</li>';
+const TOUCH_KEYS='<li><b>STICK</b> walk, or point where you want to drive (push fully to run)</li><li><b>MAP</b> tap it to open the full map, pick a place and start GPS. Use + and &minus; under it to zoom, drag it to look around, and Me to come back to you</li><li><b>ACT</b> hold to act</li><li><b>E</b> get in or out of a vehicle</li><li><b>PHONE</b> players, invite link, medkit</li><li><b>FIRE</b> hold to attack; tap the weapon line under your health to switch</li><li><b>H</b> horn</li><li><b>BRAKE</b> handbrake</li><li><b>II</b> pause menu (quick messages are there)</li><li><b>LIST</b> job board</li><li>Tap the room line to see the scoreboard</li>';
 function setKey(k,on){if(on){if(!keys[k])tap[k]=true;keys[k]=true}else keys[k]=false}
 function fitView(){
   const port=TOUCH&&vpH()>vpW(),w=port?288:640,h=port?360:360;
@@ -2506,7 +2506,7 @@ let last=performance.now();
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(GS.role==='on')ON.netTick(dt);$('sb').hidden=!(GS.role==='on'&&ON.sbOn&&mode==='play');if(!$('sb').hidden){ON.sbT=(ON.sbT||0)-dt;if(ON.sbT<=0){ON.sbT=.3;$('sb').innerHTML=ON.sbHtml()}}
+  if(GS.role==='on')ON.netTick(dt);if(mode!=='play'&&!$('emP').hidden)emoShow(false);$('sb').hidden=!(GS.role==='on'&&ON.sbOn&&mode==='play');if(!$('sb').hidden){ON.sbT=(ON.sbT||0)-dt;if(ON.sbT<=0){ON.sbT=.3;$('sb').innerHTML=ON.sbHtml()}}
   if(pressed('escape')){if(mode==='play')setMode('pause');else if(mode==='pause'||mode==='proj')setMode('play');else if(mode==='ctrl')setMode('pause');else if(mode==='mini')miniEsc();else if(mode==='shop')closeShop();else if(mode==='hosp'||mode==='win')setMode('play');else if(mode==='map')closeMap()}
   if(mode==='map'&&pressed('m'))closeMap();
   if(pressed('p')&&CAREER){if(mode==='play')setMode('proj');else if(mode==='proj')setMode('play')}
@@ -2530,6 +2530,13 @@ const JOBS=[
  {k:'taxi',name:'Taxi Fares',sub:'Drive a vehicle up to a waiting passenger, then take them across town. Tips for speed.'},
  {k:'scrap',name:'Scrap Run',sub:'Collect 8 scrap piles scattered around the city on foot or by car. Bonus for the full set.'},
  {k:'race',name:'Street Race',sub:'Beat the clock through 6 checkpoints in a vehicle. Spare seconds turn into cash.'}];
+const EMO=['Howdy!','Over here!','Need help!','Truce?','Nice one!','Good game!'];
+/* same name check as the other games: letters, numbers, spaces and . ' - only, and no rude words */
+const RUDE=/fuc|fuk|shit|bitch|cunt|nigg|nigr|fagg|pussy|whore|slut|^rape|rapist|nazi|penis|vagina|porn|retard|asshole|bastard/;
+function cleanName(v){let s='';for(const c of String(v==null?'':v).slice(0,60).normalize('NFC').replace(/[^\p{L}\p{M}\p{N} .'-]/gu,' ').replace(/\s+/g,' ').trim()){if(s.length+c.length>16)break;s+=c}s=s.trim();
+  const q=s.toLowerCase().replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/[^a-z]/g,'');return!/[\p{L}\p{N}]/u.test(s)||RUDE.test(q)||/^(you|cpu|player ?\d*|computer)$/i.test(s)?'':s}
+/* names that arrive from other devices are checked again here */
+function cleanMsg(m){for(const k of['n','bn','tn','nm'])if(m[k])m[k]=cleanName(m[k])||'Player';for(const c of[m.c,m.cargo])if(c&&typeof c==='object'&&c.nm)c.nm=cleanName(c.nm)||'Player';return m}
 const rndEl=a=>a[Math.floor(Math.random()*a.length)];
 const near=(x,y,r)=>Math.hypot(pl.x-x,pl.y-y)<r;
 const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -2695,7 +2702,7 @@ const ON={
     }else this.recv(d.f||from,d.m);
   },
   recv(from,m){
-    if(!m||typeof m.t!=='string')return;const n=this.net,me=n?n.id:'me';
+    if(!m||typeof m.t!=='string')return;cleanMsg(m);const n=this.net,me=n?n.id:'me';
     switch(m.t){
       case 'hello':{
         if(!this.isHost())break;
@@ -2718,7 +2725,7 @@ const ON={
         if(m.by===me){const v=300+(+m.loss||0)+(+m.bounty||0);GS.money+=v;this.s.kills++;this.s.streak++;SFX('cash');say('You took out '+m.tn+'! +'+money(v)+((+m.bounty)?' (includes a '+money(m.bounty)+' bounty)':''),'good')}
         else say((m.bn||'Someone')+' took out '+m.tn+(+m.bounty?' and collected a '+money(m.bounty)+' bounty':'')+'.');
         break}
-      case 'chat':say((m.n||'?')+': '+String(m.x||'').slice(0,80));SFX('chime');break;
+      case 'emo':{const r=this.RP[from],t=EMO[m.i|0],now=performance.now();if(r&&t&&now-(r.emoAt||0)>500){r.emoAt=now;r.emo=t;say(r.nm+': '+t);SFX('chime')}break}
       case 'drop':this.drops[m.id]={id:m.id,x:+m.x,y:+m.y,amt:+m.amt};say('A cash drop of '+money(m.amt)+' just landed. Check your map!','good');SFX('chime');break;
       case 'dgone':{const d=this.drops[m.id];delete this.drops[m.id];if(m.by===me&&d){GS.money+=d.amt;earn(d.amt);SFX('cash');say('You grabbed the cash drop! +'+money(d.amt),'good')}else if(m.by&&d)say((m.bn||'Someone')+' grabbed the cash drop.');break}
       case 'cargo':this.setCargo(m.c);break;
@@ -2772,7 +2779,7 @@ const ON={
     this.cd-=dt;
     if(pressed('c'))this.cycle();if(pressed('r'))this.useMed();
     if(down('x'))this.fire();
-    if(pressed('enter'))chatOpen();
+    if(pressed('enter'))emoShow($('emP').hidden);for(let i=0;i<EMO.length;i++)if(pressed(String(i+1)))emote(i);
     this.sbOn=!!keys['tab']||this.sbTouch;
     this.safe=this.isSafe(pl.x,pl.y);
     this.jobUpdate(dt);
@@ -2826,7 +2833,9 @@ const ON={
       if(J.k==='race'){J.cps.forEach((c,i)=>{if(i<J.st)return;const x=c.x-camx,y=c.y-camy;if(x<-30||x>VW+30||y<-30||y>VH+30)return;this.ring(c.x,c.y,17,i===J.st?'rgba(255,255,255,.95)':'rgba(255,255,255,.3)',i===J.st?2:1);if(i===J.st){g.font='700 8px monospace';g.textAlign='center';g.fillStyle='#fff';g.fillText(String(i+1),x,y+3);g.textAlign='left'}})}
     }
   },
+  bubble(t,x,y){g.font='700 7px monospace';g.textAlign='center';const w=Math.ceil(g.measureText(t).width)+6;rect('#000',Math.round(x-w/2)-1,y-9,w+2,12);rect('#fff',Math.round(x-w/2),y-8,w,10);g.fillStyle='#10141c';g.fillText(t,x,y);g.textAlign='left'},
   drawRemote(){
+    const tNow=performance.now();
     for(const id in this.RP){const r=this.RP[id],x=Math.round(r.x-camx),y=Math.round(r.y-camy);
       if(x<-30||x>VW+30||y<-30||y>VH+30)continue;
       const wx=r.kx?r.kx:0;
@@ -2841,8 +2850,10 @@ const ON={
       const tag=r.nm+(r.bs>=2?' ['+money(this.bountyOf(r.bs))+']':'');g.fillStyle='#000';g.fillText(tag,x+1,y-15);g.fillStyle=r.cr?'#ffd34d':(r.bs>=2?'#ff8a8a':'#fff');g.fillText(tag,x,y-16);
       const hp=clamp((r.hp==null?100:r.hp)/100,0,1);rect('#000',x-9,y-13,18,3);rect(hp>.6?'#4cd964':hp>.3?'#f2b630':'#ff3b3b',x-8,y-12,Math.round(16*hp),1);
       if(r.cr){g.fillStyle='#ffd34d';g.fillText('CARGO',x,y-24)}
+      if(r.emo&&tNow-r.emoAt<3000)this.bubble(r.emo,x,y-(r.cr?34:27));
       g.textAlign='left';
     }
+    if(this.emo&&tNow-this.emoAt<3000)this.bubble(this.emo,Math.round(pl.x-camx),Math.round(pl.y-camy)-21);
     /* my own tag */
     if(GS.role==='on'&&!pl.car){const x=Math.round(pl.x-camx),y=Math.round(pl.y-camy);g.font='700 6px monospace';g.textAlign='center';g.fillStyle='rgba(0,0,0,.7)';g.fillText(GS.company,x+1,y-9);g.fillStyle='rgba(180,230,255,.95)';g.fillText(GS.company,x,y-10);g.textAlign='left'}
   },
@@ -2881,7 +2892,7 @@ const ON={
       if(n&&n.kind!=='solo'){
         const link=location.href.split('?')[0].split('#')[0]+'?room='+n.code;
         mrow(list,'Invite friends','Room code '+n.code+(n.kind==='loop'?'. Same-device room: open this page in another tab and type the code.':'. Share this code, or copy the invite link.'),[['Copy link',false,()=>{try{navigator.clipboard.writeText(link).then(()=>say('Invite link copied.','good'),()=>say('Link: '+link))}catch(e){say('Link: '+link)}}]]);
-        mrow(list,'Chat','Press Enter to type a message to everyone.',[['Chat',false,()=>{closeShop();chatOpen()}]]);
+        mrow(list,'Quick messages','Say howdy, ask for help or call a truce. Everyone in the room sees it.',[['Open',false,()=>{closeShop();emoShow(true)}]]);
       }
       const rs=Object.values(this.RP).sort((a,b)=>(b.bs||0)-(a.bs||0));
       if(!rs.length)mrow(list,'Players online','No one else is here yet. Share your room code.',[]);
@@ -2990,18 +3001,18 @@ const ON={
     $('joinCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)});
     const m=/[?&]room=([A-Za-z]{4})/.exec(location.search);if(m)$('joinCode').value=m[1].toUpperCase();
     $('hWp').onclick=()=>{tap.c=true};$('hNet').onclick=()=>{ON.sbTouch=!ON.sbTouch};
-    const ci=$('chatIn');
-    ci.addEventListener('keydown',e=>{e.stopPropagation();
-      if(e.key==='Enter'){const t=ci.value.trim();if(t){say(GS.company+': '+t);ON.send({t:'chat',n:GS.company,x:t})}chatClose()}
-      else if(e.key==='Escape')chatClose()});
-    $('pChat').onclick=()=>{setMode('play');chatOpen()};
+    $('emP').innerHTML=EMO.map((t,i)=>'<button data-e="'+i+'">'+t+'<small>'+(i+1)+'</small></button>').join('');
+    $('emP').onclick=e=>{const b=e.target.closest('[data-e]');if(b){b.blur();emote(+b.dataset.e)}};
+    $('pChat').onclick=()=>{setMode('play');emoShow(true)};
   }
 };
-function named(){const v=$('company').value.trim();$('nameErr').hidden=!!v;if(!v){$('company').focus();$('company').style.borderColor='#ff7a7a'}return !!v}
-function chatOpen(){if(mode!=='play'||!ON.net||ON.net.kind==='solo'){if(ON.net&&ON.net.kind==='solo')say('Chat needs other players in your room.');return}const ci=$('chatIn');ci.hidden=false;ci.value='';setTimeout(()=>ci.focus(),30)}
-function chatClose(){const ci=$('chatIn');ci.hidden=true;ci.blur();try{window.focus()}catch(e){}}
+function named(){const c=$('company'),raw=c.value.trim(),v=cleanName(raw);$('nameErr').hidden=!!v;if(!v){$('nameErr').textContent=raw?'Please pick a different callsign.':'Type a callsign first.';c.focus();c.style.borderColor='#ff7a7a'}else c.value=v;return !!v}
+/* quick messages: a fixed list, so nobody can type anything at anyone */
+let emoShut=0,emoAt=0;
+function emoShow(v){if(v&&(!ON.net||ON.net.kind==='solo')){if(ON.net)say('Quick messages need other players in your room.');v=false}clearTimeout(emoShut);$('emP').hidden=!v;if(v)emoShut=setTimeout(()=>emoShow(false),6000)}
+function emote(i){const n=ON.net,now=performance.now();if(!EMO[i]||mode!=='play')return;if(!n||n.kind==='solo')return emoShow(true);if(now-emoAt<900)return;emoAt=now;emoShow(false);ON.emo=EMO[i];ON.emoAt=now;say('You: '+EMO[i]);ON.send({t:'emo',i})}
 function startOnline(){
-  GS.company=($('company').value||'Player').trim().slice(0,16)||'Player';
+  GS.company=cleanName($('company').value)||'Player';
   cars.length=0;peds.length=0;jams.length=0;pl.car=null;pl.hp=100;pl.st=100;
   const sv=db.on&&typeof db.on==='object'?db.on:null;
   GS.own=normOwn(sv&&sv.own&&typeof sv.own==='object'?JSON.parse(JSON.stringify(sv.own)):newOwn());
