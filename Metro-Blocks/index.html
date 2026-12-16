@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="/lib/bug.js" data-game="Metro Blocks" data-pos="tr" defer></script></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="/lib/bug.js" data-game="Metro Blocks" data-pos="tr" defer></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Metro Blocks</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,6 +14,7 @@ body{background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system
 #c{width:100%;height:100%;display:block;image-rendering:pixelated}
 #hud{position:absolute;left:1.2%;top:2%;background:rgba(10,12,18,.78);border:2px solid var(--line);padding:.7em .9em;display:grid;gap:.35em;min-width:14em}
 #hMoney{color:var(--hi)}#hRank{color:var(--muted)}
+body.touch #hGps{pointer-events:auto}
 #hHp,#hCar{position:relative;height:1.55em;background:#2a1519;border:2px solid #000;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 #hHp i,#hCar i{display:block;height:100%;width:100%;background:#4cd964;transition:width .15s,background .2s}
 #hHp b,#hCar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 .5em;font-size:.8em;letter-spacing:.08em;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none}
@@ -201,6 +202,7 @@ body.touch #tb button{min-height:34px}
    <button id="bPol" class="role pol"><b>Police Officer</b><span>40 case files, 25 stages each. Speeders, drunk drivers, robberies, subpoenas, traffic control and accidents.</span></button>
   </div>
   <div class="cont"><button id="cCon" hidden>Continue construction</button><button id="cPol" hidden>Continue police</button></div>
+  <div class="cont"><button id="bOnline" onclick="location.href='online.html'">Play Online with friends</button></div>
   <div id="mSnd" class="sndrow"></div>
   <ul class="keys"><li><b>WASD</b> move or drive</li><li><b>SHIFT</b> run</li><li><b>E</b> enter or exit a vehicle</li><li><b>F</b> hold to act, shop or play</li><li><b>Q</b> phone or dispatch</li><li><b>H</b> siren or horn</li><li><b>SPACE</b> handbrake</li><li><b>P</b> projects or cases</li><li><b>M</b> radar or city map</li><li><b>+ / &minus;</b> zoom the corner map</li><li><b>G</b> cancel GPS</li><li><b>ESC</b> pause</li></ul>
  </div></div>
@@ -1851,9 +1853,9 @@ function initTouch(){
 }
 /* landmarks and the two embedded mini games (Walk-Off Baseball, Pin High Golf) */
 const MINI=JSON.parse(document.getElementById('minidata').textContent);
-const mini={L:null,pay:0};
 /* tells the Report a bug button which mini game is open */
 window.bpBugGame=()=>{try{return mini.L&&!$('miniGame').hidden?'Metro Blocks: '+mini.L.title+' (mini game)':'Metro Blocks'}catch(e){return 'Metro Blocks'}};
+const mini={L:null,pay:0};
 function nearLandmark(){for(const L of LANDMARKS)if(Math.hypot(pl.x-L.x,pl.y-L.y)<30)return L;return null}
 function landmarkAction(){
   const L=nearLandmark();if(!L)return null;
@@ -2276,7 +2278,7 @@ function setMode(m){
   JOY.on=false;JOY.m=JOY.x=JOY.y=0;{const kn=$('knob');if(kn)kn.style.transform=''}
   $('menu').hidden=m!=='menu';$('proj').hidden=m!=='proj';$('pause').hidden=m!=='pause';$('ctrl').hidden=m!=='ctrl';$('win').hidden=m!=='win';$('miniGame').hidden=m!=='mini';$('shop').hidden=m!=='shop';$('hosp').hidden=m!=='hosp';$('bigmap').hidden=m!=='map';
   if(m==='pause'){$('pMsg').textContent='';resetMain();refreshPause()}
-  if(m==='menu'){GPS.on=false;GPS.path=[];refreshMenu()}
+  if(m==='menu'){GPS.on=false;GPS.obj=false;GPS.path=[];refreshMenu()}
   if(m==='proj'){$('proj').querySelector('h1').textContent=GS.role==='pol'?'CASE FILES':'PROJECTS';buildProj()}
 }
 function refreshPause(){
@@ -2413,7 +2415,7 @@ function updateHud(dt){
   set('hClock','DAY '+GS.day+(TOUCH?' ':'  ')+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+(TOUCH?'':'  '+(GS.role==='con'?'BUILDER':'POLICE')));
   set('hRank',CAREER.rank()+'  Rep '+Math.round(GS.rep)+' (pay x'+repMult().toFixed(2)+')');
   const sp=pl.car?Math.round(Math.abs(pl.car.v)*.6)+(TOUCH?'MPH':' MPH'):'';set('hSpd',sp);$('hSpd').style.display=sp?'':'none';
-  {const gd=Math.round(Math.hypot(pl.x-GPS.x,pl.y-GPS.y)/4),gt=!GPS.on?'':TOUCH?'GPS '+gd+' m \u2192 '+GPS.name:'GPS \u2192 '+GPS.name+'  '+gd+' m  (G cancels)';set('hGps',gt);$('hGps').hidden=!gt}
+  {const gd=Math.round(Math.hypot(pl.x-GPS.x,pl.y-GPS.y)/4),gt=!GPS.on?'':TOUCH?'GPS '+gd+' m \u2192 '+GPS.name:'GPS \u2192 '+GPS.name+'  '+gd+' m  '+(GPS.obj?'(G hides)':'(G cancels)');set('hGps',gt);$('hGps').hidden=!gt}
   const hp=Math.round(clamp(pl.hp,0,100));$('hHp').firstChild.style.width=hp+'%';$('hHp').firstChild.style.background=hp>60?'#4cd964':hp>30?'#f2b630':'#ff3b3b';$('hHpN').textContent=hp;$('hHp').classList.toggle('low',hp<=30);
   {const cv=pl.car?Math.round(clamp(pl.car.hp,0,100)):0;$('hCar').hidden=!pl.car;if(pl.car){$('hCar').firstChild.style.width=cv+'%';$('hCar').firstChild.style.background=cv>60?'#4cc3ff':cv>30?'#f2b630':'#ff3b3b';$('hCarN').textContent=cv}}
   const ob=CAREER.objective();set('oT',ob.title);set('oD',tk(ob.desc));$('oB').style.width=(clamp(ob.prog,0,1)*100)+'%';
@@ -2455,7 +2457,9 @@ function boot(){
   requestAnimationFrame(frame);
 }
 /* ===== full map, place finder and GPS ===== */
-const GPS={on:false,x:0,y:0,name:'',path:[],t:0,drv:false,i:0};
+const GPS={on:false,x:0,y:0,name:'',path:[],t:0,drv:false,i:0,obj:false,failT:0,ot:0};
+let AUTOGPS=(()=>{try{return localStorage.getItem('mb_autogps')!=='0'}catch(e){return true}})();
+function setAuto(v){AUTOGPS=v;try{localStorage.setItem('mb_autogps',v?'1':'0')}catch(e){}}
 const BM={x:0,y:0,z:.5,filter:'all',sel:null,pts:new Map(),pins:[],W:1,H:1,u:1,pinch:0,ready:false,t:0};
 const CAT={buy:{c:'#ffd34d',n:'Buy'},play:{c:'#5fd36b',n:'Play'},svc:{c:'#ff6b6b',n:'Services'},work:{c:'#4c8dff',n:'Work'}};
 const catOf=L=>L.type==='biz'||L.type==='dealer'||L.type==='prop'||L.type==='land'?'buy':L.type==='repair'||L.type==='hospital'?'svc':'play';
@@ -2509,15 +2513,34 @@ function i2(bi,bd){if(GPS.t<=0&&(bd>56||GPS.drv!==!!pl.car||!GPS.path.length)){g
 function gpsRoute(){
   GPS.drv=!!pl.car;const p=findPath(pl.x,pl.y,GPS.x,GPS.y,GPS.drv);
   GPS.path=p||[];GPS.i=0;GPS.t=2.5;
-  if(!p){say('GPS cannot find a route there.','bad');GPS.on=false}
+  if(!p){if(!GPS.obj)say('GPS cannot find a route there.','bad');GPS.failT=GS.t+4;GPS.on=false}
 }
-function gpsSet(x,y,name){GPS.on=true;GPS.x=x;GPS.y=y;GPS.name=name;gpsRoute();if(GPS.on)say('GPS on: '+name+'. Follow the blue dotted line.','good')}
+function gpsSet(x,y,name){GPS.obj=false;GPS.on=true;GPS.x=x;GPS.y=y;GPS.name=name;gpsRoute();if(GPS.on)say('GPS on: '+name+'. Follow the blue dotted line.','good')}
 function gpsOff(msg){if(GPS.on&&msg)say(msg);GPS.on=false;GPS.path=[]}
+/* career objectives: the GPS follows the current objective on its own until the player turns it off with G */
+function objGps(){
+  if(GPS.on&&!GPS.obj)return;
+  let tp=null;
+  try{const ob=CAREER&&CAREER.objective&&CAREER.objective();const t=ob&&ob.target;if(t)tp={x:t.x!=null?t.x:t.cx,y:t.y!=null?t.y:t.cy,n:typeof t.name==='string'?t.name:'Objective'}}catch(e){}
+  if(!AUTOGPS||!tp||!isFinite(tp.x)||!isFinite(tp.y)){if(GPS.obj){GPS.on=false;GPS.obj=false;GPS.path=[]}return}
+  if(GPS.obj&&GPS.on&&Math.hypot(GPS.x-tp.x,GPS.y-tp.y)<60){
+    GPS.x=tp.x;GPS.y=tp.y;const e=GPS.path[GPS.path.length-1];
+    if(GPS.t<=0&&(!e||Math.hypot(e.x-tp.x,e.y-tp.y)>70))gpsRoute();
+    return;
+  }
+  if(GPS.failT>GS.t&&GPS.obj&&Math.hypot(GPS.x-tp.x,GPS.y-tp.y)<60)return;
+  GPS.obj=true;GPS.name=tp.n;GPS.on=true;GPS.x=tp.x;GPS.y=tp.y;gpsRoute();
+}
 function updGps(dt){
+  if(pressed('g')){
+    if(GPS.on&&!GPS.obj)return gpsOff('GPS off.');
+    if(AUTOGPS){setAuto(false);GPS.obj=false;gpsOff();say('Objective GPS off. Press G to turn it back on.');return}
+    setAuto(true);say('Objective GPS on. Follow the blue dotted line.','good');
+  }
+  GPS.ot-=dt;if(GPS.ot<=0){GPS.ot=.25;objGps()}
   if(!GPS.on)return;
-  if(pressed('g'))return gpsOff('GPS off.');
   const d=Math.hypot(pl.x-GPS.x,pl.y-GPS.y);
-  if(d<24)return gpsOff('You have arrived: '+GPS.name+'.');
+  if(d<24){if(GPS.obj){GPS.path=[];return}return gpsOff('You have arrived: '+GPS.name+'.')}
   GPS.t-=dt;
   let bi=GPS.i,bd=1e9;for(let i=GPS.i;i<Math.min(GPS.path.length,GPS.i+8);i++){const q=GPS.path[i],dd=Math.hypot(q.x-pl.x,q.y-pl.y);if(dd<bd){bd=dd;bi=i}}
   if(i2(bi,bd)){return}
@@ -2660,6 +2683,7 @@ function initBigMap(){
   $('bmMini').onclick=()=>{toggleMap();$('bmMini').textContent='Minimap: '+(SET.map==='radar'?'Radar':'City')};
   $('biGo').onclick=()=>{const p=BM.sel;if(!p)return;gpsSet(p.x,p.y,p.name);closeMap()};
   $('biOff').onclick=()=>{gpsOff('GPS off.');showInfo(BM.sel)};
+  $('hGps').onclick=()=>{tap.g=true};
 }
 
 initBigMap();
