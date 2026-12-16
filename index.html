@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bluegrass Pixel Co. | Free family games from Frankfort, KY</title>
-<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Metro Blocks Online, Bluegrass Mow-Off, Holler Drop, Gorge Glide, River Road, Walk-Off Baseball and Pin High Golf on a phone or computer.">
+<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Metro Blocks Online, Bluegrass Mow-Off, Holler Drop, Gorge Glide, River Road, Walk-Off Baseball and Bluegrass Links on a phone or computer.">
 <meta name="theme-color" content="#0d2a1d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bluegrass Pixel Co.">
@@ -309,9 +309,9 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
    <button type="button" data-f="arcade" aria-pressed="false">Arcade</button>
   </div>
   <div class="mgrid" id="mgrid">
-   <a class="mini" data-cat="sports" href="/Pin-High-Golf/">
-    <img src="img/minis/pin-high-golf.jpg" alt="Pin High Golf gameplay: a ball flying over the pond toward the green" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Pin High Golf</b><i>Sports</i></span>
+   <a class="mini" data-cat="sports" href="/bluegrass-links/">
+    <img src="img/minis/bluegrass-links.jpg" alt="Bluegrass Links gameplay: a ball flying over the pond toward the green" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Bluegrass Links</b><i>Sports</i></span>
     <span class="md">Pocket golf with ten courses of eighteen holes. Easy to pick up, hard to put down.</span>
    </a>
    <a class="mini" data-cat="sports" href="minis/discgolf.html">
@@ -394,10 +394,10 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
     <span class="mt"><b>Star Blaster</b><i>Arcade</i></span>
     <span class="md">Retro arcade shooter. Clear wave after wave before time runs out.</span>
    </a>
-   <a class="mini" data-cat="arcade" href="minis/pong.html">
-    <img src="img/minis/pong.jpg" alt="Neon Pong gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Neon Pong</b><i>Arcade</i></span>
-    <span class="md">First to 7 beats the machine. The ball keeps getting faster.</span>
+   <a class="mini" data-cat="arcade" href="minis/firefly-rally.html">
+    <img src="img/minis/firefly-rally.jpg" alt="Firefly Rally gameplay" width="640" height="360" loading="lazy">
+    <span class="mt"><b>Firefly Rally</b><i>Arcade</i></span>
+    <span class="md">Bat a firefly across the creek at dusk. First to 7 wins, and it gets faster with every hit.</span>
    </a>
   </div>
  </div>
@@ -447,7 +447,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
  <div class="wrap">
   <div class="head"><h2>Made for family fun night</h2></div>
   <div class="night">
-   <div><span class="top"><button type="button" class="hop" aria-label="Golf flag hops"><img src="img/cast/flag.webp" alt="" loading="lazy"></button></span><h3>Pass the phone</h3><p>Take turns at Pin High Golf or Walk-Off and see who posts the best score.</p></div>
+   <div><span class="top"><button type="button" class="hop" aria-label="Golf flag hops"><img src="img/cast/flag.webp" alt="" loading="lazy"></button></span><h3>Pass the phone</h3><p>Take turns at Bluegrass Links or Walk-Off and see who posts the best score.</p></div>
    <div><span class="top"><button type="button" class="hop" aria-label="Rivet jumps"><img class="i" src="img/cast/rivet-idle.webp" alt="" loading="lazy"><img class="j" src="img/cast/rivet-air.webp" alt="" loading="lazy"></button><button type="button" class="hop" aria-label="Bramble jumps"><img class="i" src="img/cast/bramble-idle.webp" alt="" loading="lazy"><img class="j" src="img/cast/bramble-air.webp" alt="" loading="lazy"></button></span><h3>Living room showdown</h3><p>Start an online match in Bluegrass Brawl and share the code so everyone can join from their own device.</p></div>
    <div><span class="top"><button type="button" class="hop" style="height:54px" aria-label="Construction truck hops"><img class="px" src="img/cast/car-truck.png" alt="" loading="lazy"></button></span><h3>Quiet time</h3><p>Metro Blocks saves as you go, so it's easy to pick up for ten minutes and come back later.</p></div>
   </div>
@@ -660,7 +660,7 @@ async function lbInit(){
 async function lbShow(){
   if(!lbGames.length)return;
   const g=lbGames.find(x=>x.id===$('lbGame').value)||lbGames[0];
-  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:/^river\d$/.test(g.id)?'/river-road/':g.id==='hollerdrop'?'/holler-drop/':'minis/'+g.id+'.html';
+  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:/^river\d$/.test(g.id)?'/river-road/':g.id==='hollerdrop'?'/holler-drop/':g.id==='pong'?'minis/firefly-rally.html':'minis/'+g.id+'.html';
   $('lbBox').innerHTML='<p class="lb-empty">Loading…</p>';
   const rows=await window.BP.leaderboard(g.id,10);
   let me='';if(sb){const {data}=await sb.auth.getSession();me=data.session?.user?.user_metadata?.username||''}
