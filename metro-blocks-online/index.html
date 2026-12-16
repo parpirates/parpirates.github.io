@@ -217,7 +217,7 @@ body.touch #hNet{grid-area:n;pointer-events:auto}body.touch #hWp{grid-area:w;poi
  <div id="prompt"><button class="px" id="promptX" aria-label="Hide prompt">✕</button><span id="pT"></span><div class="bar"><i id="pB"></i></div></div>
  <div id="menu" class="ov"><div class="card">
   <h1>METRO BLOCKS<br>ONLINE</h1>
-  <p class="ver">Online beta 1</p>
+  <p class="ver">Online beta 2</p>
   <button id="mRot" class="tog" hidden>Sideways play: off</button>
   <p class="sub">One shared city. Work odd jobs, race, fight for cash drops, rob the cargo run and build your empire. Up to 8 players per room.</p>
   <label>Your callsign<input id="company" value="" placeholder="e.g. BluegrassBandit" maxlength="16" autocomplete="off"></label><p id="nameErr" class="sub" style="color:#ff7a7a" hidden>Type a callsign first.</p>
@@ -228,12 +228,12 @@ body.touch #hNet{grid-area:n;pointer-events:auto}body.touch #hWp{grid-area:w;poi
   <label>Room code<input id="joinCode" value="" placeholder="ABCD" maxlength="4" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.3em"></label>
   <div class="cont"><button id="bSolo">Free roam alone</button><button onclick="location.href='/Metro-Blocks/'">Back to Metro Blocks</button></div>
   <p id="netMsg" class="sub"></p>
-  <div id="mSnd"<div id="mSnd" class="sndrow"></div>
+  <div id="mSnd" class="sndrow"></div>
   <ul class="keys"><li><b>WASD</b> move or drive</li><li><b>SHIFT</b> run</li><li><b>E</b> enter or exit a vehicle</li><li><b>F</b> hold to act, shop or play</li><li><b>X</b> attack (hold)</li><li><b>C</b> switch weapon</li><li><b>R</b> use a medkit</li><li><b>Q</b> phone</li><li><b>P</b> job board</li><li><b>ENTER</b> chat</li><li><b>TAB</b> scoreboard</li><li><b>H</b> horn or siren</li><li><b>SPACE</b> handbrake</li><li><b>M</b> radar or city map</li><li><b>G</b> cancel GPS</li><li><b>ESC</b> pause</li></ul>
  </div></div>
  <div id="proj" class="ov" hidden><div class="card xc"><button class="ovx" aria-label="Close">✕</button><h1 style="font-size:1.6em">JOB BOARD</h1><div id="plist"></div><div class="cont"><button id="pClose">Close (P)</button></div></div></div>
 
- <div id="pause" class="ov" hidden><div class="card xc"><button class="ovx" aria-label="Close">✕</button><h1>PAUSED</h1><p class="ver">Metro Blocks Online beta 1</p>
+ <div id="pause" class="ov" hidden><div class="card xc"><button class="ovx" aria-label="Close">✕</button><h1>PAUSED</h1><p class="ver">Metro Blocks Online beta 2</p>
   <div class="mn"><button id="pResume">Resume</button><button id="pSave">Save game</button><button id="pSQ">Save and quit</button><button id="pChat">Chat</button><button id="pCtl">Controls</button><div id="pSnd" class="sndrow"></div><button id="pSteer" class="tog">Touch steering: point to drive</button><button id="pRot" class="tog">Sideways play: off</button><button id="pMain" class="dg">Main menu</button></div>
   <p id="pMsg" class="msg"></p><p id="pStats" class="sub"></p></div></div>
  <div id="ctrl" class="ov" hidden><div class="card xc"><button class="ovx" aria-label="Close">✕</button><h1>CONTROLS</h1><ul id="ctrlKeys" class="keys"></ul><div class="mn"><button id="cBack">Back</button></div></div></div>
@@ -2478,7 +2478,7 @@ function updateHud(dt){
   set('hRank',CAREER.rank()+'  Rep '+Math.round(GS.rep)+' (pay x'+repMult().toFixed(2)+')');
   if(GS.role==='on'){set('hNet',ON.netLine());set('hWp',ON.wpLine())}
   const sp=pl.car?Math.round(Math.abs(pl.car.v)*.6)+(TOUCH?'MPH':' MPH'):'';set('hSpd',sp);$('hSpd').style.display=sp?'':'none';
-  {const gd=Math.round(Math.hypot(pl.x-GPS.x,pl.y-GPS.y)/4),gt=!GPS.on?'':TOUCH?'GPS '+gd+' m \u2192 '+GPS.name:'GPS \u2192 '+GPS.name+'  '+gd+' m  '+(GPS.obj?'(G hides)':'(G cancels)');set('hGps',gt);$('hGps').hidden=!gt}
+  {const gd=Math.round(Math.hypot(pl.x-GPS.x,pl.y-GPS.y)/4),gt=!GPS.on?(TOUCH&&!AUTOGPS?'GPS off (tap to turn on)':''):TOUCH?'GPS '+gd+' m \u2192 '+GPS.name:'GPS \u2192 '+GPS.name+'  '+gd+' m  '+(GPS.obj?'(G hides)':'(G cancels)');set('hGps',gt);$('hGps').hidden=!gt}
   const hp=Math.round(clamp(pl.hp,0,100));$('hHp').firstChild.style.width=hp+'%';$('hHp').firstChild.style.background=hp>60?'#4cd964':hp>30?'#f2b630':'#ff3b3b';$('hHpN').textContent=hp;$('hHp').classList.toggle('low',hp<=30);
   {const cv=pl.car?Math.round(clamp(pl.car.hp,0,100)):0;$('hCar').hidden=!pl.car;if(pl.car){$('hCar').firstChild.style.width=cv+'%';$('hCar').firstChild.style.background=cv>60?'#4cc3ff':cv>30?'#f2b630':'#ff3b3b';$('hCarN').textContent=cv}}
   const ob=CAREER.objective();set('oT',ob.title);set('oD',tk(ob.desc));$('oB').style.width=(clamp(ob.prog,0,1)*100)+'%';
@@ -3102,10 +3102,11 @@ function objGps(){
   if(GPS.failT>GS.t&&GPS.obj&&Math.hypot(GPS.x-tp.x,GPS.y-tp.y)<60)return;
   GPS.obj=true;GPS.name=tp.n;GPS.on=true;GPS.x=tp.x;GPS.y=tp.y;gpsRoute();
 }
+function objGpsOff(){setAuto(false);GPS.obj=false;gpsOff();say('Objective GPS off. '+(TOUCH?'Tap the GPS line under your health':'Press G')+' to turn it back on.')}
 function updGps(dt){
   if(pressed('g')){
     if(GPS.on&&!GPS.obj)return gpsOff('GPS off.');
-    if(AUTOGPS){setAuto(false);GPS.obj=false;gpsOff();say('Objective GPS off. Press G to turn it back on.');return}
+    if(AUTOGPS){objGpsOff();return}
     setAuto(true);say('Objective GPS on. Follow the blue dotted line.','good');
   }
   GPS.ot-=dt;if(GPS.ot<=0){GPS.ot=.25;objGps()}
@@ -3253,7 +3254,7 @@ function initBigMap(){
   $('bmX').onclick=closeMap;$('bmMe').onclick=()=>{BM.z=Math.max(BM.z,.55*BM.u);bmCenter(pl.x,pl.y)};
   $('bmMini').onclick=()=>{toggleMap();$('bmMini').textContent='Minimap: '+(SET.map==='radar'?'Radar':'City')};
   $('biGo').onclick=()=>{const p=BM.sel;if(!p)return;gpsSet(p.x,p.y,p.name);closeMap()};
-  $('biOff').onclick=()=>{gpsOff('GPS off.');showInfo(BM.sel)};
+  $('biOff').onclick=()=>{if(GPS.obj)objGpsOff();else gpsOff('GPS off.');showInfo(BM.sel)};
   $('hGps').onclick=()=>{tap.g=true};
 }
 
