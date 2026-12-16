@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bluegrass Pixel Co. | Free family games from Frankfort, KY</title>
-<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Metro Blocks Online, Bluegrass Mow-Off, Holler Drop, Walk-Off Baseball and Pin High Golf on a phone or computer.">
+<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Metro Blocks Online, Bluegrass Mow-Off, Holler Drop, Gorge Glide, Walk-Off Baseball and Pin High Golf on a phone or computer.">
 <meta name="theme-color" content="#0d2a1d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bluegrass Pixel Co.">
@@ -159,7 +159,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   <div>
    <span class="kicker">Free to play · No downloads</span>
    <h1>Games for the <em>whole family</em>, made in Kentucky.</h1>
-   <p>A 3D fighter, a mower racing career, a paintball island, a whole city to explore and 18 quick games, including golf and baseball. Every game runs right in your browser on a phone, tablet or computer, and every one is free.</p>
+   <p>A 3D fighter, a mower racing career, a paintball island, a downhill bike race, a whole city to explore and 18 quick games, including golf and baseball. Every game runs right in your browser on a phone, tablet or computer, and every one is free.</p>
    <div class="cta">
     <a class="btn" href="#games">Pick a game</a>
     <button class="btn ghost" data-open="signup">Create a free account</button>
@@ -219,6 +219,15 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
      <p>A first-person paintball battle on 8 Kentucky levels. Float down from a balloon, find a blaster, build walls and ramps, and be the last of 20 standing as a twister closes in. Play solo or online with up to 3 friends, as a team or against each other.</p>
      <div class="tags"><span>1–4 players</span><span>Online</span><span>Paintball</span></div>
      <a class="btn" href="/holler-drop/">Play</a>
+    </div>
+   </article>
+   <article class="card">
+    <a class="art" href="/gorge-glide/" tabindex="-1"><img src="img/gorge-glide.jpg" alt="Gorge Glide gameplay: mountain bikers gliding over a canyon under patchwork quilts in fall colors" width="960" height="600" loading="lazy"></a>
+    <div class="body">
+     <h3>Gorge Glide</h3>
+     <p>A 3D mountain bike race down 13 Kentucky trails. Pick from 8 riders with their own special moves, jump canyons and glide on a patchwork quilt. Chase your best time, race a friend on one screen, or run a Family Cup with up to 3 friends online.</p>
+     <div class="tags"><span>1–4 players</span><span>Online</span><span>Biking</span></div>
+     <a class="btn" href="/gorge-glide/">Play</a>
     </div>
    </article>
   </div>
@@ -342,7 +351,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
    <a class="btn" id="lbPlay" href="minis/arcade.html">Play this game</a>
   </div>
   <div class="lb-card" id="lbBox"><p class="lb-empty">Loading…</p></div>
-  <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race or Holler Drop match to get on the board. Best score per player counts.</p>
+  <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race, Holler Drop match or Gorge Glide time trial to get on the board. Best score per player counts.</p>
  </div>
 </section>
 
@@ -357,7 +366,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   </div>
   <div class="facts">
    <div class="fact"><b>Frankfort, KY</b><span>Home base, and the inspiration for plenty of stages</span></div>
-   <div class="fact"><b>22 games</b><span>4 big ones, 18 quick ones, more on the way</span></div>
+   <div class="fact"><b>24 games</b><span>6 big ones, 18 quick ones, more on the way</span></div>
    <div class="fact"><b>$0</b><span>Free for everyone, always</span></div>
    <div class="fact"><b>All ages</b><span>Made for the whole family</span></div>
   </div>
@@ -583,7 +592,7 @@ async function lbInit(){
 async function lbShow(){
   if(!lbGames.length)return;
   const g=lbGames.find(x=>x.id===$('lbGame').value)||lbGames[0];
-  const mow=g.id.match(/^mow(\d)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:g.id==='hollerdrop'?'/holler-drop/':'minis/'+g.id+'.html';
+  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:g.id==='hollerdrop'?'/holler-drop/':'minis/'+g.id+'.html';
   $('lbBox').innerHTML='<p class="lb-empty">Loading…</p>';
   const rows=await window.BP.leaderboard(g.id,10);
   let me='';if(sb){const {data}=await sb.auth.getSession();me=data.session?.user?.user_metadata?.username||''}
@@ -591,7 +600,7 @@ async function lbShow(){
   $('lbBox').innerHTML=rows.length?'<table><tr><th>#</th><th>Player</th><th>'+esc(g.unit[0].toUpperCase()+g.unit.slice(1))+(g.lower_is_better?' (lowest wins)':'')+'</th></tr>'+
     rows.map(r=>'<tr'+(me&&r.username.toLowerCase()===me.toLowerCase()?' class="me"':'')+'><td>'+r.rank+'</td><td>'+esc(r.username)+'</td><td>'+fmt(r.score)+'</td></tr>').join('')+'</table>'
     :'<p class="lb-empty">No scores yet for '+esc(g.label)+'. Be the first!</p>';
-  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores, Mow-Off times and Holler Drop scores are saved automatically.':'Sign in and finish any quick game, Mow-Off race or Holler Drop match to get on the board. Best score per player counts.';
+  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores, Mow-Off and Gorge Glide times and Holler Drop scores are saved automatically.':'Sign in and finish any quick game, Mow-Off race, Holler Drop match or Gorge Glide time trial to get on the board. Best score per player counts.';
 }
 lbInit();
 </script>
