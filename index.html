@@ -36,7 +36,7 @@ nav .wrap{display:flex;align-items:center;gap:18px;height:66px}
 nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0}
 nav ul a{text-decoration:none;font-weight:800;opacity:.85}nav ul a:hover{opacity:1;color:var(--y)}
 nav ul a{white-space:nowrap}.logo{flex:none}
-.card .tags .age{background:#ffd23f;color:#13341f}
+.card .tags .age,.mt .age{background:#ffd23f;color:#13341f}
 #acctBtn{min-height:42px;padding:0 16px;font-size:17px;flex:none;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* mid-size windows: About, Family night and Contact drop out of the menu (they're further down the page) so it stays on one line */
 @media(max-width:1260px){nav ul{gap:16px}nav ul li:nth-child(4),nav ul li:nth-child(5),nav ul li:nth-child(6){display:none}}
@@ -186,7 +186,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
     <div class="body">
      <h3>Bluegrass Brawl</h3>
      <p>A 3D platform fighter with 20 original fighters and 20 Kentucky stages, from Mammoth Cave to the Capitol. Battle the computer or up to 3 friends online.</p>
-     <div class="tags"><span>1–4 players</span><span>Online</span><span>Fighting</span></div>
+     <div class="tags"><span class="age">Cartoon fighting</span><span>1–4 players</span><span>Online</span></div>
      <a class="btn" href="/bluegrass-brawl/">Play</a>
     </div>
    </article>
@@ -222,7 +222,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
     <div class="body">
      <h3>Holler Drop</h3>
      <p>A first-person paintball battle on 8 Kentucky levels. Float down from a balloon, find a blaster, build walls and ramps, and be the last of 20 standing as a twister closes in. Play solo or online with up to 3 friends, as a team or against each other.</p>
-     <div class="tags"><span>1–4 players</span><span>Online</span><span>Paintball</span></div>
+     <div class="tags"><span class="age">Paintball</span><span>1–4 players</span><span>Online</span></div>
      <a class="btn" href="/holler-drop/">Play</a>
     </div>
    </article>
@@ -300,7 +300,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
    </a>
    <a class="mini" data-cat="sports" href="minis/boxing.html">
     <img src="img/minis/boxing.jpg" alt="Boxing Gym gameplay" width="640" height="360" loading="lazy">
-    <span class="mt"><b>Boxing Gym</b><i>Sports</i></span>
+    <span class="mt"><b>Boxing Gym</b><i class="age">Cartoon fighting</i></span>
     <span class="md">One 75-second round against the gym champ.</span>
    </a>
    <a class="mini" data-cat="racing" href="minis/racing.html">
