@@ -43,17 +43,59 @@ nav ul a{white-space:nowrap}.logo{flex:none}
 @media(max-width:920px){nav ul{display:none}#acctBtn{margin-left:auto;max-width:150px}}
 @media(max-width:420px){#acctBtn{max-width:128px}}@media(max-width:420px){.about .facts .fact{min-width:0;padding-left:12px;padding-right:12px}.about .facts .fact b{font-size:20px}}@media(max-width:370px){nav .wrap{gap:10px}.logo{font-size:18px}#acctBtn{max-width:112px}}
 @media(max-width:380px){.logo{font-size:18px}#acctBtn{padding:0 12px;font-size:15px}}
-/* hero */
-.hero{padding:72px 0 56px;background:radial-gradient(ellipse at 50% 0,#2b6b3f 0,transparent 65%)}
-.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
-.kicker{display:inline-block;background:var(--g2);border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;color:var(--y);margin-bottom:16px}
-.hero h1{font-size:clamp(40px,7vw,68px)}
-.hero h1 em{font-style:normal;color:var(--y)}
-.hero p{color:var(--mute);font-size:19px;max-width:520px;margin:18px 0 26px}
+/* hero: the yard. lib/yard.js paints the sky and grass and runs the people in it */
+.hero{--yard:clamp(290px,40vh,360px);position:relative;overflow:hidden;background:linear-gradient(#0f2138 45%,#1f4963 62%,#d99b55 80%,#1f6238 80%);padding:56px 0 var(--yard)}
+.hero canvas{position:absolute;left:0;bottom:0;display:block;image-rendering:pixelated;pointer-events:none}
+#sky{width:100%;height:100%}
+#grass{width:100%;height:76px;z-index:3}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(38px,5.6vw,64px);max-width:12.5em;text-wrap:balance;text-shadow:0 3px 0 #0f2138}
+.hero p{font-size:19px;max-width:33em;margin:16px 0 24px;color:#e6f0f2}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
-.pix{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;width:100%;max-width:380px;margin-left:auto;transform:rotate(-4deg)}
-.pix b{aspect-ratio:1;border-radius:4px;background:var(--g2)}
-@media(max-width:760px){.hero{padding:44px 0 36px}.hero .wrap{grid-template-columns:1fr}.pix{display:none}}
+.hero .btn.ghost{background:#fff;color:#13341f;box-shadow:0 4px 0 #8fb3c9}
+.hero .tip{max-width:none;font-size:15.5px;margin:20px 0 0;color:#ffe9a8}
+#yard{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0}#yard.on{opacity:1}
+.sp{position:absolute;left:0;top:0;padding:0;background:none;pointer-events:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;will-change:transform}
+.sp[hidden]{display:none}
+.sp.held{cursor:grabbing;z-index:2}.sp.mow,.sp.loon,.sp.glide{cursor:pointer;touch-action:manipulation}.sp.mow{z-index:1}
+.sp img{position:absolute;bottom:0;left:50%;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;display:block}
+.sp.glide img,.sp.loon img{left:0;transform:none}
+.sp.loon img{transform-origin:50% 0;transition:transform .5s}.sp.loon:hover img{transform:rotate(3deg)}
+.sp .j,.sp .u,.sp.air .i,.sp.um .i,.sp.um .j{display:none}.sp.air .j,.sp.um .u{display:block}
+.sp.air .u,.sp.um .j{display:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:3px;border-radius:8px}
+#say{position:absolute;left:0;top:0;z-index:4;background:#fff;color:#13341f;border-radius:12px;padding:8px 14px 10px;pointer-events:auto;white-space:nowrap;box-shadow:0 4px 0 rgba(15,33,56,.35)}
+#say[hidden]{display:none}
+#say b{display:block;font:400 19px/1.2 'Lilita One'}
+#say a{font-weight:800;font-size:15px;color:#1d6b37}
+#say::after{content:'';position:absolute;top:100%;left:var(--tip,50%);margin-left:-7px;border:7px solid transparent;border-top-color:#fff}
+@media(max-width:760px){.hero{--yard:300px;padding-top:36px}.hero p{font-size:17.5px}}
+/* game pieces around the page */
+.hop{padding:0;background:none;line-height:0;-webkit-user-select:none;user-select:none}
+.hop img{height:100%;width:auto;display:block;margin:0 auto;pointer-events:none}.hop .j,.hop.air .i{display:none}.hop.air .j{display:block}
+.art .pal{position:absolute;right:10px;bottom:0;width:auto;height:58%;object-fit:contain;transform:translateY(38%);transition:transform .28s cubic-bezier(.3,1.5,.5,1);filter:drop-shadow(0 0 1.5px #0d2a1d) drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+.card:hover .art .pal,.card:focus-within .art .pal{transform:translateY(4%)}
+.art .pal.car{height:auto;width:21%;right:22px;bottom:22px;image-rendering:pixelated;filter:none;transform:translateX(150%);transition-duration:.5s;transition-timing-function:cubic-bezier(.2,.7,.3,1)}.card:hover .art .pal.car,.card:focus-within .art .pal.car{transform:none}
+@media(hover:none){.art .pal{transform:translateY(8%)}}
+@media(prefers-reduced-motion:reduce){.art .pal,.sp.loon img{transition:none}html{scroll-behavior:auto}}
+#lane{position:relative;width:min(340px,100%);height:84px;background:none;padding:0;border-bottom:6px solid #c98f45;flex:none;-webkit-user-select:none;user-select:none}
+#lane img{position:absolute;bottom:0;pointer-events:none}#lane .bb{left:0;width:46px}#lane .pn{width:22px;transform-origin:50% 100%}
+#lane output{position:absolute;left:0;right:0;top:2px;text-align:center;font:400 24px 'Lilita One';color:var(--y)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:0 0 -28px auto;padding-right:8px}
+.podium div{display:flex;flex-direction:column;align-items:center;width:92px}
+.podium .hop{height:104px}.podium span{width:100%;text-align:center;font:400 26px/1 'Lilita One';color:#13341f;border-radius:8px 8px 0 0;padding-top:9px}
+.podium .p1 span{height:74px;background:#ffd23f}.podium .p2 span{height:52px;background:#cfdbe0}.podium .p3 span{height:38px;background:#d99a5e}
+#leaderboards .head{align-items:flex-end}
+#street{position:relative;height:132px;overflow:hidden;background:repeating-linear-gradient(90deg,#8d8b80 0 3px,#a9a79c 3px 48px) top/100% 15px no-repeat,repeating-linear-gradient(90deg,#8d8b80 0 3px,#a9a79c 3px 48px) bottom/100% 15px no-repeat,repeating-linear-gradient(90deg,#d6b23c 0 30px,transparent 30px 66px) 0 50%/66px 6px repeat-x,#393d48}
+#street button{position:absolute;padding:0;background:none;line-height:0}#street img{width:85px;height:45px;image-rendering:pixelated;pointer-events:none}#street .l{top:19px}#street .r{bottom:19px}#street .l img{transform:scaleX(-1)}
+#street .cop.go::after{content:'';position:absolute;left:44%;top:30%;width:10px;height:18px;animation:siren .24s steps(1) infinite}
+@keyframes siren{0%{background:#ff3030}50%{background:#3070ff}}
+.night{padding-top:104px;row-gap:124px!important}.night>div{position:relative}
+.night .top{position:absolute;right:18px;bottom:100%;display:flex;align-items:flex-end;gap:2px;height:100px;background:none;padding:0;border-radius:0}
+.night .top .hop{height:96px}.night .top .px{width:114px;height:54px;image-rendering:pixelated}
+#porch{position:relative;height:150px;margin-top:8px}#porch canvas{position:absolute;left:0;bottom:0;width:100%;height:56px;image-rendering:pixelated;pointer-events:none}
+#porch button{position:absolute;right:max(20px,calc(50% - 540px));bottom:8px;height:136px;padding:0;background:none}#porch img{height:100%;width:auto;display:block;transform-origin:45% 100%;pointer-events:none}
+footer{border-top:0!important;padding-top:26px!important}
 /* sections */
 section{padding:64px 0}
 .head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
@@ -160,18 +202,19 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
 </nav>
 
 <header class="hero" id="top">
+ <canvas id="sky" aria-hidden="true"></canvas>
  <div class="wrap">
-  <div>
-   <span class="kicker">Free to play · No downloads</span>
-   <h1>Games for the <em>whole family</em>, made in Kentucky.</h1>
-   <p>A 3D fighter, a mower racing career, a paintball island, a downhill bike race, a whole city to explore and 18 quick games, including golf and baseball. Every game runs right in your browser on a phone, tablet or computer, and every one is free.</p>
-   <div class="cta">
-    <a class="btn" href="#games">Pick a game</a>
-    <button class="btn ghost" data-open="signup">Create a free account</button>
-   </div>
+  <h1>Games for the whole family, made in Kentucky.</h1>
+  <p>24 free games that run right in your browser on a phone, tablet or computer. Nothing to download.</p>
+  <div class="cta">
+   <a class="btn" href="#games">Pick a game</a>
+   <button class="btn ghost" data-open="signup">Create a free account</button>
   </div>
-  <div class="pix" aria-hidden="true" id="pix"></div>
+  <p class="tip">Grab somebody and give them a toss. Tap the mower to cut the grass.</p>
  </div>
+ <div id="yard" role="group" aria-label="Characters from the games"></div>
+ <canvas id="grass" aria-hidden="true"></canvas>
+ <div id="say" hidden><b></b><a href="#games"></a></div>
 </header>
 
 <section id="games">
@@ -182,7 +225,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   </div>
   <div class="games">
    <article class="card">
-    <a class="art" href="/bluegrass-brawl/" tabindex="-1"><img src="img/bluegrass-brawl.jpg" alt="Bluegrass Brawl gameplay: two fighters trading blows on a floating Kentucky pasture stage" width="960" height="600" loading="lazy"></a>
+    <a class="art" href="/bluegrass-brawl/" tabindex="-1"><img src="img/bluegrass-brawl.jpg" alt="Bluegrass Brawl gameplay: two fighters trading blows on a floating Kentucky pasture stage" width="960" height="600" loading="lazy"><img class="pal" src="img/cast/bramble-air.webp" alt="" loading="lazy"></a>
     <div class="body">
      <h3>Bluegrass Brawl</h3>
      <p>A 3D platform fighter with 20 original fighters and 20 Kentucky stages, from Mammoth Cave to the Capitol. Battle the computer or up to 3 friends online.</p>
@@ -191,7 +234,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
     </div>
    </article>
    <article class="card">
-    <a class="art" href="/Metro-Blocks/" tabindex="-1"><img src="img/metro-blocks.jpg" alt="Metro Blocks gameplay: top-down city blocks with the builders HQ, police station and minimap" width="960" height="600" loading="lazy"></a>
+    <a class="art" href="/Metro-Blocks/" tabindex="-1"><img src="img/metro-blocks.jpg" alt="Metro Blocks gameplay: top-down city blocks with the builders HQ, police station and minimap" width="960" height="600" loading="lazy"><img class="pal car" src="img/cast/car-truck.png" alt="" loading="lazy"></a>
     <div class="body">
      <h3>Metro Blocks</h3>
      <p>A free-roam city game. Run a construction company or join the police, buy land and build on it, and try more than a dozen mini-games around town.</p>
@@ -200,7 +243,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
     </div>
    </article>
    <article class="card">
-    <a class="art" href="/metro-blocks-online/" tabindex="-1"><img src="img/metro-blocks-online.jpg" alt="Metro Blocks Online gameplay: two players in a shared top-down city with a cash drop, the Plaza Hill zone and a minimap" width="960" height="600" loading="lazy"></a>
+    <a class="art" href="/metro-blocks-online/" tabindex="-1"><img src="img/metro-blocks-online.jpg" alt="Metro Blocks Online gameplay: two players in a shared top-down city with a cash drop, the Plaza Hill zone and a minimap" width="960" height="600" loading="lazy"><img class="pal car" src="img/cast/car-police.png" alt="" loading="lazy"></a>
     <div class="body">
      <h3>Metro Blocks Online</h3>
      <p>One shared city for up to 8 players. Host a room with a 4-letter code, work odd jobs, race, grab cash drops, steal the armored cargo and fight for Plaza Hill. Buy new cars, houses, businesses and weapons.</p>
@@ -209,7 +252,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
     </div>
    </article>
    <article class="card">
-    <a class="art" href="/bluegrass-mow-off/" tabindex="-1"><img src="img/bluegrass-mow-off.jpg" alt="Bluegrass Mow-Off gameplay: a driver in a bathtub kart racing a steamboat and a popcorn stand past a red barn" width="960" height="600" loading="lazy"></a>
+    <a class="art" href="/bluegrass-mow-off/" tabindex="-1"><img src="img/bluegrass-mow-off.jpg" alt="Bluegrass Mow-Off gameplay: a driver in a bathtub kart racing a steamboat and a popcorn stand past a red barn" width="960" height="600" loading="lazy"><img class="pal" src="img/cast/tub.webp" alt="" loading="lazy"></a>
     <div class="body">
      <h3>Bluegrass Mow-Off</h3>
      <p>A 3D racing game with 12 drivers, 20 silly rides and 8 Kentucky levels. Mow the bluegrass for horsepower, dodge cows and coal carts, win your way through a career, or run a Family Cup with up to 3 friends online, solo or in 2v2 teams.</p>
@@ -218,7 +261,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
     </div>
    </article>
    <article class="card">
-    <a class="art" href="/holler-drop/" tabindex="-1"><img src="img/holler-drop.jpg" alt="Holler Drop gameplay: first-person view of a paint blaster aimed at two rivals in front of a domed capitol" width="960" height="600" loading="lazy"></a>
+    <a class="art" href="/holler-drop/" tabindex="-1"><img src="img/holler-drop.jpg" alt="Holler Drop gameplay: first-person view of a paint blaster aimed at two rivals in front of a domed capitol" width="960" height="600" loading="lazy"><img class="pal" src="img/cast/pepper-um.webp" alt="" loading="lazy"></a>
     <div class="body">
      <h3>Holler Drop</h3>
      <p>A first-person paintball battle on 8 Kentucky levels. Float down from a balloon, find a blaster, build walls and ramps, and be the last of 20 standing as a twister closes in. Play solo or online with up to 3 friends, as a team or against each other.</p>
@@ -227,7 +270,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
     </div>
    </article>
    <article class="card">
-    <a class="art" href="/gorge-glide/" tabindex="-1"><img src="img/gorge-glide.jpg" alt="Gorge Glide gameplay: mountain bikers gliding over a canyon under patchwork quilts in fall colors" width="960" height="600" loading="lazy"></a>
+    <a class="art" href="/gorge-glide/" tabindex="-1"><img src="img/gorge-glide.jpg" alt="Gorge Glide gameplay: mountain bikers gliding over a canyon under patchwork quilts in fall colors" width="960" height="600" loading="lazy"><img class="pal" src="img/cast/glider-rivet.webp" alt="" loading="lazy"></a>
     <div class="body">
      <h3>Gorge Glide</h3>
      <p>A 3D mountain bike race down 13 Kentucky trails. Pick from 8 riders with their own special moves, jump canyons and glide on a patchwork quilt. Chase your best time, race a friend on one screen, or run a Family Cup with up to 3 friends online.</p>
@@ -244,6 +287,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   <div class="head">
    <h2>Quick games</h2>
    <p>18 bite-size games you can finish in a few minutes, from golf and baseball to the Metro Blocks city arcade.</p>
+   <button type="button" id="lane" aria-label="Roll the bowling ball"><img class="bb" src="img/cast/bowlball.webp" alt="" loading="lazy"><img class="pn" data-x="2" src="img/cast/pin.webp" alt="" loading="lazy" style="right:80px;bottom:8px"><img class="pn" data-x="2" src="img/cast/pin.webp" alt="" loading="lazy" style="right:106px;bottom:8px"><img class="pn" data-x="1" src="img/cast/pin.webp" alt="" loading="lazy" style="right:67px;bottom:4px"><img class="pn" data-x="1" src="img/cast/pin.webp" alt="" loading="lazy" style="right:93px;bottom:4px"><img class="pn" data-x="1" src="img/cast/pin.webp" alt="" loading="lazy" style="right:119px;bottom:4px"><img class="pn" data-x="0" src="img/cast/pin.webp" alt="" loading="lazy" style="right:106px;bottom:0px"><output></output></button>
   </div>
   <div class="mfilter" role="group" aria-label="Filter quick games">
    <button type="button" class="on" data-f="all" aria-pressed="true">All 18</button>
@@ -349,7 +393,8 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
 
 <section id="leaderboards">
  <div class="wrap lb">
-  <div class="head"><h2>Leaderboards</h2></div>
+  <div class="head"><h2>Leaderboards</h2>
+   <div class="podium"><div class="p2"><button type="button" class="hop" aria-label="Hoot jumps"><img class="i" src="img/cast/hoot-idle.webp" alt="" loading="lazy"><img class="j" src="img/cast/hoot-air.webp" alt="" loading="lazy"></button><span aria-hidden="true">2</span></div><div class="p1"><button type="button" class="hop" aria-label="Dash jumps"><img class="i" src="img/cast/dash-idle.webp" alt="" loading="lazy"><img class="j" src="img/cast/dash-air.webp" alt="" loading="lazy"></button><span aria-hidden="true">1</span></div><div class="p3"><button type="button" class="hop" aria-label="Banjo jumps"><img class="i" src="img/cast/banjo-idle.webp" alt="" loading="lazy"><img class="j" src="img/cast/banjo-air.webp" alt="" loading="lazy"></button><span aria-hidden="true">3</span></div></div></div>
   <div class="lb-top">
    <label for="lbGame" class="hide">Game</label>
    <select id="lbGame" aria-label="Choose a game"><option>Loading games…</option></select>
@@ -359,6 +404,14 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race, Holler Drop match or Gorge Glide time trial to get on the board. Best score per player counts.</p>
  </div>
 </section>
+
+<div id="street" role="group" aria-label="Metro Blocks street">
+ <button type="button" class="l" data-d="l" style="left:18%" aria-label="Taxi drives off and comes back"><img src="img/cast/car-taxi.png" alt="" width="85" height="45"></button>
+ <button type="button" class="l" data-d="l" style="left:61%" aria-label="Blue car drives off and comes back"><img src="img/cast/car-blue.png" alt="" width="85" height="45"></button>
+ <button type="button" class="r cop" data-d="r" style="left:8%" aria-label="Police car drives off and comes back"><img src="img/cast/car-police.png" alt="" width="85" height="45"></button>
+ <button type="button" class="r" data-d="r" style="left:42%" aria-label="Red car drives off and comes back"><img src="img/cast/car-red.png" alt="" width="85" height="45"></button>
+ <button type="button" class="r" data-d="r" style="left:76%" aria-label="Truck drives off and comes back"><img src="img/cast/car-truck.png" alt="" width="85" height="45"></button>
+</div>
 
 <section class="about" id="about">
  <div class="wrap">
@@ -382,13 +435,14 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
  <div class="wrap">
   <div class="head"><h2>Made for family fun night</h2></div>
   <div class="night">
-   <div><h3>Pass the phone</h3><p>Take turns at Pin High Golf or Walk-Off and see who posts the best score.</p></div>
-   <div><h3>Living room showdown</h3><p>Start an online match in Bluegrass Brawl and share the code so everyone can join from their own device.</p></div>
-   <div><h3>Quiet time</h3><p>Metro Blocks saves as you go, so it's easy to pick up for ten minutes and come back later.</p></div>
+   <div><span class="top"><button type="button" class="hop" aria-label="Golf flag hops"><img src="img/cast/flag.webp" alt="" loading="lazy"></button></span><h3>Pass the phone</h3><p>Take turns at Pin High Golf or Walk-Off and see who posts the best score.</p></div>
+   <div><span class="top"><button type="button" class="hop" aria-label="Rivet jumps"><img class="i" src="img/cast/rivet-idle.webp" alt="" loading="lazy"><img class="j" src="img/cast/rivet-air.webp" alt="" loading="lazy"></button><button type="button" class="hop" aria-label="Bramble jumps"><img class="i" src="img/cast/bramble-idle.webp" alt="" loading="lazy"><img class="j" src="img/cast/bramble-air.webp" alt="" loading="lazy"></button></span><h3>Living room showdown</h3><p>Start an online match in Bluegrass Brawl and share the code so everyone can join from their own device.</p></div>
+   <div><span class="top"><button type="button" class="hop" style="height:54px" aria-label="Construction truck hops"><img class="px" src="img/cast/car-truck.png" alt="" loading="lazy"></button></span><h3>Quiet time</h3><p>Metro Blocks saves as you go, so it's easy to pick up for ten minutes and come back later.</p></div>
   </div>
  </div>
 </section>
 
+<div id="porch"><button type="button" aria-label="Mae rocks on her porch rocker, from Bluegrass Mow-Off"><img src="img/cast/rocker.webp" alt="" loading="lazy"></button><canvas aria-hidden="true"></canvas></div>
 <footer>
  <div class="wrap">
   <span>© <span id="yr"></span> Bluegrass Pixel Co. · Frankfort, Kentucky</span>
@@ -480,9 +534,6 @@ const USER_DOMAIN = 'players.bluegrasspixel.com'; // internal login ID only; no 
 const $ = id => document.getElementById(id);
 $('yr').textContent = new Date().getFullYear();
 
-// decorative pixel grid
-const cols=['#ffd23f','#5cbf3a','#1d4a2c','#285f39','#ff5a4b','#4b9bff','#1d4a2c','#285f39'];
-for(let i=0;i<64;i++){const b=document.createElement('b');b.style.background=cols[(i*7+(i>>3)*3)%cols.length];$('pix').appendChild(b)}
 
 // birth-year options
 const nowY=new Date().getFullYear();
@@ -609,5 +660,6 @@ async function lbShow(){
 }
 lbInit();
 </script>
+<script src="/lib/yard.js"></script>
 </body>
 </html>
