@@ -1,4 +1,23 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="/lib/bug.js" data-game="Metro Blocks Online" data-pos="tr" defer></script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Metro Blocks Online | Bluegrass Pixel Co.</title>
+<meta name="description" content="One shared city for up to 8 players. Host a room with a 4-letter code, work odd jobs, race, grab cash drops, steal the armored cargo and fight for Plaza Hill. Free, on phone or computer.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bluegrass Pixel Co.">
+<meta property="og:title" content="Metro Blocks Online">
+<meta property="og:description" content="One shared city for up to 8 players. Host a room with a 4-letter code, work odd jobs, race, grab cash drops, steal the armored cargo and fight for Plaza Hill. Free, on phone or computer.">
+<meta property="og:url" content="https://bluegrasspixel.com/metro-blocks-online/">
+<meta property="og:image" content="https://bluegrasspixel.com/metro-blocks-online/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Metro Blocks Online">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="/lib/bp.js" defer></script>
+<script src="/lib/bug.js" data-game="Metro Blocks Online" data-pos="tr" defer></script>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Metro Blocks</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -207,7 +226,7 @@ body.touch #hNet{grid-area:n;pointer-events:auto}body.touch #hWp{grid-area:w;poi
    <button id="bJoin" class="role pol"><b>Join a room</b><span>Type the code you were given, then tap here.</span></button>
   </div>
   <label>Room code<input id="joinCode" value="" placeholder="ABCD" maxlength="4" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.3em"></label>
-  <div class="cont"><button id="bSolo">Free roam alone</button><button onclick="location.href='index.html'">Back to Metro Blocks</button></div>
+  <div class="cont"><button id="bSolo">Free roam alone</button><button onclick="location.href='/Metro-Blocks/'">Back to Metro Blocks</button></div>
   <p id="netMsg" class="sub"></p>
   <div id="mSnd"<div id="mSnd" class="sndrow"></div>
   <ul class="keys"><li><b>WASD</b> move or drive</li><li><b>SHIFT</b> run</li><li><b>E</b> enter or exit a vehicle</li><li><b>F</b> hold to act, shop or play</li><li><b>X</b> attack (hold)</li><li><b>C</b> switch weapon</li><li><b>R</b> use a medkit</li><li><b>Q</b> phone</li><li><b>P</b> job board</li><li><b>ENTER</b> chat</li><li><b>TAB</b> scoreboard</li><li><b>H</b> horn or siren</li><li><b>SPACE</b> handbrake</li><li><b>M</b> radar or city map</li><li><b>G</b> cancel GPS</li><li><b>ESC</b> pause</li></ul>
@@ -240,7 +259,7 @@ body.touch #hNet{grid-area:n;pointer-events:auto}body.touch #hWp{grid-area:w;poi
  </div>
  <div id="miniGame" hidden></div>
  <div id="sb" hidden></div><input id="chatIn" hidden maxlength="80" placeholder="Say something. Enter sends, Esc cancels." autocomplete="off">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="lib/peerjs.min.js"></script>
 <script>/* Metro Blocks sound. Every sound and every song is made right here with the Web Audio API, so nothing is downloaded and it all works offline and in the app. */
 (()=>{
 if(window.SND)return;
@@ -1892,8 +1911,6 @@ function initTouch(){
 }
 /* landmarks and the two embedded mini games (Walk-Off Baseball, Pin High Golf) */
 const MINI=JSON.parse(document.getElementById('minidata').textContent);
-/* tells the Report a bug button which mini game is open */
-window.bpBugGame=()=>{try{return mini.L&&!$('miniGame').hidden?'Metro Blocks Online: '+mini.L.title+' (mini game)':'Metro Blocks Online'}catch(e){return 'Metro Blocks Online'}};
 const mini={L:null,pay:0};
 function nearLandmark(){for(const L of LANDMARKS)if(Math.hypot(pl.x-L.x,pl.y-L.y)<30)return L;return null}
 function landmarkAction(){
