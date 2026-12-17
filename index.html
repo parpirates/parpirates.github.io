@@ -479,7 +479,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   </div>
   <div class="lb-card" id="lbBox"><p class="lb-empty">Loading…</p></div>
   <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play to get on the board. Best score per player counts.</p>
-  <p class="lb-note" id="recNote"><b>New:</b> you can add a recovery email to your account, so a forgotten password won't lock you out. It's optional. <button class="linkbtn" type="button" data-open="signin">Open your account</button></p>
+  <p class="lb-note" id="recNote"><b id="recNew">New:</b> <span>you</span> can add a recovery email to your account, so a forgotten password won't lock you out. It's optional. <button class="linkbtn" type="button" data-open="signin">Open your account</button></p>
  </div>
 </section>
 
@@ -811,6 +811,8 @@ function recStep(s){
 // Once this device knows an email is saved, the home page note goes away.
 function recNote(mail){try{if(mail!==undefined)mail?localStorage.setItem('bp-rec','1'):localStorage.removeItem('bp-rec');$('recNote').classList.toggle('hide',localStorage.getItem('bp-rec')==='1')}catch(e){}}
 recNote();
+// "New:" drops off by itself on January 14, 2027
+if(Date.now()>=new Date(2027,0,14).getTime()){$('recNew').nextElementSibling.textContent='You';$('recNew').remove()}
 function recText(mail){
   recNote(mail);
   $('recText').textContent=mail?'Reset codes go to '+mail+'.':'Add one and you can reset your password if you forget it. It\'s optional.';
