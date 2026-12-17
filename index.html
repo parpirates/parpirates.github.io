@@ -206,6 +206,10 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
 .box .btn{width:100%;margin-top:6px}
 .note{background:var(--bg);border-radius:14px;padding:14px;font-size:14.5px;color:var(--mute);margin-top:14px}
 .hide{display:none!important}
+.linkbtn{background:none;border:0;color:var(--y);font:inherit;font-size:15px;font-weight:800;text-decoration:underline;min-height:44px;padding:0 4px;cursor:pointer}
+.linkbtn:disabled{opacity:.5}
+.rec{border-top:2px solid var(--g3);margin-top:20px;padding-top:14px}
+.rec h3{font-size:20px;margin:0 0 4px}
 .who{display:flex;align-items:center;gap:14px;margin:8px 0 18px}
 .av{width:58px;height:58px;border-radius:16px;background:var(--y);color:#1b1b1b;display:grid;place-items:center;font:400 28px 'Lilita One'}
 </style>
@@ -545,7 +549,34 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
     <div class="ts" id="tsIn"></div>
     <div class="msg" id="inMsg"></div>
     <button class="btn" type="submit">Sign in</button>
+    <button class="linkbtn" type="button" id="forgot">Forgot your password?</button>
    </form>
+
+   <!-- forgot password -->
+   <div id="fpWrap" class="hide">
+    <form id="fpAsk">
+     <p class="sub" style="margin-bottom:8px">If your account has a recovery email, we'll send it a 6-digit code.</p>
+     <label for="fpUser">Username</label>
+     <input id="fpUser" autocomplete="username" minlength="3" maxlength="16" required>
+     <div class="ts" id="tsFp"></div>
+     <div class="msg" id="fpMsg" role="status"></div>
+     <button class="btn" type="submit">Send code</button>
+    </form>
+    <form id="fpSet" class="hide">
+     <p class="sub" style="margin-bottom:8px">If <b id="fpWho"></b> has a recovery email, a code is on its way. It can take a minute, so check your spam folder too.</p>
+     <label for="fpCode">6-digit code</label>
+     <input id="fpCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+     <label for="fpPass">New password</label>
+     <input id="fpPass" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+     <div class="hint">At least 8 characters.</div>
+     <label for="fpPass2">Type it again</label>
+     <input id="fpPass2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+     <div class="msg" id="fpMsg2" role="status"></div>
+     <button class="btn" type="submit">Change password</button>
+    </form>
+    <button class="linkbtn" type="button" id="fpBack">Back to sign in</button>
+    <div class="note">No recovery email on your account? Write to <a href="mailto:support@bluegrasspixel.com?subject=Help%20with%20my%20account">support@bluegrasspixel.com</a> with your username, and never send us your password.</div>
+   </div>
 
    <div id="fUpWrap" class="hide">
     <!-- step 1: neutral age screen -->
@@ -573,7 +604,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
      <div class="ts" id="tsUp"></div>
      <div class="msg" id="upMsg"></div>
      <button class="btn" type="submit">Create account</button>
-     <div class="note">We only store your username and a scrambled (hashed) copy of your password. No email, no real name. Write your password down: without an email we can't send a reset link. <a href="privacy.html">Privacy</a></div>
+     <div class="note">We only store your username and a scrambled (hashed) copy of your password. No real name, and no email unless you choose to add one later. Write your password down, or add a recovery email after you sign in. Without one, we can't send you a reset code. <a href="privacy.html">Privacy</a></div>
     </form>
    </div>
   </div>
@@ -584,6 +615,32 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
    <div class="who"><div class="av" id="av">?</div><div><b id="uName" style="font-size:20px"></b><div class="hint">Signed in on this device</div></div></div>
    <a class="btn" href="#games" id="goPlay">Play a game</a>
    <button class="btn ghost" id="signOut" style="width:100%;margin-top:12px">Sign out</button>
+   <div class="rec hide" id="rec">
+    <h3>Recovery email</h3>
+    <div id="recView">
+     <div class="hint" id="recText"></div>
+     <button class="linkbtn" type="button" id="recAdd">Add a recovery email</button>
+     <button class="linkbtn hide" type="button" id="recDel">Remove it</button>
+    </div>
+    <form id="recAsk" class="hide">
+     <div class="hint">Optional. We only use it to help you get back into your account. Use your own email, or a parent's if they say it's OK.</div>
+     <label for="recMail">Email</label>
+     <input id="recMail" type="email" autocomplete="email" maxlength="200" required>
+     <label for="recPass">Your Bluegrass Pixel password</label>
+     <input id="recPass" type="password" autocomplete="current-password" required>
+     <div class="ts" id="tsRec"></div>
+     <button class="btn" type="submit">Send code</button>
+     <button class="linkbtn" type="button" data-reccancel>Cancel</button>
+    </form>
+    <form id="recConf" class="hide">
+     <div class="hint">We sent a 6-digit code to <b id="recTo"></b>. It can take a minute, so check your spam folder too.</div>
+     <label for="recCode">6-digit code</label>
+     <input id="recCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+     <button class="btn" type="submit">Save email</button>
+     <button class="linkbtn" type="button" data-reccancel>Cancel</button>
+    </form>
+    <div class="msg" id="recMsg" role="status"></div>
+   </div>
   </div>
 
   <div class="note hide" id="notReady">Accounts are being set up and will open soon. All games are free to play now, no account needed.</div>
@@ -602,7 +659,7 @@ const SUPABASE_URL = 'https://qvpbfneywarjreoiwyta.supabase.co';        // e.g. 
 const SUPABASE_ANON_KEY = 'sb_publishable_1myZnt1_MUn8gIvxPfPfrQ_mtvVjthE';   // the "anon public" key (safe to put in a web page)
 /* ============================================================================ */
 const TURNSTILE_SITE_KEY = '0x4AAAAAAGvwo6M8T_alNFIy'; // public key from Cloudflare Turnstile (the secret key lives only in Supabase)
-const USER_DOMAIN = 'players.bluegrasspixel.com'; // internal login ID only; no email is ever sent (email confirmation is off)
+const USER_DOMAIN = 'players.bluegrasspixel.com'; // internal login ID only; nothing is sent to it. Recovery emails are separate (see Account recovery below)
 
 const $ = id => document.getElementById(id);
 $('yr').textContent = new Date().getFullYear();
@@ -641,7 +698,7 @@ function tsNeed(box,m){if(TURNSTILE_SITE_KEY&&!ts.tok[box]){setMsg(m,'Please fin
 
 function showTab(up){
   $('tIn').setAttribute('aria-selected',!up);$('tUp').setAttribute('aria-selected',up);
-  $('fIn').classList.toggle('hide',up);$('fUpWrap').classList.toggle('hide',!up);
+  $('fIn').classList.toggle('hide',up);$('fUpWrap').classList.toggle('hide',!up);$('fpWrap').classList.add('hide');
   if(up){$('fAge').classList.remove('hide');$('kid').classList.add('hide');$('fUp').classList.add('hide');$('byear').value='';setMsg($('ageMsg'))}
 }
 $('tIn').onclick=()=>showTab(false);$('tUp').onclick=()=>showTab(true);
@@ -654,7 +711,8 @@ async function render(){
   $('acctBtn').textContent=user?name:'Sign in';
   $('uName').textContent=name;$('av').textContent=(name[0]||'?').toUpperCase();
   $('notReady').classList.toggle('hide',!!sb);
-  for(const f of ['fIn','fUp']) for(const el of $(f).elements) el.disabled=!sb;
+  recShow(user);
+  for(const f of ['fIn','fUp','fpAsk','fpSet']) for(const el of $(f).elements) el.disabled=!sb;
 }
 
 function open(which){$('modal').classList.add('on');if(which)showTab(which==='signup');render();tsMount('tsIn');tsMount('tsUp');}
@@ -701,6 +759,92 @@ $('fIn').onsubmit=async e=>{
   tsReset('tsIn');
   if(error){setMsg(m,'Wrong username or password.');return}
   setMsg(m,'');e.target.reset();render();lbShow();
+};
+
+// ===== Account recovery (optional email) =====
+const RMSG={username:'Check your username.',captcha:'The "are you human?" check didn\'t go through. Please try it again.',password:'Please pick a different password, at least 8 characters.',code:"That code didn't work. Check it, or ask for a new one.",email:"That email doesn't look quite right.",wrongpass:"That password isn't right.",limit:"That's a lot of codes for one day. Please try again tomorrow.",signin:'Please sign in again.',busy:'Something went wrong on our end. Please try again in a few minutes.'};
+async function recCall(body){
+  try{
+    const h={'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY};
+    const {data}=await sb.auth.getSession();if(data.session)h.Authorization='Bearer '+data.session.access_token;
+    const r=await fetch(SUPABASE_URL+'/functions/v1/account-recovery',{method:'POST',headers:h,body:JSON.stringify(body)});
+    const j=await r.json();
+    return r.ok&&!j.error?j:{error:RMSG[j.error]||RMSG.busy};
+  }catch(e){return {error:RMSG.busy}}
+}
+const busy=(f,on)=>{for(const b of f.querySelectorAll('button'))b.disabled=on};
+function fpShow(step){
+  $('fIn').classList.add('hide');$('fpWrap').classList.remove('hide');
+  $('fpAsk').classList.toggle('hide',step!==1);$('fpSet').classList.toggle('hide',step!==2);
+  setMsg($('fpMsg'));setMsg($('fpMsg2'));
+  if(step===1){tsMount('tsFp');$('fpUser').focus()}else $('fpCode').focus();
+}
+$('forgot').onclick=()=>{$('fpUser').value=$('inUser').value.trim();fpShow(1)};
+$('fpBack').onclick=()=>{$('fpSet').reset();showTab(false)};
+let fpName='';
+$('fpAsk').onsubmit=async e=>{
+  e.preventDefault();const m=$('fpMsg'),f=e.target,u=$('fpUser').value.trim();
+  if(!validUser(u))return setMsg(m,RMSG.username);
+  if(tsNeed('tsFp',m))return;
+  setMsg(m,'Sending…',true);busy(f,true);
+  const r=await recCall({action:'reset_start',username:u,captcha:ts.tok.tsFp});
+  busy(f,false);tsReset('tsFp');
+  if(r.error)return setMsg(m,r.error);
+  fpName=u;$('fpWho').textContent=u;$('fpSet').reset();fpShow(2);
+};
+$('fpSet').onsubmit=async e=>{
+  e.preventDefault();const m=$('fpMsg2'),f=e.target,p=$('fpPass').value;
+  if(p.length<8)return setMsg(m,'Password needs at least 8 characters.');
+  if(p!==$('fpPass2').value)return setMsg(m,"Those passwords don't match.");
+  setMsg(m,'Changing your password…',true);busy(f,true);
+  const r=await recCall({action:'reset_finish',username:fpName,code:$('fpCode').value.trim(),password:p});
+  busy(f,false);
+  if(r.error)return setMsg(m,r.error);
+  f.reset();showTab(false);$('inUser').value=fpName;$('inPass').value='';setMsg($('inMsg'),'Password changed. Sign in with your new one.',true);
+};
+let recFor=null;
+function recStep(s){
+  $('recView').classList.toggle('hide',s!==0);$('recAsk').classList.toggle('hide',s!==1);$('recConf').classList.toggle('hide',s!==2);setMsg($('recMsg'));
+  if(s===1)tsMount('tsRec');
+}
+function recText(mail){
+  $('recText').textContent=mail?'Reset codes go to '+mail+'.':'Add one and you can reset your password if you forget it. It\'s optional.';
+  $('recAdd').textContent=mail?'Change it':'Add a recovery email';$('recDel').classList.toggle('hide',!mail);
+}
+async function recShow(user){
+  if(!user){recFor=null;$('rec').classList.add('hide');$('recAsk').reset();$('recConf').reset();return}
+  if(recFor===user.id||!$('modal').classList.contains('on'))return;
+  recFor=user.id;recStep(0);
+  const r=await recCall({action:'status'});
+  if(recFor!==user.id)return;
+  if(r.error){recFor=null;$('rec').classList.add('hide');return}
+  recText(r.email);$('rec').classList.remove('hide');
+}
+$('recAdd').onclick=()=>recStep(1);
+document.querySelectorAll('[data-reccancel]').forEach(b=>b.onclick=()=>{$('recAsk').reset();$('recConf').reset();recStep(0)});
+$('recAsk').onsubmit=async e=>{
+  e.preventDefault();const m=$('recMsg'),f=e.target,mail=$('recMail').value.trim();
+  if(tsNeed('tsRec',m))return;
+  setMsg(m,'Sending…',true);busy(f,true);
+  const r=await recCall({action:'add_start',email:mail,password:$('recPass').value,captcha:ts.tok.tsRec});
+  busy(f,false);tsReset('tsRec');
+  if(r.error)return setMsg(m,r.error);
+  f.reset();$('recConf').reset();$('recTo').textContent=mail;recStep(2);$('recCode').focus();
+};
+$('recConf').onsubmit=async e=>{
+  e.preventDefault();const m=$('recMsg'),f=e.target;
+  setMsg(m,'Checking…',true);busy(f,true);
+  const r=await recCall({action:'add_confirm',code:$('recCode').value.trim()});
+  busy(f,false);
+  if(r.error)return setMsg(m,r.error);
+  f.reset();recText(r.email);recStep(0);setMsg(m,'Recovery email saved.',true);
+};
+$('recDel').onclick=async()=>{
+  const b=$('recDel');
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove it'},4000);return}
+  b.disabled=true;const r=await recCall({action:'remove'});b.disabled=false;
+  if(r.error)return setMsg($('recMsg'),r.error);
+  recText(null);setMsg($('recMsg'),'Recovery email removed.',true);
 };
 
 $('signOut').onclick=async()=>{await sb?.auth.signOut();render();lbShow()};
