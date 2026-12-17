@@ -479,6 +479,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   </div>
   <div class="lb-card" id="lbBox"><p class="lb-empty">Loading…</p></div>
   <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play to get on the board. Best score per player counts.</p>
+  <p class="lb-note" id="recNote"><b>New:</b> you can add a recovery email to your account, so a forgotten password won't lock you out. It's optional. <button class="linkbtn" type="button" data-open="signin">Open your account</button></p>
  </div>
 </section>
 
@@ -807,7 +808,11 @@ function recStep(s){
   $('recView').classList.toggle('hide',s!==0);$('recAsk').classList.toggle('hide',s!==1);$('recConf').classList.toggle('hide',s!==2);setMsg($('recMsg'));
   if(s===1)tsMount('tsRec');
 }
+// Once this device knows an email is saved, the home page note goes away.
+function recNote(mail){try{if(mail!==undefined)mail?localStorage.setItem('bp-rec','1'):localStorage.removeItem('bp-rec');$('recNote').classList.toggle('hide',localStorage.getItem('bp-rec')==='1')}catch(e){}}
+recNote();
 function recText(mail){
+  recNote(mail);
   $('recText').textContent=mail?'Reset codes go to '+mail+'.':'Add one and you can reset your password if you forget it. It\'s optional.';
   $('recAdd').textContent=mail?'Change it':'Add a recovery email';$('recDel').classList.toggle('hide',!mail);
 }
@@ -873,7 +878,7 @@ async function lbShow(){
   $('lbBox').innerHTML=rows.length?'<table><tr><th>#</th><th>Player</th><th>'+esc(g.unit[0].toUpperCase()+g.unit.slice(1))+(g.lower_is_better?' (lowest wins)':'')+'</th></tr>'+
     rows.map(r=>'<tr'+(me&&r.username.toLowerCase()===me.toLowerCase()?' class="me"':'')+'><td>'+r.rank+'</td><td>'+esc(r.username)+'</td><td>'+fmt(r.score)+'</td></tr>').join('')+'</table>'
     :'<p class="lb-empty">No scores yet for '+esc(g.label)+'. Be the first!</p>';
-  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores, Mow-Off and Gorge Glide times, and Holler Drop, River Road and Bluegrass 92 scores Bluegrass Party wins and Holler Links rounds are saved automatically.':'Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play to get on the board. Best score per player counts.';
+  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores, Mow-Off and Gorge Glide times, and Holler Drop, River Road and Bluegrass 92 scores, Bluegrass Party wins and Holler Links rounds are saved automatically.':'Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play to get on the board. Best score per player counts.';
 }
 lbInit();
 </script>
