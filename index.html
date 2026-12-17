@@ -53,6 +53,18 @@ nav ul a{white-space:nowrap}.logo{flex:none}
 .hero p{font-size:19px;max-width:33em;margin:16px 0 24px;color:#e6f0f2}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 .hero .btn.ghost{background:#fff;color:#13341f;box-shadow:0 4px 0 #8fb3c9}
+.hero .fall{inset:0;width:100%;height:100%}
+#today{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0 0 16px;font-size:16.5px;font-weight:800;line-height:1.3;color:#fff}
+#today[hidden]{display:none}
+#today .day{color:#ffe9a8}
+#today .wx{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+#today .ic{width:34px;height:31px;display:block}#today svg{display:block;width:100%;height:100%}
+#today .hl{color:#cfe0ea}
+#today button{font:inherit;color:inherit;cursor:pointer;min-height:40px;border:0;background:none;padding:0 4px}
+#today .go{background:#0f2138;box-shadow:inset 0 0 0 2px #ffd23f;border-radius:10px;padding:0 14px}
+#today .go:hover{background:#ffd23f;color:#13341f}
+#today .off{text-decoration:underline;text-underline-offset:3px;color:#cfe0ea}
+#today button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .hero .tip{max-width:none;font-size:15.5px;margin:20px 0 0;color:#ffe9a8}
 #yard{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0}#yard.on{opacity:1}
 .sp{position:absolute;left:0;top:0;padding:0;background:none;pointer-events:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;will-change:transform}
@@ -71,6 +83,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:3
 #say::after{content:'';position:absolute;top:100%;left:var(--tip,50%);margin-left:-7px;border:7px solid transparent;border-top-color:#fff}
 @media(max-width:760px){.hero{--yard:300px;padding-top:36px}.hero p{font-size:17.5px}.cta{gap:10px}.hero .btn{padding:0 14px;font-size:17px}}
 /* short windows: everyone in the yard should still be on the first screen */
+@media(max-height:720px){#today{margin-bottom:8px;font-size:15.5px}}
 @media(max-height:720px) and (min-width:761px){.hero{--yard:236px;padding-top:26px}.hero h1{font-size:clamp(34px,4.7vw,50px)}.hero p{font-size:17px;margin:10px 0 16px}.hero .tip{margin-top:14px}}
 @media(max-height:720px) and (max-width:760px){.hero{--yard:230px;padding-top:24px}.hero p{margin:10px 0 16px}}
 /* game pieces around the page */
@@ -207,6 +220,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
 <header class="hero" id="top">
  <canvas id="sky" aria-hidden="true"></canvas>
  <div class="wrap">
+  <div id="today" hidden></div>
   <h1>Games for the whole family, made in Kentucky.</h1>
   <p>28 free games that run right in your browser on a phone, tablet or computer. Nothing to download.</p>
   <div class="cta">
@@ -700,5 +714,6 @@ async function lbShow(){
 lbInit();
 </script>
 <script src="/lib/yard.js?3"></script>
+<script src="/lib/weather.js?1" defer></script>
 </body>
 </html>
