@@ -54,6 +54,10 @@ nav ul a{white-space:nowrap}.logo{flex:none}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 .hero .btn.ghost{background:#fff;color:#13341f;box-shadow:0 4px 0 #8fb3c9}
 .hero .fall{inset:0;width:100%;height:100%}
+.hero .wxfx{inset:0;width:100%;height:100%;z-index:3}.hero [hidden]{display:none}
+/* the yard at night, in the rain, and under umbrellas */
+.hero.wx-night .sp img,.hero.wx-night .stand img{filter:brightness(.74) saturate(.92)}.hero.wx-gloom .sp img,.hero.wx-gloom .stand img{filter:brightness(.9) saturate(.85)}.hero.wx-night #grass{filter:brightness(.6)}.hero.wx-gloom #grass{filter:brightness(.82) saturate(.85)}
+.sp img.umb{display:none;transform-origin:45% 98%;transform:rotate(13deg)}.hero.wx-wet .sp:not(.air):not(.um) img.umb{display:block}
 #today{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0 0 16px;font-size:16.5px;font-weight:800;line-height:1.3;color:#fff}
 #today[hidden]{display:none}
 #today .day{color:#ffe9a8}
@@ -730,7 +734,7 @@ async function lbShow(){
 lbInit();
 </script>
 <script src="/lib/season.js?3"></script>
-<script src="/lib/yard.js?7"></script>
-<script src="/lib/weather.js?1" defer></script>
+<script src="/lib/yard.js?8"></script>
+<script src="/lib/weather.js?2" defer></script>
 </body>
 </html>
