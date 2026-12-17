@@ -1,7 +1,7 @@
 {
   "name": "Holler Links",
   "short_name": "Holler Links",
-  "description": "Twelve golf courses, six mini golf courses and contests.",
+  "description": "Twelve golf courses, seven mini golf courses and contests.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
