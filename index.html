@@ -11,7 +11,7 @@
 <meta property="og:title" content="Bluegrass Pixel Co. | Free family games">
 <meta property="og:image" content="https://bluegrasspixel.com/img/bluegrass-brawl.jpg">
 <meta property="og:description" content="Free browser games for family fun night and everything in between. Made in Frankfort, Kentucky.">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bluegrass Pixel">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -52,6 +52,7 @@ nav ul a{white-space:nowrap}.logo{flex:none}
 .hero h1{font-size:clamp(38px,5.6vw,64px);max-width:12.5em;text-wrap:balance;text-shadow:0 3px 0 #0f2138}
 .hero p{font-size:19px;max-width:33em;margin:16px 0 24px;color:#e6f0f2}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
+#getApp[hidden]{display:none}#appSteps{border:0;border-radius:18px;background:var(--g1);color:#fff;max-width:min(400px,92vw);padding:24px;text-align:center}#appSteps::backdrop{background:rgba(0,0,0,.65)}#appSteps h2{font-size:24px;margin:10px 0}#appSteps ol{text-align:left;padding-left:22px;margin:0 0 12px}#appSteps li{margin:8px 0}#appSteps p{font-size:14.5px;color:var(--mute);margin:0 0 16px}
 .hero .btn.ghost{background:#fff;color:#13341f;box-shadow:0 4px 0 #8fb3c9}
 .hero .fall{inset:0;width:100%;height:100%}
 .hero .wxfx{inset:0;width:100%;height:100%;z-index:3}.hero [hidden]{display:none}
@@ -241,6 +242,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
   <div class="cta">
    <a class="btn" href="#games">Pick a game</a>
    <button class="btn ghost" data-open="signup">Create a free account</button>
+   <button class="btn ghost" id="getApp" type="button" hidden>Get the app</button>
   </div>
   <p class="tip">Grab somebody and give them a toss. Tap the mower to cut the grass.</p>
  </div>
@@ -885,7 +887,8 @@ async function lbShow(){
 lbInit();
 </script>
 <script src="/lib/season.js?3"></script>
-<script src="/lib/yard.js?9"></script>
+<script src="/lib/yard.js?10"></script>
 <script src="/lib/weather.js?2" defer></script>
+<script src="/lib/app.js" defer></script>
 </body>
 </html>
