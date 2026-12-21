@@ -965,7 +965,6 @@ function startMatch(o={}){
  $('#hud').classList.remove('hide');$('#pause').classList.remove('hide');
  if(isTouch)$('#touch').classList.remove('hide');
  paused=false;
- try{const G=window.goatcounter;if(G&&G.count)G.count({path:'match-'+(o.online?(o.teams?'online-2v2':'online'):'cpu-'+sel.d),title:STAGES[si].n,event:true})}catch(e){}
  tip(STAGES[si].n+(isTouch&&innerHeight>innerWidth?' · turn sideways for a bigger view':''));
 }
 function labFor(i){if(!game.online)return game.fs[i].cpu?(DIFF[game.diff]||DIFF.normal).lab+' CPU':SLOT[i].lab;return i===mySlot()?'You':(cleanName(game.names&&game.names[i])||'Player '+(i+1))}
@@ -1303,6 +1302,5 @@ function frame(now){
 requestAnimationFrame(frame);
 }
 </script>
-<script data-goatcounter="https://bluegrassbrawl.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

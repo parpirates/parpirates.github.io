@@ -74,7 +74,7 @@ a{color:#ffd23f}
     var reply = r.contact ? '<a class="reply" href="mailto:' + encodeURIComponent(r.contact) + '?subject=' + encodeURIComponent('Re: your bug report for ' + r.game) + '">Reply to ' + esc(r.contact) + '</a>' : '';
     el.innerHTML =
       '<h3>' + esc(r.game) + '</h3>' +
-      '<div class="meta">' + when(r.created_at) + (r.device ? ' · ' + esc(r.device) : '') + (r.page ? ' · <a href="' + esc(r.page) + '" target="_blank" rel="noopener">page</a>' : '') + '</div>' +
+      '<div class="meta">' + when(r.created_at) + (r.device ? ' · ' + esc(r.device) : '') + (/^https:\/\/(www\.)?bluegrasspixel\.com\//.test(r.page || '') ? ' · <a href="' + esc(r.page) + '" target="_blank" rel="noopener">page</a>' : '') + '</div>' +
       '<div class="what">' + esc(r.what_happened) + '</div>' +
       (r.before_it ? '<div class="lbl">Just before</div><div class="before">' + esc(r.before_it) + '</div>' : '') +
       '<div class="row"><label>Status: <select>' + opts + '</select></label>' + reply + '<span class="saved" hidden>Saved</span></div>';

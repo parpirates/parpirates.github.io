@@ -2714,7 +2714,7 @@ const ON={
       case 'st':{
         if(from===me)break;let r=this.RP[from];
         if(!r){r=this.RP[from]={id:from,x:m.x,y:m.y,tx:m.x,ty:m.y,anim:0,nm:'Player'};say((m.n||'A player')+' joined the city.','good');SFX('chime')}
-        r.nm=String(m.n||'Player').slice(0,20);r.col=m.c;r.tx=m.x;r.ty=m.y;r.a=m.a;r.cv=m.cv||null;r.hp=m.hp;r.wp=m.wp;r.ks=m.ks||0;r.mn=m.mn||0;r.bs=m.bs||0;r.cr=m.cr;r.seen=performance.now();
+        r.nm=String(m.n||'Player').slice(0,20);r.col=m.c;r.tx=m.x;r.ty=m.y;r.a=m.a;r.cv=m.cv||null;r.hp=m.hp;r.wp=m.wp;r.ks=+m.ks|0;r.mn=isFinite(m.mn)?+m.mn:0;r.bs=+m.bs|0;r.cr=m.cr;r.seen=performance.now();
         if(Math.hypot(r.x-r.tx,r.y-r.ty)>240){r.x=r.tx;r.y=r.ty}
         break}
       case 'bye':{const r=this.RP[m.id];if(r){say(r.nm+' left the city.');delete this.RP[m.id]}break}
@@ -2879,7 +2879,7 @@ const ON={
     for(const id in this.RP){const r=this.RP[id];rows.push({nm:r.nm,ks:r.ks||0,mn:r.mn||0,bs:r.bs||0,cr:r.cr})}
     rows.sort((a,b)=>b.ks-a.ks||b.mn-a.mn);
     const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    return'<b>'+e(this.netLine())+'</b><table><tr><th>Player</th><th>Kills</th><th>Cash</th><th>Bounty</th></tr>'+rows.map(r=>'<tr'+(r.me?' style="color:#9fe3ff"':'')+'><td>'+e(r.nm)+(r.cr?' ★':'')+'</td><td>'+r.ks+'</td><td>'+money(r.mn)+'</td><td>'+(this.bountyOf(r.bs)?money(this.bountyOf(r.bs)):'-')+'</td></tr>').join('')+'</table>';
+    return'<b>'+e(this.netLine())+'</b><table><tr><th>Player</th><th>Kills</th><th>Cash</th><th>Bounty</th></tr>'+rows.map(r=>'<tr'+(r.me?' style="color:#9fe3ff"':'')+'><td>'+e(r.nm)+(r.cr?' ★':'')+'</td><td>'+(+r.ks|0)+'</td><td>'+money(r.mn)+'</td><td>'+(this.bountyOf(r.bs)?money(this.bountyOf(r.bs)):'-')+'</td></tr>').join('')+'</table>';
   },
   /* ---------- shops that only exist online ---------- */
   shop(L,list,cash){
