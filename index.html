@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bluegrass Pixel Co. | Free family games from Frankfort, KY</title>
-<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Metro Blocks Online, Bluegrass Mow-Off, Holler Drop, Gorge Glide, River Road, Bluegrass 92, Moonbow Squadron, Bluegrass Party, Holler Links, Walk-Off Baseball and Bluegrass Links on a phone or computer.">
+<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Metro Blocks Online, Bluegrass Mow-Off, Holler Drop, Gorge Glide, River Road, Bluegrass 92, Moonbow Squadron, Bluegrass Party, Holler Links, Holler Hardball, Walk-Off Baseball and Bluegrass Links on a phone or computer.">
 <meta name="theme-color" content="#0d2a1d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bluegrass Pixel Co.">
@@ -357,6 +357,15 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
      <a class="btn" href="/holler-links/">Play</a>
     </div>
    </article>
+   <article class="card">
+    <a class="art" href="/holler-hardball/" tabindex="-1"><img src="img/holler-hardball.jpg" alt="Holler Hardball gameplay: a fly ball heads to the outfield at a ballpark with red barns, pines and a big scoreboard" width="960" height="504" loading="lazy"></a>
+    <div class="body">
+     <h3>Holler Hardball</h3>
+     <p>3D baseball with an easy swing. Pick one of 8 Kentucky teams and play at 4 ballparks, from a farm field to a moonlit diamond. Steal bases, send each runner yourself, call in the bullpen when your pitcher tires, and chase the Kentucky Cup in a season. Earn bats, caps and jerseys, slug it out in a Home Run Derby, or play a friend online.</p>
+     <div class="tags"><span>1–2 players</span><span>Online</span><span>Baseball</span></div>
+     <a class="btn" href="/holler-hardball/">Play</a>
+    </div>
+   </article>
   </div>
  </div>
 </section>
@@ -480,7 +489,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
    <a class="btn" id="lbPlay" href="minis/arcade.html">Play this game</a>
   </div>
   <div class="lb-card" id="lbBox"><p class="lb-empty">Loading…</p></div>
-  <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play to get on the board. Best score per player counts.</p>
+  <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play, or Holler Hardball derby to get on the board. Best score per player counts.</p>
   <p class="lb-note" id="recNote"><b id="recNew">New:</b> <span>you</span> can add a recovery email to your account, so a forgotten password won't lock you out. It's optional. <button class="linkbtn" type="button" data-open="signin">Open your account</button></p>
  </div>
 </section>
@@ -875,7 +884,7 @@ async function lbInit(){
 async function lbShow(){
   if(!lbGames.length)return;
   const g=lbGames.find(x=>x.id===$('lbGame').value)||lbGames[0];
-  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:/^river\d$/.test(g.id)?'/river-road/':/^b92/.test(g.id)?'/bluegrass-92/':g.id==='hollerdrop'?'/holler-drop/':/^moon(bow|rush|daily)$/.test(g.id)?'/moonbow-squadron/':/^party(wins|mini)$/.test(g.id)?'/bluegrass-party/':/^hl(m?\d+|pin|drive)$/.test(g.id)?'/holler-links/':g.id==='pong'?'minis/firefly-rally.html':'minis/'+g.id+'.html';
+  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:/^river\d$/.test(g.id)?'/river-road/':/^b92/.test(g.id)?'/bluegrass-92/':g.id==='hollerdrop'?'/holler-drop/':/^moon(bow|rush|daily)$/.test(g.id)?'/moonbow-squadron/':/^party(wins|mini)$/.test(g.id)?'/bluegrass-party/':/^hl(m?\d+|pin|drive)$/.test(g.id)?'/holler-links/':/^hh(derby|long)$/.test(g.id)?'/holler-hardball/':g.id==='pong'?'minis/firefly-rally.html':'minis/'+g.id+'.html';
   $('lbBox').innerHTML='<p class="lb-empty">Loading…</p>';
   const rows=await window.BP.leaderboard(g.id,10);
   let me='';if(sb){const {data}=await sb.auth.getSession();me=data.session?.user?.user_metadata?.username||''}
@@ -883,7 +892,7 @@ async function lbShow(){
   $('lbBox').innerHTML=rows.length?'<table><tr><th>#</th><th>Player</th><th>'+esc(g.unit[0].toUpperCase()+g.unit.slice(1))+(g.lower_is_better?' (lowest wins)':'')+'</th></tr>'+
     rows.map(r=>'<tr'+(me&&r.username.toLowerCase()===me.toLowerCase()?' class="me"':'')+'><td>'+r.rank+'</td><td>'+esc(r.username)+'</td><td>'+fmt(r.score)+'</td></tr>').join('')+'</table>'
     :'<p class="lb-empty">No scores yet for '+esc(g.label)+'. Be the first!</p>';
-  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores, Mow-Off and Gorge Glide times, and Holler Drop, River Road and Bluegrass 92 scores, Bluegrass Party wins and Holler Links rounds are saved automatically.':'Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play to get on the board. Best score per player counts.';
+  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores, Mow-Off and Gorge Glide times, and Holler Drop, River Road and Bluegrass 92 scores, Bluegrass Party wins, Holler Links rounds and Holler Hardball derby home runs are saved automatically.':'Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play, or Holler Hardball derby to get on the board. Best score per player counts.';
 }
 lbInit();
 </script>
