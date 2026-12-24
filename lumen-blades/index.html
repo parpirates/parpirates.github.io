@@ -86,7 +86,7 @@ input[type=range]{width:100%;accent-color:#ffd23f;height:34px}
 #banner{position:absolute;left:0;right:0;top:28%;text-align:center;pointer-events:none}
 #banner h2{font-size:clamp(30px,6vw,56px);text-shadow:0 0 16px rgba(90,200,255,.7),0 4px 0 #000}
 #banner p{font-size:18px;color:#dfe9f7;text-shadow:0 2px 3px #000}
-#rlab>span{position:absolute;transform:translate(-50%,-100%);font-size:13px;color:#dfe9f7;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center;pointer-events:none}#rlab b{display:block;font-size:15px;color:#fff}#rlab .free{color:#9dffb0}#rlab .held{color:#ff9a9a}#labels span{position:absolute;transform:translate(-50%,-50%);font-size:13px;color:#dfe9f7;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center}
+#mini{position:absolute;left:14px;top:128px;width:150px;height:150px;border-radius:50%;background:rgba(6,12,28,.55);box-shadow:0 0 0 2px rgba(255,255,255,.22),0 4px 14px rgba(0,0,0,.4);pointer-events:none}body.touch #mini{width:104px;height:104px;top:118px}#rlab>span{position:absolute;transform:translate(-50%,-100%);font-size:13px;color:#dfe9f7;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center;pointer-events:none}#rlab b{display:block;font-size:15px;color:#fff}#rlab .free{color:#9dffb0}#rlab .held{color:#ff9a9a}#labels span{position:absolute;transform:translate(-50%,-50%);font-size:13px;color:#dfe9f7;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center}
 #labels span b{display:block;font-size:15px;color:#fff}
 #labels span.ok b{color:#9dffb0}
 #labels span.lock b{color:#ff9ab4}
@@ -124,7 +124,7 @@ input[type=range]{width:100%;accent-color:#ffd23f;height:34px}
   <div id="topBtns"><button id="bMap">Map</button><button id="bPause">Pause</button></div>
   <div id="obj"></div>
   <div id="boss" class="hide"><span id="bossN"></span><div class="bar"><i></i></div></div>
-  <div id="labels"></div><div id="rlab"></div><div id="floats"></div>
+  <div id="labels"></div><div id="rlab"></div><canvas id="mini" class="hide" width="300" height="300"></canvas><div id="floats"></div>
   <div id="cross" class="hide"></div>
   <div id="banner"></div>
   <div id="prompt" class="hide"></div>
@@ -279,6 +279,7 @@ function hash(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.ch
 function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function canv(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); }
 const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+if (TOUCH) document.body.classList.add('touch');
 
 /* ---------------- worlds ---------------- */
 const HOME0 = [
@@ -592,7 +593,7 @@ function mtick() { if (!AC || !MZ.p || !MZ.g) return; const sp = 60 / MZ.p.bpm /
 function musicNow() {
   if (mode === 'title') return music('title', 'title', 0);
   if (mode === 'space') return music('space', 'space', SP.boss ? 3 : SP.race || SP.raiders.length ? 2 : 0);
-  if (mode === 'ground' && G) { const al = G.enemies.some(e => e.alive), boss = G.enemies.some(e => e.alive && e.type === 'warden'); return music(G.w.id, G.w.style, G.done ? 1 : boss ? 3 : al ? 2 : 1); }
+  if (mode === 'ground' && G) { const al = G.enemies.some(e => e.alive && !(e.patrol && !e.aggro)), boss = G.enemies.some(e => e.alive && e.type === 'warden' && !(e.patrol && !e.aggro)); return music(G.w.id, G.w.style, G.done ? 1 : boss ? 3 : al ? 2 : 1); }
   music('space', 'space', 0);
 }
 /* rain, wind and fire you can hear */
@@ -1706,7 +1707,7 @@ function enterCity(wi, ci, q, at) {
   if (coop()) addPartnerBody();
   const WXN = { rain: ' \u00b7 rain', storm: ' \u00b7 a storm is rolling in', sand: ' \u00b7 sandstorm', snow: ' \u00b7 blizzard', ash: ' \u00b7 ash is falling' }[G.wx] || '';
   ambient(G.wx);
-  $('#rlab').innerHTML = '';
+  $('#rlab').innerHTML = ''; $('#mini').classList.toggle('hide', !!(q && q !== 'roam')); MM.t = 0;
   if (q) questStart(); else banner(w.cities[ci], w.n + WXN + (isFree(wi, ci) ? ' \u00b7 the Crown is back' : ' \u00b7 held by the Hollow Crown'));
   snd('land'); setTimeout(() => { snd('ignite'); humOn(true); }, 700);
   G.blades.forEach(b => b.on = 0);
@@ -1743,6 +1744,7 @@ function updGround(dt) {
   if (G.t > .7) G.blades.forEach(x => x.on = Math.min(1, x.on + dt * 3));
   /* waves */
   const alive = G.enemies.filter(e => e.alive);
+  drawMini(dt);
   { const G0 = G; if (G.q === 'roam') updRoam(dt); else if (!G.q) cityEdge(); if (G !== G0 || mode !== 'ground') return; }
   if (G.remote) remoteCity(dt);
   else if (G.q) { if (!G.lost) updQuest(dt, alive); }
@@ -1865,7 +1867,7 @@ function updGround(dt) {
   bars(P.hp, P.en, P.shd > 0 ? P.shd / 60 * 100 : null); if (P.bub) { P.bub.visible = P.shd > 0; P.bub.material.opacity = .08 + .06 * Math.sin(G.t * 5); } $('#hpL').textContent = 'Health'; $('#enL').textContent = 'Energy';
   const wv = G.waves[Math.max(0, G.wave)];
   $('#obj').textContent = G.remote ? (G.netObj || '') : G.q ? (G.done ? 'Quest complete!' : G.qObj || '') : G.done ? WORLDS[G.wi].cities[G.ci] + ' is free!' : G.wave < 0 ? 'Get ready\u2026' : wv.boss ? 'Beat ' + wv.n : 'Wave ' + (G.wave + 1) + ' of ' + G.waves.length + ' \u00b7 ' + alive.length + ' left';
-  const boss = G.enemies.find(e => (e.type === 'warden' || e.boss) && e.alive); if (boss) $('#boss .bar i').style.width = ((boss.hpf !== undefined ? boss.hpf : boss.hp / boss.max) * 100) + '%'; else $('#boss').classList.add('hide');
+  const boss = G.enemies.find(e => (e.type === 'warden' || e.boss) && e.alive && !(e.patrol && !e.aggro)); if (boss) { if (boss.patrol && $('#boss').classList.contains('hide')) { $('#boss').classList.remove('hide'); $('#bossN').textContent = boss.name || ''; } $('#boss .bar i').style.width = ((boss.hpf !== undefined ? boss.hpf : boss.hp / boss.max) * 100) + '%'; } else $('#boss').classList.add('hide');
   /* co-op: a player who goes down can be helped up by standing next to them for 2 seconds */
   if (G.P2) drawPartner(dt); else { $('#p2L').classList.add('hide'); $('#p2B').classList.add('hide'); }
   if (P.hp <= 0 && !P.out && !G.lost && !G.done) { if (coop() && G.P2) { P.out = true; P.st = 'down'; P.t = 0; banner('You are down!', 'Your partner can stand next to you to help you up'); } else if (!G.remote) lose(); }
@@ -1948,6 +1950,7 @@ function updEnemy(e, dt) {
   b.mats.forEach(m => m.emissive.setHex(e.flash > 0 ? 0xffffff : 0)); if (e.flash > 0) b.mats.forEach(m => m.emissiveIntensity = .7);
   if (!e.alive) { b.g.rotation.x = lerp(b.g.rotation.x, -Math.PI / 2, dt * 8); b.g.position.y = e.t > 1.4 ? -(e.t - 1.4) * 1.5 : 0; e.sh.material.opacity = Math.max(0, 1 - e.t); if (e.t > 2.4 && !G.remote) e.gone = true; return; }
   if (G.remote) return remoteEnemy(e, dt);
+  if (e.patrol && wildCalm(e, dt)) return;
   if (e.target) return targetStep(e, dt);
   if (e.dummy) return dummyStep(e, dt);
   /* once a quest is done, whoever is left runs for it */
@@ -2603,6 +2606,18 @@ function buildWorld(wi) {
     else if (w.style === 'lava' && k < .35) { const pool = add(new THREE.Mesh(new THREE.CircleGeometry(3 + r() * 5, 18), new THREE.MeshBasicMaterial({ color: 0xff5a1a })), x, .06, z); pool.rotation.x = -Math.PI / 2; }
     else { const h = (w.style === 'mesa' ? 8 : 3) + r() * (w.style === 'mesa' ? 22 : 7), rad = 2 + r() * (w.style === 'mesa' ? 6 : 3), m = add(new THREE.Mesh(new THREE.CylinderGeometry(rad * .75, rad, h, 7), lam(r() < .5 ? rockC : new THREE.Color(w.wall[0]).getHex())), x, h / 2, z); m.castShadow = m.receiveShadow = true; solid(x, z, rad * .8, h); }
   }
+  /* outlaw camps out in the wilds */
+  const camps = [], doneC = (S.camps && S.camps[(SEC[0] || SEC[1] ? SEC.join('_') + ':' : '') + w.id]) || [], OUTN = ['Rustjaw', 'Gravel', 'Ma Sorrel', 'One-Boot', 'Cinder Kate', 'Grit', 'Lockjaw', 'Velvet'];
+  for (let i = 0; i < 6; i++) { const p = spot(14); if (!p) continue; const [x, z] = p, big = i === 0, cl = doneC.includes(i);
+    const fire = add(new THREE.Mesh(new THREE.ConeGeometry(.9, 1.6, 6), new THREE.MeshBasicMaterial({ color: 0xff8a2a })), x, .8, z);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.5, .3, 8), lam(0x3a2e26)), x, .15, z);
+    const tentC = [0x7a5a3a, 0x5a6a3a, 0x8a3a2a];
+    for (let k = 0; k < (big ? 5 : 3); k++) { const a = k / (big ? 5 : 3) * TAU + i, tx = x + Math.sin(a) * 7, tz = z + Math.cos(a) * 7, t = add(new THREE.Mesh(new THREE.ConeGeometry(2.4, 3.2, 4), lam(tentC[k % 3])), tx, 1.6, tz); t.rotation.y = a + Math.PI / 4; t.castShadow = true; solid(tx, tz, 1.7, 3); }
+    for (let k = 0; k < 3; k++) { const a = r() * TAU, cx = x + Math.sin(a) * 4, cz = z + Math.cos(a) * 4, c = add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), lam(0x8a6a3a)), cx, .55, cz); c.castShadow = true; }
+    const pole = add(new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 7, 5), lam(0x2a2a30)), x + 3, 3.5, z - 3), flag = add(new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.4), MAT({ color: cl ? beamC : 0x8a1a3a, side: THREE.DoubleSide })), x + 4.2, 6.2, z - 3);
+    camps.push({ i, x, z, big, cl, fire, flag, units: [], boss: big ? 'Boss ' + OUTN[(r() * OUTN.length) | 0] : null }); }
+  /* patrols walk the road between the town gates */
+  const route = towns.map(t => [t.gx, t.gz]), patrols = [0, 1, 2].map(k => ({ k, u: k / 3 * route.length, units: [], cd: 0 }));
   /* the edge of the world: mountains, sea or open sky */
   if (!sea && !sky) for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + r() * .1, d = ROAM_EDGE + 70 + r() * 60, h = 90 + r() * 140, m = new THREE.Mesh(new THREE.ConeGeometry(60 + r() * 50, h, 6), lam(new THREE.Color(w.ground).multiplyScalar(.55 + r() * .2).getHex())); m.position.set(Math.sin(a) * d, h / 2 - 4, Math.cos(a) * d); s.add(m); }
   if (sky) { const ct = glowTex('rgba(255,255,255,.95)'); for (let i = 0; i < 40; i++) { const a = r() * TAU, d = ROAM_EDGE + 60 + r() * 300, sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ct, transparent: true, depthWrite: false, opacity: .85 })); sp.position.set(Math.sin(a) * d, -40 + r() * 70, Math.cos(a) * d); sp.scale.set(90 + r() * 80, 40 + r() * 20, 1); s.add(sp); } }
@@ -2614,13 +2629,14 @@ function buildWorld(wi) {
   const sparks = makeSparks(500); s.add(sparks.pts);
   const lights = Q.lights ? [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffffff, 0, 8, 2); s.add(l); return l; }) : [];
   const beacon = new THREE.MeshBasicMaterial({ transparent: true, opacity: .5 });
-  return { s, boxes, beacon, sparks, w, dome, sun, SUN, dust: null, lights, wx: 'clear', rain: null, hemi, hemiI: hemi.intensity, lt: 9, towns, shards, wk, bound: ROAM_EDGE, round: true, roamW: 1 };
+  return { s, boxes, beacon, sparks, w, dome, sun, SUN, dust: null, lights, wx: 'clear', rain: null, hemi, hemiI: hemi.intensity, lt: 9, towns, shards, wk, bound: ROAM_EDGE, round: true, roamW: 1, camps, patrols, route, roads };
 }
 function roamStart() {
   const w = WORLDS[G.wi], left = G.shards.filter(x => !x.got).length;
   G.waves = []; G.rt = 0;
   const lb = $('#rlab'); lb.innerHTML = ''; G.towns.forEach(t => { const sp = document.createElement('span'); lb.appendChild(sp); t.el = sp; });
-  banner(w.n, 'Free roam \u00b7 walk to any city, or explore. ' + (left ? left + ' light shards are hidden out here.' : 'You found every light shard here.') + ' Your ship waits on the pad.');
+  const camps = G.camps.filter(c => !c.cl).length;
+  banner(w.n, 'Free roam \u00b7 walk to any city, or explore. ' + (camps ? camps + ' outlaw camps, ' : '') + (left ? left + ' light shards are hidden out here.' : 'every light shard found.') + ' Your ship waits on the pad.');
 }
 function toRoam(wi, ci) { const T = townAt(wi, ci), fa = Math.atan2(-T.x, -T.z), d = 64; enterCity(wi, ci, 'roam', { x: T.x + Math.sin(fa) * d, z: T.z + Math.cos(fa) * d, f: fa }); }
 function cityEdge() {
@@ -2641,6 +2657,7 @@ function updRoam(dt) {
       if (!left) { S.cr += 300; banner('Every light shard on ' + w.n + '!', '+300 bonus credits'); } else banner('', 'Light shard \u00b7 ' + left + ' left on ' + w.n); save(); } });
   if (tick) $('#spec').textContent = w.n + ' \u00b7 free roam \u00b7 light shards ' + G.shards.filter(x => x.got).length + '/' + G.shards.length;
   if (G.remote) return;
+  wildStep(dt);
   /* walk into a town's square to go in */
   for (const t of G.towns) if (Math.hypot(P.pos.x - t.x, P.pos.z - t.z) < 18) {
     if (isThrone(G.wi, t.ci) && !S.dread) { if (!G.tw || G.tw < G.t) { G.tw = G.t + 3; banner(t.name, 'The Hollow Queen\u2019s dreadnought guards this city. Beat it from your ship first'); } const d = Math.hypot(P.pos.x - t.x, P.pos.z - t.z) || 1; P.pos.x = t.x + (P.pos.x - t.x) / d * 18.5; P.pos.z = t.z + (P.pos.z - t.z) / d * 18.5; continue; }
@@ -2648,6 +2665,77 @@ function updRoam(dt) {
   const nearShip = Math.hypot(P.pos.x, P.pos.z + 2) < 9;
   if (nearShip) { if (G.shipOn !== 1) { pr.textContent = (TOUCH ? 'Tap to board your ship' : 'Press E to board your ship'); pr.classList.remove('hide'); pr.onclick = () => backToSpace(); G.shipOn = 1; } if (pressed.has('land')) backToSpace(); }
   else if (G.shipOn) { pr.classList.add('hide'); G.shipOn = 0; }
+}
+
+/* ---------- the wilds: outlaw camps and road patrols that wake up when you come close ---------- */
+function routeAt(u) { const R = G.route, n = R.length, i = Math.floor(((u % n) + n) % n), f = u - Math.floor(u), a = R[i], b = R[(i + 1) % n]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+function wildUnit(type, x, z, o) { const e = spawn(type, 0, o || {}); e.pos.set(x, 0, z); e.body.g.position.copy(e.pos); e.patrol = 1; e.aggro = false; e.home = new V3(x, 0, z); e.st = 'idle'; e.wt = rnd(0, 4); return e; }
+function wildStep(dt) {
+  const P = G.P;
+  for (const c of G.camps) { if (c.cl) continue; const d = Math.hypot(P.pos.x - c.x, P.pos.z - c.z); c.fire.scale.y = 1 + Math.sin(G.t * 9 + c.i) * .15;
+    if (!c.units.length && d < 125) { const n = c.big ? 4 : 2 + (Math.random() < .5 ? 1 : 0); for (let k = 0; k < n; k++) { const a = k / n * TAU + .5, e = wildUnit(k === n - 1 && G.d >= 1.5 ? 'brute' : 'trooper', c.x + Math.sin(a) * 4.5, c.z + Math.cos(a) * 4.5); e.camp = c; c.units.push(e); }
+      if (c.big) { const b = wildUnit('warden', c.x, c.z + 1, { look: OUTLAW, name: c.boss, hp: .55, wb: outlawWB(G.wi) }); b.camp = c; c.units.push(b); } }
+    else if (c.units.length && d > 190 && c.units.every(e => !e.aggro)) { c.units.forEach(e => { e.gone = true; e.alive = false; }); c.units = []; }
+    else if (c.units.length && c.units.every(e => !e.alive)) { c.cl = true; c.units = []; S.camps = S.camps || {}; const a = S.camps[G.wk] = S.camps[G.wk] || []; if (!a.includes(c.i)) a.push(c.i);
+      const pay = c.big ? 250 : 80; addCr(pay, new V3(c.x, 3, c.z)); dropShield(c.x + 2, c.z); c.flag.material.color.setHSL(S.blade.hue / 360, 1, .56); snd('free'); banner(c.big ? c.boss + '\u2019s camp is cleared!' : 'Outlaw camp cleared!', '+' + pay + ' credits'); save(); } }
+  for (const pt of G.patrols) {
+    const alive = pt.units.filter(e => e.alive), fighting = alive.some(e => e.aggro);
+    if (!fighting) pt.u += dt * 3.2 / 60;
+    const [ax, az] = routeAt(pt.u), d = Math.hypot(P.pos.x - ax, P.pos.z - az);
+    if (pt.units.length && !alive.length) { pt.units = []; pt.cd = 60; }
+    pt.cd -= dt;
+    if (!pt.units.length && pt.cd <= 0 && d < 120 && d > 45) { const n = 2 + (G.d >= 2 ? 1 : 0); for (let k = 0; k < n; k++) { const e = wildUnit('trooper', ax + (k - 1) * 2.2, az + (k % 2) * 2); e.pat = pt; e.off = (k - (n - 1) / 2) * 2.4; pt.units.push(e); } }
+    else if (pt.units.length && d > 200 && !fighting) { pt.units.forEach(e => { e.gone = true; e.alive = false; }); pt.units = []; }
+    pt.x = ax; pt.z = az;
+  }
+}
+/* outlaws who haven't spotted you mill around camp or march the road; returns true while they're calm */
+function wildCalm(e, dt) {
+  const P = G.P, b = e.body, d = Math.hypot(P.pos.x - e.pos.x, P.pos.z - e.pos.z);
+  if (e.aggro) { const far = e.home ? Math.hypot(e.pos.x - e.home.x, e.pos.z - e.home.z) : 0;
+    if (d > 60 || far > 85 || P.out || G.lost) { e.aggro = false; e.hp = e.max; e.st = 'idle'; if (G.lockT === e) G.lockT = null; } else return false; }
+  if (d < (e.camp ? 22 : 19) || e.hp < e.max) { const grp = e.camp ? e.camp.units : e.pat ? e.pat.units : [e]; grp.forEach(q => { if (q.alive && !q.aggro) { q.aggro = true; q.st = q.type === 'warden' ? 'approach' : 'idle'; q.t = 0; } });
+    if (!G.alertT || G.alertT < G.t) { G.alertT = G.t + 8; banner(e.camp ? 'Outlaws spotted you!' : 'Crown patrol!', (e.camp && e.camp.big ? e.camp.boss + ' runs this camp. ' : '') + 'Fight, or run to break away'); snd('heavy'); }
+    return false; }
+  /* where to stand */
+  let tx, tz;
+  if (e.pat) { const [ax, az] = routeAt(e.pat.u), [bx, bz] = routeAt(e.pat.u + .02), fx = bx - ax, fz = bz - az, l = Math.hypot(fx, fz) || 1; tx = ax - fz / l * e.off; tz = az + fx / l * e.off; e.home.set(tx, 0, tz); }
+  else { e.wt -= dt; if (e.wt <= 0) { e.wt = rnd(3, 7); const a = rnd(0, TAU), rr = rnd(1, 6); e.wx = e.home.x + Math.sin(a) * rr; e.wz = e.home.z + Math.cos(a) * rr; } tx = e.wx === undefined ? e.home.x : e.wx; tz = e.wz === undefined ? e.home.z : e.wz; }
+  const dx = tx - e.pos.x, dz = tz - e.pos.z, dl = Math.hypot(dx, dz), sp = e.pat ? 3.6 : 1.6, mv = dl > .4;
+  if (mv) { const st = Math.min(dl, sp * dt * (dl > 8 ? 2.2 : 1)); e.pos.x += dx / dl * st; e.pos.z += dz / dl * st; e.face += angDiff(e.face, Math.atan2(dx, dz)) * Math.min(1, dt * 6); }
+  hitBox(e.pos, e.rad, G.boxes);
+  e.ph = (e.ph || 0) + dt * 8 * (mv ? 1 : 0);
+  pose(b, { swingArms: mv ? undefined : false }, dt, 10, mv ? .8 : 0, e.ph); b.g.position.copy(e.pos); b.g.rotation.y = e.face; b.g.rotation.x = lerp(b.g.rotation.x, 0, dt * 8); e.sh.position.set(e.pos.x, .03, e.pos.z);
+  if (e.blades) e.blades.forEach(bl => bladeFx(bl, G.t));
+  return true;
+}
+/* ---------- mini map: turns with your camera, so up is the way you're looking ---------- */
+const MM = { t: 0 };
+function drawMini(dt) {
+  const cv = $('#mini'); if (cv.classList.contains('hide')) return; MM.t -= dt; if (MM.t > 0) return; MM.t = .07;
+  const g = cv.getContext('2d'), W = cv.width, H = W / 2, P = G.P, roam = !!G.roamW, R = roam ? 150 : 70, k = H / R;
+  const yaw = G.camYaw, rx = Math.cos(yaw), rz = -Math.sin(yaw), fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  const sp = (x, z) => { const dx = x - P.pos.x, dz = z - P.pos.z; return [H + (dx * rx + dz * rz) * k, H - (dx * fx + dz * fz) * k]; };
+  g.clearRect(0, 0, W, W); g.save(); g.beginPath(); g.arc(H, H, H - 2, 0, TAU); g.clip();
+  g.fillStyle = 'rgba(20,34,60,.55)'; g.fillRect(0, 0, W, W);
+  if (roam) {
+    g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.beginPath(); { const pts = 72; for (let i = 0; i <= pts; i++) { const a = i / pts * TAU, [x, y] = sp(Math.sin(a) * G.bound, Math.cos(a) * G.bound); i ? g.lineTo(x, y) : g.moveTo(x, y); } } g.stroke();
+    g.strokeStyle = 'rgba(230,210,170,.7)'; g.lineWidth = 7; g.lineCap = 'round'; G.roads.forEach(q => { const [a1, b1] = sp(q[0], q[1]), [a2, b2] = sp(q[2], q[3]); g.beginPath(); g.moveTo(a1, b1); g.lineTo(a2, b2); g.stroke(); });
+    { const [x, y] = sp(0, 0); g.fillStyle = '#ffd23f'; g.fillRect(x - 7, y - 7, 14, 14); }
+    G.camps.forEach(c => { const [x, y] = sp(c.x, c.z); g.fillStyle = c.cl ? 'rgba(160,200,160,.7)' : '#ff6a3a'; g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 8, y + 6); g.lineTo(x - 8, y + 6); g.closePath(); g.fill(); });
+    G.shards.forEach(sh => { if (sh.got || Math.hypot(sh.x - P.pos.x, sh.z - P.pos.z) > 45) return; const [x, y] = sp(sh.x, sh.z); g.fillStyle = '#9ff4ff'; g.beginPath(); g.arc(x, y, 4, 0, TAU); g.fill(); });
+  } else {
+    g.fillStyle = 'rgba(190,200,220,.35)'; G.boxes.forEach(b => { const c = [sp(b.x0, b.z0), sp(b.x1, b.z0), sp(b.x1, b.z1), sp(b.x0, b.z1)]; g.beginPath(); c.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); });
+    { const [x, y] = sp(0, 0); g.strokeStyle = 'rgba(255,210,63,.6)'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 34 * k, 0, TAU); g.stroke(); }
+  }
+  G.enemies.forEach(e => { if (!e.alive || e.target) return; const [x, y] = sp(e.pos.x, e.pos.z); g.fillStyle = e.type === 'warden' || e.boss ? '#ff3a6a' : e.patrol && !e.aggro ? '#ffb05a' : '#ff4a4a'; g.beginPath(); g.arc(x, y, e.type === 'warden' || e.boss ? 7 : 5, 0, TAU); g.fill(); });
+  (G.pk || []).forEach(q => { const [x, y] = sp(q.g.position.x, q.g.position.z); g.fillStyle = '#7fd8ff'; g.fillRect(x - 4, y - 4, 8, 8); });
+  if (G.P2) { const [x, y] = sp(G.P2.pos.x, G.P2.pos.z); g.fillStyle = '#7aff8a'; g.beginPath(); g.arc(x, y, 6, 0, TAU); g.fill(); }
+  g.restore();
+  if (roam) G.towns.forEach(t => { let [x, y] = sp(t.x, t.z); const dx = x - H, dy = y - H, l = Math.hypot(dx, dy), m = H - 14; if (l > m) { x = H + dx / l * m; y = H + dy / l * m; }
+    g.fillStyle = isFree(G.wi, t.ci) ? '#7aff8a' : '#ff5a5a'; g.beginPath(); g.arc(x, y, 9, 0, TAU); g.fill(); g.fillStyle = '#0a1222'; g.font = 'bold 12px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t.name[0], x, y + 1); });
+  /* you, pointing the way you face */
+  const rel = P.face - Math.atan2(fx, fz); g.save(); g.translate(H, H); g.rotate(-rel); g.fillStyle = '#fff'; g.strokeStyle = '#0a1222'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 9); g.lineTo(0, 4); g.lineTo(-8, 9); g.closePath(); g.fill(); g.stroke(); g.restore();
 }
 function updBolts(dt) {
   const P = G.P;
@@ -2749,6 +2837,7 @@ function questWin() {
 function lose() {
   if (coop() && NET.role === 'host') nsend({ t: 'ev', k: 'end', win: 0 });
   G.lost = true; G.P.st = 'down'; humOn(false); unlockMouse();
+  if (G.q === 'roam') { setTimeout(() => msg('You were knocked out', 'Outlaws got the better of you this time. You wake up back at your ship.', [['Get up', () => enterCity(G.wi, G.ci, 'roam'), 1], ['Back to my skiff', () => backToSpace()]]), 1300); return; }
   setTimeout(() => msg('You were knocked out', 'The Hollow Crown holds ' + WORLDS[G.wi].cities[G.ci] + ' for now. Guard just as shots and swings land to send them back.', [['Try again', () => enterCity(G.wi, G.ci, G.q), 1], ['Back to my skiff', () => backToSpace()]]), 1300);
 }
 function flashRed() { document.body.animate([{ boxShadow: 'inset 0 0 120px rgba(255,40,40,.8)' }, { boxShadow: 'inset 0 0 0 rgba(255,40,40,0)' }], 400); }
@@ -2867,7 +2956,7 @@ function openCities(wi) {
 }
 function backToSpace() {
   closeWheel(false); if (RANGE) { if (!S.guns.includes(S.gun)) S.gun = RANGE.gun; if (!S.nades.includes(S.nade)) S.nade = RANGE.nade; RANGE = null; save(); }
-  $('#wepL').textContent = ''; SP.wt = null; $('#rlab').innerHTML = ''; $('#prompt').classList.add('hide');
+  $('#wepL').textContent = ''; SP.wt = null; $('#rlab').innerHTML = ''; $('#mini').classList.add('hide'); $('#prompt').classList.add('hide');
   ambient(null);
   if (NET.role === 'host' && coop() && mode === 'ground') nsend({ t: 'space' });
   if (G && G.P2) dropPartner();
