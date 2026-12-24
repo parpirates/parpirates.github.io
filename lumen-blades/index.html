@@ -184,7 +184,7 @@ input[type=range]{width:100%;accent-color:#ffd23f;height:34px}
   <h2>How to play</h2>
   <p>Fly your skiff between worlds. Land on a world, pick a city and fight your way through the Hollow Crown's patrol, then beat its Warden. Free a city to earn credits for new hilts and blade shapes.</p>
   <h3>In a city</h3>
-  <div class="keys"><kbd>W A S D</kbd><span>Move</span><kbd>Mouse / arrows</kbd><span>Turn the camera (click to lock the mouse)</span><kbd>Left click / J</kbd><span>Swing (press again for a 3-hit combo)</span><kbd>Right click / K</kbd><span>Hold to guard. Guard just as a shot or swing lands to send it back.</span><kbd>Q</kbd><span>Spin attack (uses energy)</span><kbd>F</kbd><span>Surge: shove everyone in front of you</span><kbd>Shift / L</kbd><span>Dodge roll</span><kbd>Space</kbd><span>Jump</span><kbd>Tab</kbd><span>Lock on to an enemy</span><kbd>X / 1 / 2</kbd><span>Switch between your blade and your blaster (click fires)</span><kbd>C (hold)</kbd><span>Weapon wheel: time slows, point at a weapon and let go</span><kbd>E</kbd><span>Use: ride a hover bike, open a chest, enter a cave, board your ship</span><kbd>B</kbd><span>Free roam: call your ship down to where you stand</span><kbd>G</kbd><span>Throw a grenade (3 charges that refill on their own)</span><kbd>R / right click</kbd><span>In space: fire your ship’s special weapon (hold for the Charge Laser)</span></div>
+  <div class="keys"><kbd>W A S D</kbd><span>Move</span><kbd>Mouse / arrows</kbd><span>Turn the camera (click to lock the mouse)</span><kbd>Left click / J</kbd><span>Swing (press again for a 3-hit combo)</span><kbd>Right click / K</kbd><span>Hold to guard. Guard just as a shot or swing lands to send it back.</span><kbd>Q</kbd><span>Spin attack (uses energy)</span><kbd>F</kbd><span>Surge: shove everyone in front of you</span><kbd>Shift / L</kbd><span>Dodge roll</span><kbd>Space</kbd><span>Jump</span><kbd>Tab</kbd><span>Lock on to an enemy</span><kbd>X / 1 / 2</kbd><span>Switch between your blade and your blaster (click fires)</span><kbd>C (hold)</kbd><span>Weapon wheel: time slows, point at a weapon and let go</span><kbd>E</kbd><span>Use: ride a hover bike, open a chest, enter a cave, board your ship</span><kbd>B</kbd><span>Free roam: call your ship down to where you stand</span><kbd>V</kbd><span>Free roam: call one of your own vehicles to you</span><kbd>G</kbd><span>Throw a grenade (3 charges that refill on their own)</span><kbd>R / right click</kbd><span>In space: fire your ship’s special weapon (hold for the Charge Laser)</span></div>
   <h3>In space</h3>
   <div class="keys"><kbd>A D / ← →</kbd><span>Turn</span><kbd>W S / ↑ ↓</kbd><span>Climb and dive</span><kbd>Shift</kbd><span>Boost</span><kbd>Space / J</kbd><span>Fire</span><kbd>E</kbd><span>Land when you're close to a world</span><kbd>M</kbd><span>Map and autopilot</span></div>
   <p>Every sector has a <b>space station</b>: dock with E to take jobs, buy blade parts and droids, and repair. Free 6 cities and the <b>Drift Gate</b> behind your starting spot wakes up. Fly through it to jump to endless new sectors. Free 10 cities to open Crownspire, where the Hollow Queen waits behind her dreadnought.</p>
@@ -232,7 +232,7 @@ input[type=range]{width:100%;accent-color:#ffd23f;height:34px}
   <div class="opt">Job board</div><div class="list" id="stJobs"></div>
   <div class="opt">Blade parts</div><div class="list" id="stParts"></div>
   <div class="opt">Droids</div><div class="list" id="stDroids"></div>
-  <div class="opt">Armory · blasters</div><div class="list" id="stGuns"></div><div class="opt">Armory · grenades</div><div class="list" id="stNades"></div><div class="opt">Armory · upgrades</div><div class="list" id="stWup"></div><div class="opt">Ship weapons bay · press R or right click in space</div><div class="list" id="stBay"></div><div class="opt">Droid costumes</div><div class="list" id="stHats"></div><div class="lbl" style="margin-top:6px">Droid color (free)</div><div class="sw" id="stTint"></div>
+  <div class="opt">Armory · blasters</div><div class="list" id="stGuns"></div><div class="opt">Armory · grenades</div><div class="list" id="stNades"></div><div class="opt">Armory · upgrades</div><div class="list" id="stWup"></div><div class="opt">Ship weapons bay · press R or right click in space</div><div class="list" id="stBay"></div><div class="opt">Vehicle bay · your own rides wait at every landing pad (press V in free roam to call one)</div><div class="list" id="stVeh"></div><div class="opt">Droid costumes</div><div class="list" id="stHats"></div><div class="lbl" style="margin-top:6px">Droid color (free)</div><div class="sw" id="stTint"></div>
   <div class="row" style="margin-top:12px"><button id="stRepair">Repair my ship</button><button id="stHangar">Hangar</button><button id="stForge">Blade forge</button><button class="go" data-close>Undock</button></div>
 </div></div>
 
@@ -466,7 +466,7 @@ const STORY_ORDER = ['intro', 'dune', 'tide', 'mire', 'glass', 'nimb', 'veyl', '
 const KEY = 'lumen-save';
 let S = { cr: 0, freed: {}, blade: { hilt: 'ridge', style: 'straight', hue: 38, len: 1, fx: 'steady' }, own: ['ridge', 'straight', 'steady'], snd: 1, forged: 0, q: {}, droid: null, droids: [], dlv: {}, dcos: {}, hats: ['none'], story: {}, storyQ: [], job: null, jobsDone: 0, ship: 'skiff', ships: ['skiff'], up: { eng: 0, gun: 0, shd: 0, tank: 0 } };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.blade) S = Object.assign(S, o); if (!S.q) S.q = {}; if (!S.up) S.up = { eng: 0, gun: 0, shd: 0, tank: 0 }; if (!S.ships) S.ships = ['skiff']; if (!SHIPS[S.ship]) S.ship = 'skiff'; } catch (e) {}
-if (!S.seed) S.seed = 1 + (Math.random() * 1e9 | 0); if (!S.sec) S.sec = [0, 0]; if (!S.seen) S.seen = ['0_0']; if (!S.paint) S.paint = {}; if (!S.droids) S.droids = []; if (!S.dcos) S.dcos = {}; if (!S.hats) S.hats = ['none']; if (!S.story) S.story = {}; if (!S.storyQ) S.storyQ = []; if (!S.dlv) S.dlv = {}; if (!S.jobsDone) S.jobsDone = 0; if (!S.guns) S.guns = ['spark']; if (!S.gun) S.gun = 'spark'; if (!S.nades) S.nades = ['gamma']; if (!S.nade) S.nade = 'gamma'; if (!S.wup) S.wup = { pow: 0, rate: 0, blast: 0 }; if (!S.bay) S.bay = []; if (!S.chalBoard) S.chalBoard = []; if (!S.tsize) S.tsize = 1; if (S.aimStick === undefined) S.aimStick = 0; if (S.spec === undefined) S.spec = null;
+if (!S.seed) S.seed = 1 + (Math.random() * 1e9 | 0); if (!S.sec) S.sec = [0, 0]; if (!S.seen) S.seen = ['0_0']; if (!S.paint) S.paint = {}; if (!S.droids) S.droids = []; if (!S.dcos) S.dcos = {}; if (!S.hats) S.hats = ['none']; if (!S.story) S.story = {}; if (!S.storyQ) S.storyQ = []; if (!S.dlv) S.dlv = {}; if (!S.jobsDone) S.jobsDone = 0; if (!S.guns) S.guns = ['spark']; if (!S.gun) S.gun = 'spark'; if (!S.nades) S.nades = ['gamma']; if (!S.nade) S.nade = 'gamma'; if (!S.wup) S.wup = { pow: 0, rate: 0, blast: 0 }; if (!S.bay) S.bay = []; if (!S.chalBoard) S.chalBoard = []; if (!S.veh) S.veh = {}; if (!S.tsize) S.tsize = 1; if (S.aimStick === undefined) S.aimStick = 0; if (S.spec === undefined) S.spec = null;
 if (S.v !== 2) { /* the home worlds were reordered when four new ones arrived: move old progress to match */
   const M = { 0: 0, 1: 2, 2: 3, 3: 5, 4: 6, 5: 9 }, fr = {}, qq = {};
   for (const k in S.freed) { const [a, b] = k.split('-').map(Number); if (M[a] !== undefined) fr[M[a] + '-' + (a === 5 && b === 1 ? 2 : b)] = 1; }
@@ -620,7 +620,7 @@ function humOn(on) {
 const K = {}, TI = { mx: 0, my: 0, held: {} };
 let mouseL = false, mouseR = false, dragging = null, locked = false;
 const pressed = new Set();
-const ACT = { attack: ['KeyJ'], block: ['KeyK'], heavy: ['KeyQ'], surge: ['KeyF'], dodge: ['ShiftLeft', 'ShiftRight', 'KeyL'], jump: ['Space'], lock: ['Tab'], land: ['KeyE'], fire: ['Space', 'KeyJ'], boost: ['ShiftLeft', 'ShiftRight'], swap: ['KeyX'], blade1: ['Digit1'], gun2: ['Digit2'], nade: ['KeyG'], sec: ['KeyR'], callship: ['KeyB'] };
+const ACT = { attack: ['KeyJ'], block: ['KeyK'], heavy: ['KeyQ'], surge: ['KeyF'], dodge: ['ShiftLeft', 'ShiftRight', 'KeyL'], jump: ['Space'], lock: ['Tab'], land: ['KeyE'], fire: ['Space', 'KeyJ'], boost: ['ShiftLeft', 'ShiftRight'], swap: ['KeyX'], blade1: ['Digit1'], gun2: ['Digit2'], nade: ['KeyG'], sec: ['KeyR'], callship: ['KeyB'], callveh: ['KeyV'] };
 const held = a => ACT[a].some(c => K[c]) || !!TI.held[a];
 function press(a) { pressed.add(a); }
 addEventListener('keydown', e => {
@@ -848,14 +848,14 @@ function guestHit(d) {
 function snapshot() {
   const boss = G.enemies.find(e => e.type === 'warden' && e.alive);
   return { t: 'snap', P: myState(), o: $('#obj').textContent, c: G.capt ? G.capt.map(c => c.free ? 1 : 0) : 0,
-    e: G.enemies.map(e => [e.id, e.kind, +e.pos.x.toFixed(2), +e.pos.z.toFixed(2), +e.face.toFixed(2), e.st, +Math.max(0, e.hp / e.max).toFixed(3), e.combo | 0, e.alive ? 1 : 0, e.flash > 0 ? 1 : 0, e.gear || 0, (e.elite ? 1 : 0) | (e.boss ? 2 : 0) | (e.dummy ? 4 : 0), e.boss ? e.name : 0]),
+    e: G.enemies.map(e => [e.id, e.kind, +e.pos.x.toFixed(2), +e.pos.z.toFixed(2), +e.face.toFixed(2), e.st, +Math.max(0, e.hp / e.max).toFixed(3), e.combo | 0, e.alive ? 1 : 0, e.flash > 0 ? 1 : 0, e.gear || 0, (e.elite ? 1 : 0) | (e.boss ? 2 : 0) | (e.dummy ? 4 : 0) | (e.cvk === 'tank' ? 8 : 0), e.boss ? e.name : 0]),
     b: G.bolts.map(b => { const p = b.m.position; return [b.id, +p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2), +b.v.x.toFixed(2), +b.v.y.toFixed(2), +b.v.z.toFixed(2), b.wave ? 1 : 0, b.mine ? 1 : 0, b.wave ? +b.m.rotation.y.toFixed(2) : 0]; }) };
 }
 function applySnap(d) {
   partnerState(d.P); G.netObj = d.o; const seen = new Set(), w = WORLDS[G.wi];
   d.e.forEach(a => { const [id, kind, x, z, f, st, hpf, combo, alive, fl, gear, fx, bn] = a; seen.add(id); let e = G.enemies.find(q => q.id === id);
-    if (!e) { if (!alive) return; e = kind === 'queen' ? spawn('warden', 0, { queen: 1, look: QUEEN, hp: 1.6 }) : kind === 'outlaw' ? spawn('warden', 0, { look: OUTLAW, name: w.bounty, hp: .65, wb: outlawWB(G.wi) }) : spawn(kind, 0, { plain: 1, boss: fx & 2 ? 1 : 0 }); e.id = id; e.pos.set(x, 0, z); e.face = f;
-      if (gear) gearUp(e, gear); if (fx & 1) makeElite(e); if (fx & 2) { e.boss = 1; e.name = bn || 'Gunmaster'; $('#boss').classList.remove('hide'); $('#bossN').textContent = e.name; } }
+    if (!e) { if (!alive) return; e = kind === 'convoy' ? cvUnit(a[11] & 8 ? 'tank' : 'truck') : kind === 'queen' ? spawn('warden', 0, { queen: 1, look: QUEEN, hp: 1.6 }) : kind === 'outlaw' ? spawn('warden', 0, { look: OUTLAW, name: w.bounty, hp: .65, wb: outlawWB(G.wi) }) : spawn(kind, 0, { plain: 1, boss: fx & 2 ? 1 : 0 }); e.id = id; e.pos.set(x, 0, z); e.face = f;
+      if (gear && !e.cv) gearUp(e, gear); if (fx & 1 && !e.cv) makeElite(e); if (fx & 2) { e.boss = 1; e.name = bn || 'Gunmaster'; $('#boss').classList.remove('hide'); $('#bossN').textContent = e.name; } }
     e.tx = x; e.tz = z; e.tf = f; if (e.st !== st) { e.st = st; e.t = 0; } e.hpf = hpf; e.combo = combo; if (fl) e.flash = .1;
     if (!alive && e.alive) { e.alive = false; e.st = 'dead'; e.t = 0; if (e.blades) e.blades.forEach(b => b.on = 0); if (G.lockT === e) G.lockT = null; } });
   G.enemies.forEach(e => { if (!seen.has(e.id)) e.gone = true; });
@@ -1706,10 +1706,10 @@ function enterCity(wi, ci, q, at) {
   if (at) { G.P.pos.set(at.x, 0, at.z); G.P.face = at.f; G.camYaw = at.f; }
   body.g.position.copy(G.P.pos); body.g.rotation.y = G.P.face;
   G.pb = []; G.gr = []; G.fx = []; G.nadeN = 3; G.nadeT = 0; G.wt = ''; G.P.wep = 'blade'; $('#spec').textContent = ''; G.P.gcd = 0; G.P.kick = 0; G.P.shd = 0; G.pk = []; { const bub = new THREE.Mesh(new THREE.SphereGeometry(1.05, 20, 14), new THREE.MeshBasicMaterial(Object.assign({ color: 0x5ab8ff, opacity: .13 }, ADD))); bub.position.y = 1; bub.visible = false; body.g.add(bub); G.P.bub = bub; } G.P.gun = makeGun(S.gun); G.P.gun.visible = false; body.armR.hold.add(G.P.gun);
-  scene = G.s; mode = 'ground'; showHud(); look(w.night || q === 'cave' ? 'night' : 'day'); if (at && at.ret) G.ret = at.ret; G.useKey = null; touchButtons((q === 'roam' ? [['callship', 'Ship']] : []).concat([['arsenal', 'Arsenal'], ['heavy', 'Spin'], ['surge', 'Surge'], ['jump', 'Jump'], ['dodge', 'Dodge'], ['block', 'Guard'], ['attack', 'Fire', 1]]));
+  scene = G.s; mode = 'ground'; showHud(); look(w.night || q === 'cave' ? 'night' : 'day'); if (at && at.ret) G.ret = at.ret; G.useKey = null; touchButtons((q === 'roam' ? [['callship', 'Ship']].concat(Object.keys(S.veh).length ? [['callveh', 'Ride']] : []) : []).concat([['arsenal', 'Arsenal'], ['heavy', 'Spin'], ['surge', 'Surge'], ['jump', 'Jump'], ['dodge', 'Dodge'], ['block', 'Guard'], ['attack', 'Fire', 1]]));
   $('#labels').innerHTML = ''; SP.labels = []; SP.planets.forEach(() => { const l = document.createElement('span'); $('#labels').appendChild(l); SP.labels.push(l); });
   $('#prompt').classList.add('hide'); $('#plab').classList.add('hide'); $('#slab').classList.add('hide'); $('#glab').classList.add('hide'); $('#labels').classList.add('hide'); $('#cross').classList.add('hide'); $('#bMap').classList.add('hide');
-  $('#hint').textContent = TOUCH ? '' : (q === 'roam' ? 'E use \u00b7 B call your ship \u00b7 ' : 'E use \u00b7 ') + 'Click to swing \u00b7 right click to guard \u00b7 X blaster \u00b7 C weapon wheel \u00b7 G grenade \u00b7 Q spin \u00b7 F surge \u00b7 Shift dodge \u00b7 Tab lock on \u00b7 Esc pause';
+  $('#hint').textContent = TOUCH ? '' : (q === 'roam' ? 'E use \u00b7 B call your ship \u00b7 V call your vehicle \u00b7 ' : 'E use \u00b7 ') + 'Click to swing \u00b7 right click to guard \u00b7 X blaster \u00b7 C weapon wheel \u00b7 G grenade \u00b7 Q spin \u00b7 F surge \u00b7 Shift dodge \u00b7 Tab lock on \u00b7 Esc pause';
   if (S.droid) { const D = makeDroid(S.droid); D.type = S.droid; D.pos = new V3(G.P.pos.x + 1.5, S.droid === 'tinker' ? 0 : 2, G.P.pos.z + 2); D.face = Math.PI; D.t = 0; D.cd = 1; D.hits = 0; C.s.add(D.g); G.D = D; }
   if (coop()) addPartnerBody();
   const WXN = { rain: ' \u00b7 rain', storm: ' \u00b7 a storm is rolling in', sand: ' \u00b7 sandstorm', snow: ' \u00b7 blizzard', ash: ' \u00b7 ash is falling' }[G.wx] || '';
@@ -1910,6 +1910,7 @@ function meleeHits(mult, arc, reach) {
   });
 }
 function hurt(e, dmg, dir, force = 1, soft) {
+  if (e.cv) return cvHurt(e, dmg);
   if (e.target) return targetHit(e);
   if (G.range) { G.dmgLog.push([G.t, dmg]); G.best = Math.max(G.best || 0, dmg); }
   e.hp -= dmg; e.flash = .12; if (!soft) { hitstop = .045; shake = Math.max(shake, .35 * force); }
@@ -1942,7 +1943,7 @@ function playerHit(dmg, from, kind, who = G.P) {
   const P = G.P; if (P.inv > 0 || P.out || G.lost || G.done) return 'miss';
   const facing = Math.abs(angDiff(P.face, faceTo(P.pos, from))) < 1.6;
   if (P.guard && facing) { const perfect = G.t - P.blockT < .32; P.en = Math.max(0, P.en - (perfect ? 2 : kind === 'melee' ? 10 : 4)); if (!perfect && kind === 'melee') P.vel.set(-Math.sin(P.face) * 4, 0, -Math.cos(P.face) * 4); return perfect ? 'parry' : 'block'; }
-  if (P.ride && P.ride.kind !== 'bike') { P.hp -= dmg * (P.ride.kind === 'tank' ? .3 : .5); P.inv = .25; snd('hit'); shake = .4; flashRed(); return 'hit'; }
+  if (P.ride && P.ride.kind !== 'bike') { P.hp -= dmg * (P.ride.kind === 'tank' ? (P.ride.own ? .2 : .3) : (P.ride.own ? .4 : .5)); P.inv = .25; snd('hit'); shake = .4; flashRed(); return 'hit'; }
   if (P.shd > 0) { const a = Math.min(P.shd, dmg); P.shd -= a; dmg -= a; burst(G.sparks, P.pos.clone().setY(1.2), new THREE.Color(0x7fd8ff), 14, 6, .4); if (dmg <= .01) { P.inv = .25; snd('clash'); if (P.shd <= 0) banner('', 'Your shield is gone'); return 'hit'; } }
   P.hp -= dmg; P.inv = .35; snd('hurt'); shake = .6; P.st = 'stun'; P.t = 0; P.dur = .3; P.vel.set(Math.sin(faceTo(from, P.pos)) * 6, 0, Math.cos(faceTo(from, P.pos)) * 6);
   flashRed(); return 'hit';
@@ -1960,7 +1961,8 @@ function updEnemy(e, dt) {
   e.t += dt; e.flash -= dt;
   b.mats.forEach(m => m.emissive.setHex(e.flash > 0 ? 0xffffff : 0)); if (e.flash > 0) b.mats.forEach(m => m.emissiveIntensity = .7);
   if (!e.alive) { b.g.rotation.x = lerp(b.g.rotation.x, -Math.PI / 2, dt * 8); b.g.position.y = e.t > 1.4 ? -(e.t - 1.4) * 1.5 : 0; e.sh.material.opacity = Math.max(0, 1 - e.t); if (e.t > 2.4 && !G.remote) e.gone = true; return; }
-  if (G.remote) return remoteEnemy(e, dt);
+  if (G.remote) return e.cv ? cvRemote(e, dt) : remoteEnemy(e, dt);
+  if (e.cv) return cvStep(e, dt);
   if (e.patrol && wildCalm(e, dt)) return;
   if (e.target) return targetStep(e, dt);
   if (e.dummy) return dummyStep(e, dt);
@@ -2226,6 +2228,12 @@ function renderArmory() {
   for (const id in WUP) { const [n, d, costs] = WUP[id], lv = S.wup[id] || 0, max = lv >= costs.length;
     U.appendChild(lbtn(n + ' \u00b7 level ' + lv + ' of ' + costs.length, d, max ? 'Maxed' : costs[lv] + ' cr', max, () => { if (max) return; if (S.cr < costs[lv]) { snd('hurt'); banner('', 'You need ' + (costs[lv] - S.cr) + ' more credits'); return; } S.cr -= costs[lv]; S.wup[id] = lv + 1; save(); snd('buy'); banner(n + ' level ' + (lv + 1) + '!', d); renderStation(); }, max)); }
   const Y = $('#stBay'); Y.innerHTML = '';
+  const VB = $('#stVeh'); VB.innerHTML = '';
+  for (const k in VSHOP) { const [c, n, d] = VSHOP[k], v = S.veh[k];
+    VB.appendChild(lbtn(n + (v ? ' \u00b7 ' + PAINTS[v.c % PAINTS.length][0] : ''), v ? 'Tap to repaint it (free)' : d, v ? 'Paint' : c + ' cr', false, () => {
+      if (v) { v.c = (v.c + 1) % PAINTS.length; snd('ui'); }
+      else { if (S.cr < c) { snd('hurt'); banner('', 'You need ' + (c - S.cr) + ' more credits'); return; } S.cr -= c; S.veh[k] = { c: (Math.random() * PAINTS.length) | 0 }; snd('buy'); banner('Bought a ' + n.toLowerCase() + '!', 'It waits at every landing pad. Press V in free roam to call it'); }
+      save(); renderStation(); })); }
   for (const id in BAY) { const t = BAY[id], own = S.bay.includes(id), on = S.spec === id;
     Y.appendChild(lbtn(t.n, t.d, on ? 'Mounted' : own ? 'Mount' : t.c + ' cr', on, () => { if (on) return; if (!own) { if (S.cr < t.c) { snd('hurt'); banner('', 'You need ' + (t.c - S.cr) + ' more credits'); return; } S.cr -= t.c; S.bay.push(id); snd('buy'); banner('Mounted ' + t.n + '!', TOUCH ? 'Tap Special in space to use it' : 'Press R or right click in space to use it'); } else snd('ui');
       S.spec = id; SP.am = SP.am || {}; SP.am[id] = t.max; SP.chg = 0; save(); if (mode === 'space') spaceButtons(); renderStation(); }, on)); }
@@ -2677,12 +2685,13 @@ function updRoam(dt) {
       if (!left) { S.cr += 300; banner('Every light shard on ' + w.n + '!', '+300 bonus credits'); } else banner('', 'Light shard \u00b7 ' + left + ' left on ' + w.n); save(); } });
   if (tick) $('#spec').textContent = w.n + ' \u00b7 free roam \u00b7 light shards ' + G.shards.filter(x => x.got).length + '/' + G.shards.length;
   if (G.remote) return;
-  wildStep(dt);
+  wildStep(dt); convoyStep(dt);
   /* walk into a town's square to go in */
   for (const t of G.towns) if (Math.hypot(P.pos.x - t.x, P.pos.z - t.z) < 18) {
     if (isThrone(G.wi, t.ci) && !S.dread) { if (!G.tw || G.tw < G.t) { G.tw = G.t + 3; banner(t.name, 'The Hollow Queen\u2019s dreadnought guards this city. Beat it from your ship first'); } const d = Math.hypot(P.pos.x - t.x, P.pos.z - t.z) || 1; P.pos.x = t.x + (P.pos.x - t.x) / d * 18.5; P.pos.z = t.z + (P.pos.z - t.z) / d * 18.5; continue; }
     snd('ui'); enterCity(G.wi, t.ci, undefined, { x: 0, z: 92, f: Math.PI }); return; }
   if (pressed.has('callship')) callShip();
+  if (pressed.has('callveh')) callVeh();
   if (G.shipCall) { const c = G.shipCall; c.t += dt; const u = Math.min(1, c.t / 2.6), e = 1 - Math.pow(1 - u, 3); G.shipM.position.set(c.x, 1.6 + (1 - e) * 70, c.z); G.shipM.rotation.y = c.f + (1 - e) * 1.2;
     if (u >= 1) { G.shipCall = null; G.shipAt = { x: c.x, z: c.z }; burst(G.sparks, new V3(c.x, .5, c.z), new THREE.Color(0xe8dcc0), 40, 9, .8); shake = Math.max(shake, .4); snd('land'); } }
 }
@@ -2739,6 +2748,7 @@ function drawMini(dt) {
   g.clearRect(0, 0, W, W); g.save(); g.beginPath(); g.arc(H, H, H - 2, 0, TAU); g.clip();
   g.fillStyle = 'rgba(20,34,60,.55)'; g.fillRect(0, 0, W, W);
   (G.bikes || []).forEach(bk => { if (bk.rider || bk.taken) return; const [x, y] = sp(bk.x, bk.z); g.fillStyle = bk.kind === 'tank' ? '#8ad06a' : bk.kind === 'gun' ? '#e8e2d0' : '#5ae8ff'; if (bk.kind === 'bike') g.fillRect(x - 5, y - 2, 10, 4); else g.fillRect(x - 6, y - 6, 12, 12); });
+  if (roam && G.cvu && G.cvu.some(e => e.alive)) { const e = G.cvu.find(q => q.alive); let [x, y] = sp(e.pos.x, e.pos.z); const dx = x - H, dy = y - H, l = Math.hypot(dx, dy), m = H - 12; if (l > m) { x = H + dx / l * m; y = H + dy / l * m; } g.fillStyle = '#ff3a6a'; g.fillRect(x - 8, y - 5, 16, 10); g.fillStyle = '#fff'; g.fillRect(x - 3, y - 2, 6, 4); }
   if (G.race && !G.race.done && G.race.pts[G.race.i]) { let [x, y] = sp(...G.race.pts[G.race.i]); { const dx = x - H, dy = y - H, l = Math.hypot(dx, dy), m = H - 12; if (l > m) { x = H + dx / l * m; y = H + dy / l * m; } } g.strokeStyle = '#ffd23f'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 9, 0, TAU); g.stroke(); }
   if (roam) {
     g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.beginPath(); { const pts = 72; for (let i = 0; i <= pts; i++) { const a = i / pts * TAU, [x, y] = sp(Math.sin(a) * G.bound, Math.cos(a) * G.bound); i ? g.lineTo(x, y) : g.moveTo(x, y); } } g.stroke();
@@ -2789,14 +2799,17 @@ function makeTank(col) {
   m(new THREE.BoxGeometry(.9, .3, .5), new THREE.MeshBasicMaterial({ color: 0x9fe4ff, transparent: true, opacity: .6 }), 0, .3, -.6, tur);
   g.userData.tur = tur; g.userData.tip = tip; return g;
 }
-function makeGunship() { const g = new THREE.Group(), sh = makeShip('bulwark'); sh.scale.setScalar(.38); sh.rotation.y = Math.PI; g.add(sh); sh.traverse(o => { if (o.isMesh) o.castShadow = true; }); const tip = new THREE.Object3D(); tip.position.set(0, .2, 2.6); g.add(tip); g.userData.tip = tip; return g; }
-function makeVeh(kind, col) { return kind === 'tank' ? makeTank(col) : kind === 'gun' ? makeGunship() : makeBike(col); }
+function makeGunship(col) { const g = new THREE.Group(), sh = makeShip('bulwark', col ? { a: col, b: new THREE.Color(col).multiplyScalar(.55).getHex() } : undefined); sh.scale.setScalar(.38); sh.rotation.y = Math.PI; g.add(sh); sh.traverse(o => { if (o.isMesh) o.castShadow = true; }); const tip = new THREE.Object3D(); tip.position.set(0, .2, 2.6); g.add(tip); g.userData.tip = tip; return g; }
+function makeVeh(kind, col, own) { return kind === 'tank' ? makeTank(col) : kind === 'gun' ? makeGunship(own ? col : 0) : makeBike(col); }
+const PAINTS = [['Crimson', 0xd3352e], ['Cobalt', 0x2f7fd0], ['Gold', 0xf0c03a], ['Forest', 0x3fae6a], ['Violet', 0x9a5ad8], ['Pearl', 0xe8e2d0], ['Midnight', 0x22263a], ['Sunset', 0xff7a3a]];
+const VSHOP = { bike: [600, 'Hover bike', 'Your own bike, 15% faster than the ones you find'], tank: [1800, 'Hover tank', 'Your own tank: faster, and its armor takes even less damage'], gun: [2800, 'Gunship', 'Your own gunship, painted however you like, 15% faster'] };
 function addVehicles(C, q) {
   C.bikes = []; C.traffic = [];
   if (q && q !== 'roam') return;
   const r = rng(hash(C.w.id + (q || 'city') + 'v')), park = (x, z, f, kind = 'bike') => { const col = kind === 'tank' ? 0x5a6a4a : BIKEC[(r() * BIKEC.length) | 0], g = makeVeh(kind, col); g.position.set(x, 0, z); g.rotation.y = f; C.s.add(g); C.bikes.push({ g, x, z, face: f, rider: null, hov: r() * 6, kind, y: 0 }); };
   if (q === 'roam') { park(6, 4, .4); park(-6, 5, -.5); C.towns.forEach(t => park(t.gx + Math.cos(t.fa) * 12, t.gz - Math.sin(t.fa) * 12, t.fa)); C.camps.forEach(c => { if (r() < .5) park(c.x + 10, c.z + 4, r() * TAU); });
-    park(-14, -12, 2.4, 'tank'); park(16, -14, -2.2, 'gun'); { const t = C.towns[2] || C.towns[0]; park(t.gx - Math.cos(t.fa) * 14, t.gz + Math.sin(t.fa) * 14, t.fa, 'tank'); } }
+    park(-14, -12, 2.4, 'tank'); park(16, -14, -2.2, 'gun');
+    [['bike', -11, 10], ['tank', 13, 11], ['gun', 0, 17]].forEach(([k, x, z]) => { const v = S.veh[k]; if (!v) return; const g = makeVeh(k, PAINTS[v.c % PAINTS.length][1], 1); g.position.set(x, 0, z); C.s.add(g); C.bikes.push({ g, x, z, face: Math.PI, rider: null, hov: 0, kind: k, y: 0, own: 1 }); }); { const t = C.towns[2] || C.towns[0]; park(t.gx - Math.cos(t.fa) * 14, t.gz + Math.sin(t.fa) * 14, t.fa, 'tank'); } }
   else { park(4, 30, 0); park(-30, 4, Math.PI / 2); park(30, -4, -Math.PI / 2);
     [[36, 50, 0], [-36, -50, Math.PI]].forEach(([x, z, f]) => { const sh = makeShip(pick(Object.keys(SHIPS))); sh.scale.setScalar(.42); sh.position.set(x, 1.4, z); sh.rotation.y = f; sh.traverse(o => { if (o.isMesh) o.castShadow = true; }); C.s.add(sh); C.boxes.push({ x0: x - 3, x1: x + 3, z0: z - 4.5, z1: z + 4.5, h: 3 }); }); }
   const types = Object.keys(SHIPS), high = q === 'roam' ? 26 : C.w.style === 'neon' || C.w.style === 'crown' ? 78 : 50;
@@ -2813,7 +2826,7 @@ function updTraffic(dt) {
 function vehShow(P) { const w = P.wep === 'gun' && !P.ride; G.blades.forEach(b => b.g.visible = !P.ride && !w); if (P.gun) P.gun.visible = w; }
 function mount(bk) {
   const P = G.P; if (bk.rider || bk.taken) return; bk.rider = P; P.ride = bk; P.st = 'ride'; P.spd = 0; P.face = bk.face; P.pos.set(bk.x, 0, bk.z); P.cd = 0; vehShow(P); humOn(false); snd('ignite');
-  if (coop()) nsend({ t: 'ev', k: 'vm', i: G.bikes.indexOf(bk) });
+  if (coop() && !bk.own) nsend({ t: 'ev', k: 'vm', i: G.bikes.indexOf(bk) });
   banner('', bk.kind === 'tank' ? (TOUCH ? 'Hover tank \u00b7 Fire shoots the cannon where you look' : 'Hover tank \u00b7 WASD to drive \u00b7 click to fire the cannon where you look \u00b7 E to climb out')
     : bk.kind === 'gun' ? (TOUCH ? 'Gunship \u00b7 Jump climbs, Dodge dives, Fire shoots' : 'Gunship \u00b7 WASD to fly \u00b7 Space to climb \u00b7 Shift to dive \u00b7 click to fire \u00b7 E to land')
     : (TOUCH ? 'Steer with the stick \u00b7 tap the prompt to get off' : 'WASD to steer \u00b7 Shift to boost \u00b7 Space to hop \u00b7 E to get off'));
@@ -2823,13 +2836,13 @@ function dismount(force) {
   if (bk.kind === 'gun' && P.pos.y > .5 && !force) { bk.landing = true; banner('', 'Setting down\u2026'); return; }
   bk.rider = null; bk.landing = false; bk.x = P.pos.x; bk.z = P.pos.z; bk.face = P.face; P.ride = null; if (P.st === 'ride') P.st = 'idle'; P.pos.y = 0; P.vy = 0;
   const off = bk.kind === 'bike' ? 1.3 : 3; P.pos.x += Math.cos(P.face) * off; P.pos.z -= Math.sin(P.face) * off; vehShow(P); if (P.wep !== 'gun') humOn(true); snd('ui');
-  if (coop()) nsend({ t: 'ev', k: 'vd', i: G.bikes.indexOf(bk), x: +bk.x.toFixed(2), z: +bk.z.toFixed(2), f: +bk.face.toFixed(2) });
+  if (coop() && !bk.own) nsend({ t: 'ev', k: 'vd', i: G.bikes.indexOf(bk), x: +bk.x.toFixed(2), z: +bk.z.toFixed(2), f: +bk.face.toFixed(2) });
 }
 function vehFire(id, a, dir, dmg, fast) { gunVisual(id, a, dir, true); const s2 = G.pb[G.pb.length - 1]; if (s2 && dmg) s2.dmg = dmg; if (s2 && fast) { s2.v.multiplyScalar(fast); s2.l /= fast; } if (coop()) nsend({ t: 'ev', k: 'gs', g: id, a: [+a.x.toFixed(2), +a.y.toFixed(2), +a.z.toFixed(2)], d: [+dir.x.toFixed(3), +dir.y.toFixed(3), +dir.z.toFixed(3)] }); }
 function rideStep(dt, mvx, mvz, moving) {
   const P = G.P, bk = P.ride, V = VEH[bk.kind];
-  if (P.st !== 'ride') { bk.rider = null; bk.x = P.pos.x; bk.z = P.pos.z; bk.face = P.face; P.ride = null; vehShow(P); if (coop()) nsend({ t: 'ev', k: 'vd', i: G.bikes.indexOf(bk), x: bk.x, z: bk.z, f: bk.face }); return; }
-  const fly = bk.kind === 'gun', boost = !fly && held('dodge') && P.en > 0, top = boost ? V.boost : V.top;
+  if (P.st !== 'ride') { bk.rider = null; bk.x = P.pos.x; bk.z = P.pos.z; bk.face = P.face; P.ride = null; vehShow(P); if (coop() && !bk.own) nsend({ t: 'ev', k: 'vd', i: G.bikes.indexOf(bk), x: bk.x, z: bk.z, f: bk.face }); return; }
+  const fly = bk.kind === 'gun', boost = !fly && held('dodge') && P.en > 0, top = (boost ? V.boost : V.top) * (bk.own ? 1.15 : 1);
   if (moving) { P.face += angDiff(P.face, Math.atan2(mvx, mvz)) * Math.min(1, dt * V.turn); P.spd = lerp(P.spd, top * Math.min(1, Math.hypot(mvx, mvz)), dt * (bk.kind === 'tank' ? 1 : 1.6)); }
   else P.spd = lerp(P.spd, 0, dt * 1.8);
   if (boost && moving) P.en = Math.max(0, P.en - 24 * dt);
@@ -2881,7 +2894,7 @@ function updUse(dt) {
   const near = (x, z, rad, text, act) => { const d = Math.hypot(P.pos.x - x, P.pos.z - z); if (d < rad && d < bd) { bd = d; best = { text, act }; } };
   if (P.ride) { best = { text: P.ride.kind === 'gun' ? 'land the gunship' : P.ride.kind === 'tank' ? 'climb out' : 'get off the bike', act: () => dismount() }; if (P.ride.kind === 'bike' && G.roamW && !G.race && Math.hypot(P.pos.x, P.pos.z) < 16 && !G.remote) best = { text: 'start a bike race (or ride on)', act: () => bikeRaceStart() }; }
   else if (!P.out && !G.lost) {
-    (G.bikes || []).forEach(bk => { if (!bk.rider && !bk.taken) near(bk.x, bk.z, bk.kind === 'bike' ? 3 : 4.5, (bk.kind === 'bike' ? 'ride the ' : 'climb into the ') + VEH[bk.kind].n, () => mount(bk)); });
+    (G.bikes || []).forEach(bk => { if (!bk.rider && !bk.taken) near(bk.x, bk.z, bk.kind === 'bike' ? 3 : 4.5, (bk.kind === 'bike' ? 'ride ' : 'climb into ') + (bk.own ? 'your ' : 'the ') + VEH[bk.kind].n, () => mount(bk)); });
     if (!G.remote) {
       if (G.roamW) { G.chests.forEach(c => { if (!c.open) near(c.x, c.z, 2.8, 'open the chest', () => openChest(c)); }); G.caves.forEach(c => near(c.mx, c.mz, 5, 'go into the cave', () => enterCave(c))); if (G.shipAt && !G.shipCall) near(G.shipAt.x, G.shipAt.z, 8, 'board your ship', () => backToSpace()); }
       if (G.q === 'cave') { if (G.cchest && !G.cchest.open) near(G.cchest.x, G.cchest.z, 3, 'open the treasure', () => openChest(G.cchest)); near(0, 27, 5, 'leave the cave', () => enterCity(G.wi, G.ci, 'roam', G.ret)); }
@@ -2892,6 +2905,14 @@ function updUse(dt) {
   if (key !== G.useKey) { G.useKey = key; if (best) { pr.textContent = (TOUCH ? 'Tap to ' : 'Press E to ') + best.text; pr.classList.remove('hide'); } else pr.classList.add('hide'); }
   G.useAct = best ? best.act : null; pr.onclick = () => { if (G && G.useAct) G.useAct(); };
   if (best && pressed.has('land')) best.act();
+}
+
+function callVeh() {
+  const P = G.P, mine = (G.bikes || []).filter(b => b.own && !b.rider && !b.taken);
+  if (!Object.keys(S.veh).length) { banner('', 'Buy your own vehicle in the Vehicle bay at any station'); return; }
+  if (P.ride || !mine.length) return;
+  G.vi = ((G.vi || 0) + 1) % mine.length; const v = mine[G.vi], x = P.pos.x + Math.sin(P.face - 1.3) * 3.6, z = P.pos.z + Math.cos(P.face - 1.3) * 3.6;
+  v.x = x; v.z = z; v.face = P.face; burst(G.sparks, new V3(x, 1, z), new THREE.Color(0x7fe8ff), 30, 6, .6); snd('ignite'); banner('', 'Your ' + VEH[v.kind].n + ' is here');
 }
 function callShip() {
   const P = G.P; if (G.remote || G.shipCall) return;
@@ -2958,6 +2979,50 @@ function updCave(dt) {
   if (!G.cdone && !G.cclear && !G.enemies.some(e => e.alive)) { G.cclear = true; banner('The cave is clear', 'The treasure in the back is yours'); snd('free'); }
   if (G.cchest && !G.cchest.open && G.enemies.some(e => e.alive) && Math.hypot(G.P.pos.x - G.cchest.x, G.P.pos.z - G.cchest.z) < 3) { G.cchest.lockMsg = G.cchest.lockMsg || 0; if (G.cchest.lockMsg < G.t) { G.cchest.lockMsg = G.t + 3; banner('', 'Beat the guards first'); } }
   if (!G.remote) $('#spec').textContent = G.cdone || G.cclear ? 'Secret cave \u00b7 cleared' : 'Secret cave \u00b7 ' + G.enemies.filter(e => e.alive).length + ' guards';
+}
+
+/* ---------- the Crown's armored convoy: an escorted tank and supply trucks that drive the ring road ---------- */
+function cvUnit(kind) {
+  const g = new THREE.Group(), mats = [], M = c => { const m = metal(c); mats.push(m); return m; }, crown = M(0x2a1a24), trim = M(0x8a1a3a);
+  const m = (geo, mat, x, y, z, p = g) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
+  const glow = new THREE.MeshBasicMaterial({ color: 0xff3a6a });
+  let tip;
+  if (kind === 'tank') { m(new THREE.BoxGeometry(3.4, 1.1, 5), crown, 0, 1, 0); m(new THREE.BoxGeometry(3.8, .5, 5.4), trim, 0, .45, 0); const tur = new THREE.Group(); tur.position.set(0, 1.85, 0); g.add(tur); m(new THREE.CylinderGeometry(1.3, 1.5, .8, 8), crown, 0, 0, 0, tur); const br = m(new THREE.CylinderGeometry(.22, .26, 3, 8), trim, 0, .1, 1.8, tur); br.rotation.x = Math.PI / 2; tip = new THREE.Object3D(); tip.position.set(0, .1, 3.3); tur.add(tip); g.userData.tur = tur; }
+  else { m(new THREE.BoxGeometry(2.8, 2.2, 4), crown, 0, 1.5, -.8); m(new THREE.BoxGeometry(2.6, 1.4, 1.8), trim, 0, 1.1, 2); m(new THREE.BoxGeometry(2.2, .5, .1), new THREE.MeshBasicMaterial({ color: 0xff9ab0 }), 0, 1.5, 2.95); const tur = new THREE.Group(); tur.position.set(0, 2.85, -.8); g.add(tur); m(new THREE.SphereGeometry(.55, 10, 8), crown, 0, 0, 0, tur); const br = m(new THREE.CylinderGeometry(.1, .1, 1.4, 6), trim, 0, 0, .8, tur); br.rotation.x = Math.PI / 2; tip = new THREE.Object3D(); tip.position.set(0, 0, 1.5); tur.add(tip); g.userData.tur = tur; }
+  [[-1.4, -1.6], [1.4, -1.6], [-1.4, 1.6], [1.4, 1.6]].forEach(([x, z]) => { const p = m(new THREE.CylinderGeometry(.5, .5, .1, 12), glow, x, .22, z); p.castShadow = false; });
+  G.s.add(g);
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(5, 6), new THREE.MeshBasicMaterial({ map: BLOB_T, transparent: true, depthWrite: false, opacity: .35 })); sh.rotation.x = -Math.PI / 2; G.s.add(sh);
+  const hp = (kind === 'tank' ? 520 : 260) * G.k;
+  const e = { id: NET.eid++, kind: 'convoy', cvk: kind, type: 'convoy', cv: 1, body: { g, sc: 1.6, mats, armR: { hand: tip }, head: g }, sh, pos: new V3(), vel: new V3(), face: 0, st: 'idle', t: 0, cd: rnd(1, 2.5), alive: true, flash: 0, stag: 0, side: 1, combo: 0, rad: 2.2, hp, max: hp, patrol: 1, aggro: false, boss: 1, name: kind === 'tank' ? 'Crown convoy tank' : 'Crown supply truck' };
+  G.enemies.push(e); return e;
+}
+function convoyStep(dt) {
+  if (!G.route) return; G.cvT = G.cvT === undefined ? 40 : G.cvT;
+  const alive = (G.cvu || []).filter(e => e.alive);
+  if (G.cvu && !alive.length) { /* convoy beaten */ const pay = 400 + Math.round(G.d * 100), last = G.cvLast || G.P.pos; addCr(pay, last.clone().setY(3)); dropShield(last.x + 2, last.z); dropShield(last.x - 2, last.z);
+    let extra = ''; const parts = Object.keys(HILTS).concat(Object.keys(FXS)).filter(p => !S.own.includes(p)); if (parts.length && Math.random() < .5) { const p = pick(parts); S.own.push(p); extra = ' and a new ' + (HILTS[p] ? 'hilt' : 'blade glow') + ': ' + (HILTS[p] || FXS[p])[0]; }
+    S.convoys = (S.convoys || 0) + 1; save(); snd('free'); banner('Convoy stopped!', '+' + pay + ' credits' + extra); G.cvu = null; G.cvT = 150; return; }
+  if (G.cvu) { G.cvU += dt * (alive.some(e => e.aggro) ? 2.5 : 7) / 330; return; }
+  G.cvT -= dt; if (G.cvT > 0) return;
+  /* start it on the far side of the ring from you */
+  let best = 0, bd = -1; for (let k = 0; k < G.route.length; k++) { const [x, z] = routeAt(k + .5), d = Math.hypot(x - G.P.pos.x, z - G.P.pos.z); if (d > bd) { bd = d; best = k + .5; } }
+  G.cvU = best; G.cvu = ['tank', 'truck', 'truck'].map((k, i) => { const e = cvUnit(k); e.slot = i; return e; });
+  banner('A Crown convoy is on the road!', 'Stop its tank and supply trucks for a big reward \u00b7 it shows on your mini map'); snd('heavy');
+}
+function cvStep(e, dt) {
+  const b = e.body, P = G.P, u = G.cvU - e.slot * 10 / 330, [x, z] = routeAt(u), [x2, z2] = routeAt(u + .01);
+  e.pos.set(x, 0, z); e.face = Math.atan2(x2 - x, z2 - z); b.g.position.set(x, .15 + Math.sin(G.t * 3 + e.slot) * .05, z); b.g.rotation.y = e.face; e.sh.position.set(x, .03, z); e.sh.rotation.z = -e.face;
+  const d = Math.hypot(P.pos.x - x, P.pos.z - z); e.aggro = d < 55;
+  if (b.g.userData.tur) b.g.userData.tur.rotation.y = angDiff(e.face, faceTo(e.pos, P.pos)) * (e.aggro ? 1 : 0);
+  e.cd -= dt;
+  if (e.aggro && e.cd <= 0 && !P.out && !G.lost) { e.cd = e.cvk === 'tank' ? rnd(1.8, 2.6) : rnd(1.1, 1.7); b.g.updateMatrixWorld(true);
+    if (e.cvk === 'tank') { const P2 = targetFor(e); b.armR.hand.getWorldPosition(_h); const dir = P2.pos.clone().add(new V3(0, 1, 0)).sub(_h).normalize(), m = new THREE.Mesh(new THREE.SphereGeometry(.35, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff9ab0 })); m.add(new THREE.Mesh(new THREE.SphereGeometry(.8, 10, 8), new THREE.MeshBasicMaterial(Object.assign({ color: 0xff3a6a, opacity: .5 }, ADD)))); m.position.copy(_h); G.s.add(m); G.bolts.push({ id: NET.bid++, m, v: dir.multiplyScalar(18), l: 4, from: e, mine: false, dmg: 18 * G.k, orb: 1 }); snd('heavy'); }
+    else fireBolt(e, 0xff3a6a); }
+}
+function cvRemote(e, dt) { const b = e.body; if (e.tx !== undefined) { e.pos.x += (e.tx - e.pos.x) * Math.min(1, dt * 8); e.pos.z += (e.tz - e.pos.z) * Math.min(1, dt * 8); e.face = e.tf; } b.g.position.set(e.pos.x, .15, e.pos.z); b.g.rotation.y = e.face; e.sh.position.set(e.pos.x, .03, e.pos.z); if (!e.alive) e.gone = true; }
+function cvHurt(e, dmg) {
+  if (!e.alive) return; e.hp -= dmg; e.flash = .1; burst(G.sparks, e.pos.clone().setY(1.8), new THREE.Color(0xffd27a), 10, 7); snd('hit'); e.aggro = true;
+  if (e.hp <= 0) { e.alive = false; e.gone = true; G.cvLast = e.pos.clone(); blastFx(e.pos.clone().setY(1.5), 0xff8a3a, 6); snd('boom'); shake = Math.max(shake, .7); if (G.lockT === e) G.lockT = null; addCr(e.cvk === 'tank' ? 60 : 30, e.pos.clone().setY(3)); }
 }
 function updBolts(dt) {
   const P = G.P;
@@ -3355,7 +3420,7 @@ function loop() {
 loop();
 cloudSync();
 window.bpBugGame = () => 'Lumen Blades' + (mode === 'ground' && G ? ': ' + WORLDS[G.wi].cities[G.ci] + ', ' + WORLDS[G.wi].n : mode === 'space' ? ': flying' : '');
-window.__lb = { bikeRaceStart, VEH, mount, dismount, callShip, openChest, enterCave, toRoam, townAt, spawn, get TOUCH() { return TOUCH; }, makeTarget, chalEnd, WH, openWheel, closeWheel, wheelSel, makeElite, eliteBlocks, BAY, WUP, launchMissile, launchIon, chargeBeam, spaceSec, dropShield, gearUp, enemyLob, GUNS, NADES, setWep, fireGun, throwNade, renderArmory, deflect, wardenDeflects, MZ, get AC() { return AC; },  story, storyNext, get storyOn() { return storyOn; }, queueStory, playQueue, makeDroid, openStation, jobDone, get G2() { return G; }, get SEC() { return SEC; }, get WORLDS() { return WORLDS; }, loadSector, startDread, dif, NET, hostNet, joinNet, startRace, get G() { return G; }, SP, S, enterCity, backToSpace, openForge, play, get mode() { return mode; }, press, K, TI };
+window.__lb = { callVeh, cvUnit, convoyStep, bikeRaceStart, VEH, mount, dismount, callShip, openChest, enterCave, toRoam, townAt, spawn, get TOUCH() { return TOUCH; }, makeTarget, chalEnd, WH, openWheel, closeWheel, wheelSel, makeElite, eliteBlocks, BAY, WUP, launchMissile, launchIon, chargeBeam, spaceSec, dropShield, gearUp, enemyLob, GUNS, NADES, setWep, fireGun, throwNade, renderArmory, deflect, wardenDeflects, MZ, get AC() { return AC; },  story, storyNext, get storyOn() { return storyOn; }, queueStory, playQueue, makeDroid, openStation, jobDone, get G2() { return G; }, get SEC() { return SEC; }, get WORLDS() { return WORLDS; }, loadSector, startDread, dif, NET, hostNet, joinNet, startRace, get G() { return G; }, SP, S, enterCity, backToSpace, openForge, play, get mode() { return mode; }, press, K, TI };
 </script>
 </body>
 </html>
