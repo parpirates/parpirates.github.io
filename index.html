@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bluegrass Pixel Co. | Free family games from Frankfort, KY</title>
-<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Metro Blocks Online, Bluegrass Mow-Off, Holler Drop, Gorge Glide, River Road, Bluegrass 92, Moonbow Squadron, Bluegrass Party, Holler Links, Holler Hardball, Deep Holler, Walk-Off Baseball and Bluegrass Links on a phone or computer.">
+<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Metro Blocks Online, Bluegrass Mow-Off, Holler Drop, Gorge Glide, River Road, Bluegrass 92, Moonbow Squadron, Bluegrass Party, Holler Links, Holler Hardball, Deep Holler, Lumen Blades, Walk-Off Baseball and Bluegrass Links on a phone or computer.">
 <meta name="theme-color" content="#0d2a1d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bluegrass Pixel Co.">
@@ -375,6 +375,15 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
      <a class="btn" href="/deep-holler/">Play</a>
     </div>
    </article>
+   <article class="card">
+    <a class="art" href="/lumen-blades/" tabindex="-1"><img src="img/lumen-blades.jpg" alt="Lumen Blades gameplay: a hero with a glowing crystal blade faces a Warden and a trooper in a city at dusk" width="960" height="504" loading="lazy"></a>
+    <div class="body">
+     <h3>Lumen Blades</h3>
+     <p>A space adventure where you forge your own glowing crystal blade and fly your own painted ship between worlds. Free cities from the Hollow Crown in blade duels, with laser blasters and gamma grenades, then dogfight raiders with missiles and a charge laser. Ten hand-made worlds, an endless galaxy through the Drift Gate, a droid sidekick, a final queen boss, and a target challenge with leaderboards.</p>
+     <div class="tags"><span>1–2 players</span><span>Online</span><span>Adventure</span></div>
+     <a class="btn" href="/lumen-blades/">Play</a>
+    </div>
+   </article>
   </div>
  </div>
 </section>
@@ -498,7 +507,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
    <a class="btn" id="lbPlay" href="minis/arcade.html">Play this game</a>
   </div>
   <div class="lb-card" id="lbBox"><p class="lb-empty">Loading…</p></div>
-  <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play, Holler Hardball derby or Deep Holler endless run to get on the board. Best score per player counts.</p>
+  <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play, Holler Hardball derby, Deep Holler endless run or Lumen Blades target challenge to get on the board. Best score per player counts.</p>
   <p class="lb-note" id="recNote"><b id="recNew">New:</b> <span>you</span> can add a recovery email to your account, so a forgotten password won't lock you out. It's optional. <button class="linkbtn" type="button" data-open="signin">Open your account</button></p>
  </div>
 </section>
@@ -893,7 +902,7 @@ async function lbInit(){
 async function lbShow(){
   if(!lbGames.length)return;
   const g=lbGames.find(x=>x.id===$('lbGame').value)||lbGames[0];
-  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:/^river\d$/.test(g.id)?'/river-road/':/^b92/.test(g.id)?'/bluegrass-92/':g.id==='hollerdrop'?'/holler-drop/':/^moon(bow|rush|daily)$/.test(g.id)?'/moonbow-squadron/':/^party(wins|mini)$/.test(g.id)?'/bluegrass-party/':/^hl(m?\d+|pin|drive)$/.test(g.id)?'/holler-links/':/^hh(derby|long)$/.test(g.id)?'/holler-hardball/':/^dh(deep|gold)$/.test(g.id)?'/deep-holler/':g.id==='pong'?'minis/firefly-rally.html':'minis/'+g.id+'.html';
+  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:/^river\d$/.test(g.id)?'/river-road/':/^b92/.test(g.id)?'/bluegrass-92/':g.id==='hollerdrop'?'/holler-drop/':/^moon(bow|rush|daily)$/.test(g.id)?'/moonbow-squadron/':/^party(wins|mini)$/.test(g.id)?'/bluegrass-party/':/^hl(m?\d+|pin|drive)$/.test(g.id)?'/holler-links/':/^hh(derby|long)$/.test(g.id)?'/holler-hardball/':/^dh(deep|gold)$/.test(g.id)?'/deep-holler/':g.id==='lumen-chal'?'/lumen-blades/':g.id==='pong'?'minis/firefly-rally.html':'minis/'+g.id+'.html';
   $('lbBox').innerHTML='<p class="lb-empty">Loading…</p>';
   const rows=await window.BP.leaderboard(g.id,10);
   let me='';if(sb){const {data}=await sb.auth.getSession();me=data.session?.user?.user_metadata?.username||''}
@@ -901,7 +910,7 @@ async function lbShow(){
   $('lbBox').innerHTML=rows.length?'<table><tr><th>#</th><th>Player</th><th>'+esc(g.unit[0].toUpperCase()+g.unit.slice(1))+(g.lower_is_better?' (lowest wins)':'')+'</th></tr>'+
     rows.map(r=>'<tr'+(me&&r.username.toLowerCase()===me.toLowerCase()?' class="me"':'')+'><td>'+r.rank+'</td><td>'+esc(r.username)+'</td><td>'+fmt(r.score)+'</td></tr>').join('')+'</table>'
     :'<p class="lb-empty">No scores yet for '+esc(g.label)+'. Be the first!</p>';
-  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores, Mow-Off and Gorge Glide times, and Holler Drop, River Road and Bluegrass 92 scores, Bluegrass Party wins, Holler Links rounds, Holler Hardball derby home runs and Deep Holler endless runs are saved automatically.':'Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play, Holler Hardball derby or Deep Holler endless run to get on the board. Best score per player counts.';
+  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores, Mow-Off and Gorge Glide times, and Holler Drop, River Road and Bluegrass 92 scores, Bluegrass Party wins, Holler Links rounds, Holler Hardball derby home runs, Deep Holler endless runs and Lumen Blades target challenges are saved automatically.':'Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play, Holler Hardball derby, Deep Holler endless run or Lumen Blades target challenge to get on the board. Best score per player counts.';
 }
 lbInit();
 </script>

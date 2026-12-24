@@ -1,0 +1,15 @@
+{
+  "name": "Lumen Blades",
+  "short_name": "Lumen Blades",
+  "description": "Forge your own crystal blade and free the cities of the Drift.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#050814",
+  "theme_color": "#050814",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
