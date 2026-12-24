@@ -384,6 +384,15 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
      <a class="btn" href="/lumen-blades/">Play</a>
     </div>
    </article>
+   <article class="card">
+    <a class="art" href="/bluegrass-drift/" tabindex="-1"><img src="img/bluegrass-drift.jpg" alt="Bluegrass Drift gameplay: a blue drift car slides down a mountain road at sunset with a rival close behind" width="960" height="504" loading="lazy"></a>
+    <div class="body">
+     <h3>Bluegrass Drift</h3>
+     <p>A 3D open-world drift game. Pick a driver and a starter car, then slide through 20 raceways and down four mountain passes. Win credits for 40 cars and bigger garages, swap engines, design your own wraps, hire a crew, run a season, drag race, visit street meets and outrun the police in sun, rain or snow. Race, drift and trade cars online with up to 6 drivers in a room.</p>
+     <div class="tags"><span>1–6 players</span><span>Online</span><span>Racing</span></div>
+     <a class="btn" href="/bluegrass-drift/">Play</a>
+    </div>
+   </article>
   </div>
  </div>
 </section>
@@ -902,7 +911,7 @@ async function lbInit(){
 async function lbShow(){
   if(!lbGames.length)return;
   const g=lbGames.find(x=>x.id===$('lbGame').value)||lbGames[0];
-  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:/^river\d$/.test(g.id)?'/river-road/':/^b92/.test(g.id)?'/bluegrass-92/':g.id==='hollerdrop'?'/holler-drop/':/^moon(bow|rush|daily)$/.test(g.id)?'/moonbow-squadron/':/^party(wins|mini)$/.test(g.id)?'/bluegrass-party/':/^hl(m?\d+|pin|drive)$/.test(g.id)?'/holler-links/':/^hh(derby|long)$/.test(g.id)?'/holler-hardball/':/^dh(deep|gold)$/.test(g.id)?'/deep-holler/':g.id==='lumen-chal'?'/lumen-blades/':g.id==='pong'?'minis/firefly-rally.html':'minis/'+g.id+'.html';
+  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:/^river\d$/.test(g.id)?'/river-road/':/^b92/.test(g.id)?'/bluegrass-92/':g.id==='hollerdrop'?'/holler-drop/':/^moon(bow|rush|daily)$/.test(g.id)?'/moonbow-squadron/':/^party(wins|mini)$/.test(g.id)?'/bluegrass-party/':/^hl(m?\d+|pin|drive)$/.test(g.id)?'/holler-links/':/^hh(derby|long)$/.test(g.id)?'/holler-hardball/':/^dh(deep|gold)$/.test(g.id)?'/deep-holler/':g.id==='lumen-chal'?'/lumen-blades/':/^drift/.test(g.id)?'/bluegrass-drift/':g.id==='pong'?'minis/firefly-rally.html':'minis/'+g.id+'.html';
   $('lbBox').innerHTML='<p class="lb-empty">Loading…</p>';
   const rows=await window.BP.leaderboard(g.id,10);
   let me='';if(sb){const {data}=await sb.auth.getSession();me=data.session?.user?.user_metadata?.username||''}
