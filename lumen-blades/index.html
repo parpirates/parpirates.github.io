@@ -184,7 +184,7 @@ input[type=range]{width:100%;accent-color:#ffd23f;height:34px}
   <h2>How to play</h2>
   <p>Fly your skiff between worlds. Land on a world, pick a city and fight your way through the Hollow Crown's patrol, then beat its Warden. Free a city to earn credits for new hilts and blade shapes.</p>
   <h3>In a city</h3>
-  <div class="keys"><kbd>W A S D</kbd><span>Move</span><kbd>Mouse / arrows</kbd><span>Turn the camera (click to lock the mouse)</span><kbd>Left click / J</kbd><span>Swing (press again for a 3-hit combo)</span><kbd>Right click / K</kbd><span>Hold to guard. Guard just as a shot or swing lands to send it back.</span><kbd>Q</kbd><span>Spin attack (uses energy)</span><kbd>F</kbd><span>Surge: shove everyone in front of you</span><kbd>Shift / L</kbd><span>Dodge roll</span><kbd>Space</kbd><span>Jump</span><kbd>Tab</kbd><span>Lock on to an enemy</span><kbd>X / 1 / 2</kbd><span>Switch between your blade and your blaster (click fires)</span><kbd>C (hold)</kbd><span>Weapon wheel: time slows, point at a weapon and let go</span><kbd>G</kbd><span>Throw a grenade (3 charges that refill on their own)</span><kbd>R / right click</kbd><span>In space: fire your ship’s special weapon (hold for the Charge Laser)</span></div>
+  <div class="keys"><kbd>W A S D</kbd><span>Move</span><kbd>Mouse / arrows</kbd><span>Turn the camera (click to lock the mouse)</span><kbd>Left click / J</kbd><span>Swing (press again for a 3-hit combo)</span><kbd>Right click / K</kbd><span>Hold to guard. Guard just as a shot or swing lands to send it back.</span><kbd>Q</kbd><span>Spin attack (uses energy)</span><kbd>F</kbd><span>Surge: shove everyone in front of you</span><kbd>Shift / L</kbd><span>Dodge roll</span><kbd>Space</kbd><span>Jump</span><kbd>Tab</kbd><span>Lock on to an enemy</span><kbd>X / 1 / 2</kbd><span>Switch between your blade and your blaster (click fires)</span><kbd>C (hold)</kbd><span>Weapon wheel: time slows, point at a weapon and let go</span><kbd>E</kbd><span>Use: ride a hover bike, open a chest, enter a cave, board your ship</span><kbd>B</kbd><span>Free roam: call your ship down to where you stand</span><kbd>G</kbd><span>Throw a grenade (3 charges that refill on their own)</span><kbd>R / right click</kbd><span>In space: fire your ship’s special weapon (hold for the Charge Laser)</span></div>
   <h3>In space</h3>
   <div class="keys"><kbd>A D / ← →</kbd><span>Turn</span><kbd>W S / ↑ ↓</kbd><span>Climb and dive</span><kbd>Shift</kbd><span>Boost</span><kbd>Space / J</kbd><span>Fire</span><kbd>E</kbd><span>Land when you're close to a world</span><kbd>M</kbd><span>Map and autopilot</span></div>
   <p>Every sector has a <b>space station</b>: dock with E to take jobs, buy blade parts and droids, and repair. Free 6 cities and the <b>Drift Gate</b> behind your starting spot wakes up. Fly through it to jump to endless new sectors. Free 10 cities to open Crownspire, where the Hollow Queen waits behind her dreadnought.</p>
@@ -620,7 +620,7 @@ function humOn(on) {
 const K = {}, TI = { mx: 0, my: 0, held: {} };
 let mouseL = false, mouseR = false, dragging = null, locked = false;
 const pressed = new Set();
-const ACT = { attack: ['KeyJ'], block: ['KeyK'], heavy: ['KeyQ'], surge: ['KeyF'], dodge: ['ShiftLeft', 'ShiftRight', 'KeyL'], jump: ['Space'], lock: ['Tab'], land: ['KeyE'], fire: ['Space', 'KeyJ'], boost: ['ShiftLeft', 'ShiftRight'], swap: ['KeyX'], blade1: ['Digit1'], gun2: ['Digit2'], nade: ['KeyG'], sec: ['KeyR'] };
+const ACT = { attack: ['KeyJ'], block: ['KeyK'], heavy: ['KeyQ'], surge: ['KeyF'], dodge: ['ShiftLeft', 'ShiftRight', 'KeyL'], jump: ['Space'], lock: ['Tab'], land: ['KeyE'], fire: ['Space', 'KeyJ'], boost: ['ShiftLeft', 'ShiftRight'], swap: ['KeyX'], blade1: ['Digit1'], gun2: ['Digit2'], nade: ['KeyG'], sec: ['KeyR'], callship: ['KeyB'] };
 const held = a => ACT[a].some(c => K[c]) || !!TI.held[a];
 function press(a) { pressed.add(a); }
 addEventListener('keydown', e => {
@@ -1687,7 +1687,7 @@ function heroBlades(body, cfg) {
 }
 function enterCity(wi, ci, q, at) {
   if (NET.role === 'host' && coop()) nsend({ t: 'city', wi, ci, q: q || null, s: SEC, at: at || null });
-  closePanels(); if (G && G.P2) dropPartner(); const C = q === 'roam' ? buildWorld(wi) : buildCity(wi, ci), w = WORLDS[wi];
+  closePanels(); if (G && G.P2) dropPartner(); const C = q === 'roam' ? buildWorld(wi) : q === 'cave' ? buildCave(wi, at.cave) : buildCity(wi, ci), w = WORLDS[wi]; addVehicles(C, q);
   const body = makeBody(HERO); C.s.add(body.g);
   const blades = heroBlades(body, S.blade), trails = blades.map(b => makeTrail(b.col)); trails.forEach(t => C.s.add(t.m));
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: BLOB_T, transparent: true, depthWrite: false, opacity: Q.shadow ? .3 : 1 })); sh.rotation.x = -Math.PI / 2; C.s.add(sh);
@@ -1699,15 +1699,15 @@ function enterCity(wi, ci, q, at) {
   if (at) { G.P.pos.set(at.x, 0, at.z); G.P.face = at.f; G.camYaw = at.f; }
   body.g.position.copy(G.P.pos); body.g.rotation.y = G.P.face;
   G.pb = []; G.gr = []; G.fx = []; G.nadeN = 3; G.nadeT = 0; G.wt = ''; G.P.wep = 'blade'; $('#spec').textContent = ''; G.P.gcd = 0; G.P.kick = 0; G.P.shd = 0; G.pk = []; { const bub = new THREE.Mesh(new THREE.SphereGeometry(1.05, 20, 14), new THREE.MeshBasicMaterial(Object.assign({ color: 0x5ab8ff, opacity: .13 }, ADD))); bub.position.y = 1; bub.visible = false; body.g.add(bub); G.P.bub = bub; } G.P.gun = makeGun(S.gun); G.P.gun.visible = false; body.armR.hold.add(G.P.gun);
-  scene = G.s; mode = 'ground'; showHud(); look(w.night ? 'night' : 'day'); touchButtons([['arsenal', 'Arsenal'], ['heavy', 'Spin'], ['surge', 'Surge'], ['jump', 'Jump'], ['dodge', 'Dodge'], ['block', 'Guard'], ['attack', 'Fire', 1]]);
+  scene = G.s; mode = 'ground'; showHud(); look(w.night || q === 'cave' ? 'night' : 'day'); if (at && at.ret) G.ret = at.ret; G.useKey = null; touchButtons((q === 'roam' ? [['callship', 'Ship']] : []).concat([['arsenal', 'Arsenal'], ['heavy', 'Spin'], ['surge', 'Surge'], ['jump', 'Jump'], ['dodge', 'Dodge'], ['block', 'Guard'], ['attack', 'Fire', 1]]));
   $('#labels').innerHTML = ''; SP.labels = []; SP.planets.forEach(() => { const l = document.createElement('span'); $('#labels').appendChild(l); SP.labels.push(l); });
   $('#prompt').classList.add('hide'); $('#plab').classList.add('hide'); $('#slab').classList.add('hide'); $('#glab').classList.add('hide'); $('#labels').classList.add('hide'); $('#cross').classList.add('hide'); $('#bMap').classList.add('hide');
-  $('#hint').textContent = TOUCH ? '' : 'Click to swing \u00b7 right click to guard \u00b7 X blaster \u00b7 C weapon wheel \u00b7 G grenade \u00b7 Q spin \u00b7 F surge \u00b7 Shift dodge \u00b7 Tab lock on \u00b7 Esc pause';
+  $('#hint').textContent = TOUCH ? '' : (q === 'roam' ? 'E use \u00b7 B call your ship \u00b7 ' : 'E use \u00b7 ') + 'Click to swing \u00b7 right click to guard \u00b7 X blaster \u00b7 C weapon wheel \u00b7 G grenade \u00b7 Q spin \u00b7 F surge \u00b7 Shift dodge \u00b7 Tab lock on \u00b7 Esc pause';
   if (S.droid) { const D = makeDroid(S.droid); D.type = S.droid; D.pos = new V3(G.P.pos.x + 1.5, S.droid === 'tinker' ? 0 : 2, G.P.pos.z + 2); D.face = Math.PI; D.t = 0; D.cd = 1; D.hits = 0; C.s.add(D.g); G.D = D; }
   if (coop()) addPartnerBody();
   const WXN = { rain: ' \u00b7 rain', storm: ' \u00b7 a storm is rolling in', sand: ' \u00b7 sandstorm', snow: ' \u00b7 blizzard', ash: ' \u00b7 ash is falling' }[G.wx] || '';
   ambient(G.wx);
-  $('#rlab').innerHTML = ''; $('#mini').classList.toggle('hide', !!(q && q !== 'roam')); MM.t = 0;
+  $('#rlab').innerHTML = ''; $('#mini').classList.toggle('hide', !!(q && q !== 'roam' && q !== 'cave')); MM.t = 0;
   if (q) questStart(); else banner(w.cities[ci], w.n + WXN + (isFree(wi, ci) ? ' \u00b7 the Crown is back' : ' \u00b7 held by the Hollow Crown'));
   snd('land'); setTimeout(() => { snd('ignite'); humOn(true); }, 700);
   G.blades.forEach(b => b.on = 0);
@@ -1745,7 +1745,7 @@ function updGround(dt) {
   /* waves */
   const alive = G.enemies.filter(e => e.alive);
   drawMini(dt);
-  { const G0 = G; if (G.q === 'roam') updRoam(dt); else if (!G.q) cityEdge(); if (G !== G0 || mode !== 'ground') return; }
+  { const G0 = G; if (G.q === 'roam') updRoam(dt); if (G === G0 && mode === 'ground') updUse(dt); if (G !== G0 || mode !== 'ground') return; }
   if (G.remote) remoteCity(dt);
   else if (G.q) { if (!G.lost) updQuest(dt, alive); }
   else if (!G.done && !G.lost) {
@@ -1782,6 +1782,7 @@ function updGround(dt) {
   if (pressed.has('surge') && can && P.en >= 40) { P.en -= 40; P.st = 'surge'; P.t = 0; P.dur = .5; if (target) P.face = faceTo(P.pos, target.pos); surge(); }
   if (pressed.has('dodge') && (can || P.st === 'attack') && P.en >= 12) { P.en -= 12; P.st = 'dodge'; P.t = 0; P.dur = .42; P.inv = .42; P.ddir = moving ? Math.atan2(mvx, mvz) : P.face + Math.PI; snd('dodge'); }
   if (pressed.has('jump') && P.ground && (P.st === 'idle')) { P.vy = 7.5; P.ground = false; snd('jump'); }
+  if (P.ride) rideStep(dt, mvx, mvz, moving);
   P.en = Math.min(100, P.en + (P.guard ? 6 : 16) * dt);
   /* motion */
   let speed = 0;
@@ -1808,6 +1809,7 @@ function updGround(dt) {
   else if (P.st === 'dodge') { const u = P.t / P.dur; tgt = { crouch: .9, rx: -.8, lx: -.8 }; rate = 30; b.hips.rotation.x = u * TAU; b.hips.position.y = .5; P.face = P.ddir; if (u >= 1) { P.st = 'idle'; b.hips.rotation.x = 0; } }
   else if (P.st === 'stun') { tgt = { tx: -.35, rx: -.2, lx: .4 }; if (P.t >= P.dur) P.st = 'idle'; }
   else if (P.st === 'down') { tgt = { tx: 0 }; b.g.rotation.x = lerp(b.g.rotation.x, -Math.PI / 2, dt * 6); }
+  else if (P.st === 'ride') { tgt = { crouch: .62, rx: -1.15, ry: .25, rel: -.35, rh: .2, lx: -1.15, ly: -.25, lel: -.35, tx: .25 }; rate = 18; }
   else if (P.guard) { tgt = Object.assign({}, GUARD); if (S.blade.style === 'twin') Object.assign(tgt, { lx: -1.05, ly: -.85, lel: -1.2, lh: 2.0 }); }
   if (S.blade.style === 'staff' && (P.st === 'idle') && !P.guard && !gunOut) Object.assign(tgt, { rx: -.6, rel: -1.0, rh: Math.PI / 2 });
   if (gunOut && (P.st === 'idle' || P.st === 'surge')) { Object.assign(tgt, gunPose(S.gun, P.kick)); rate = 24; }
@@ -1815,7 +1817,7 @@ function updGround(dt) {
   P.walk = lerp(P.walk, (P.st === 'idle' && moving && P.ground) ? (P.guard ? .5 : 1) : 0, dt * 10); P.ph += dt * (P.guard ? 7 : 11) * P.walk;
   tgt.swingArms = P.st === 'idle' && !P.guard && !gunOut ? undefined : false;
   pose(b, tgt, dt, rate, P.walk, P.ph);
-  b.g.position.copy(P.pos); if (P.st !== 'heavy' && P.st !== 'down') b.g.rotation.y = P.face;
+  b.g.position.copy(P.pos); if (P.st === 'ride') b.g.position.y += .42; if (P.st !== 'heavy' && P.st !== 'down') b.g.rotation.y = P.face;
   P.sh.position.set(P.pos.x, .03, P.pos.z); P.sh.scale.setScalar(1 - P.pos.y * .1);
   G.blades.forEach((bl, i) => { bladeFx(bl, G.t, P.st === 'attack' || P.st === 'heavy' ? .25 : 0); });
   b.g.updateMatrixWorld(true);
@@ -1832,6 +1834,7 @@ function updGround(dt) {
   G.enemies = G.enemies.filter(e => { if (e.gone) { G.s.remove(e.body.g); G.s.remove(e.sh); (e.trails || []).forEach(t => G.s.remove(t.m)); } return !e.gone; });
   /* shots */
   if (G.remote) updRemoteBolts(dt); else updBolts(dt);
+  updTraffic(dt);
   updShots(dt); updNades(dt); updFx(dt); updPickups(dt);
   { const wt = (P.wep === 'gun' ? GUNS[S.gun].n : 'Blade') + ' \u00b7 ' + NADES[S.nade].n + ' ' + '\u25cf'.repeat(G.nadeN) + '\u25cb'.repeat(3 - G.nadeN); if (wt !== G.wt) { G.wt = wt; $('#wepL').textContent = wt; } }
   updHazards(dt);
@@ -2565,7 +2568,7 @@ function buildWorld(wi) {
   /* the landing pad in the middle, with your ship */
   const plz = canv(256, 256, (g, W) => { g.fillStyle = '#' + new THREE.Color(w.plaza).getHexString(); g.fillRect(0, 0, W, W); g.strokeStyle = 'rgba(255,210,63,.6)'; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 100, 0, TAU); g.stroke(); g.beginPath(); g.arc(128, 128, 60, 0, TAU); g.stroke(); });
   { const pz = add(new THREE.Mesh(new THREE.CircleGeometry(11, 48), MAT({ map: plz, color: 0xb8b8b8, roughness: .8 })), 0, .05, 0); pz.rotation.x = -Math.PI / 2; pz.receiveShadow = true; }
-  const ship = makeShip(S.ship); ship.scale.setScalar(.55); ship.position.set(0, 1.6, -5); ship.rotation.y = Math.PI; s.add(ship); ship.traverse(m => { if (m.isMesh) m.castShadow = true; }); boxes.push({ x0: -3, x1: 3, z0: -9, z1: -1, h: 3 });
+  const ship = makeShip(S.ship); ship.scale.setScalar(.55); ship.position.set(0, 1.6, -5); ship.rotation.y = Math.PI; s.add(ship); ship.traverse(m => { if (m.isMesh) m.castShadow = true; });
   /* towns */
   const mats = [4, 8, 16].map(rows => { const t = cityTex(w, rows, r); return MAT({ map: t.map, bumpMap: Q.std ? t.map : null, bumpScale: .03, roughness: .72, emissive: 0xffffff, emissiveMap: t.em, emissiveIntensity: w.night ? 1.4 : 0 }); });
   const roofM = lam(new THREE.Color(w.wall[1]).multiplyScalar(.8)), geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, .5, 0);
@@ -2606,6 +2609,15 @@ function buildWorld(wi) {
     else if (w.style === 'lava' && k < .35) { const pool = add(new THREE.Mesh(new THREE.CircleGeometry(3 + r() * 5, 18), new THREE.MeshBasicMaterial({ color: 0xff5a1a })), x, .06, z); pool.rotation.x = -Math.PI / 2; }
     else { const h = (w.style === 'mesa' ? 8 : 3) + r() * (w.style === 'mesa' ? 22 : 7), rad = 2 + r() * (w.style === 'mesa' ? 6 : 3), m = add(new THREE.Mesh(new THREE.CylinderGeometry(rad * .75, rad, h, 7), lam(r() < .5 ? rockC : new THREE.Color(w.wall[0]).getHex())), x, h / 2, z); m.castShadow = m.receiveShadow = true; solid(x, z, rad * .8, h); }
   }
+  /* treasure chests tucked away in the wilds, and two secret caves near the edge */
+  const chestDone = (S.chests && S.chests[(SEC[0] || SEC[1] ? SEC.join('_') + ':' : '') + w.id]) || [], chests = [];
+  for (let i = 0; i < 7; i++) { const p = spot(3); if (!p) continue; const c = makeChest(i === 0 ? 1.25 : 1), open = chestDone.includes(i); c.g.position.set(p[0], 0, p[1]); c.g.rotation.y = r() * TAU; if (open) c.lid.rotation.x = -1.9; s.add(c.g); chests.push({ i, x: p[0], z: p[1], open, lid: c.lid, glint: c.glint }); solid(p[0], p[1], .55, 1); }
+  const caves = [];
+  for (let i = 0; i < 2; i++) { let p = null; for (let k = 0; k < 60 && !p; k++) { const a = r() * TAU, d = ROAM_EDGE - 55 - r() * 40, x = Math.sin(a) * d, z = Math.cos(a) * d; if (clear(x, z, 10)) p = [x, z, a]; } if (!p) continue;
+    const [x, z, a] = p, fa = a + Math.PI, rockM = lam(new THREE.Color(w.ground).multiplyScalar(.45).getHex()), mound = add(new THREE.Mesh(new THREE.SphereGeometry(11, 14, 10, 0, TAU, 0, Math.PI / 2), rockM), x, 0, z); mound.scale.y = .9; mound.castShadow = true;
+    const mx = x + Math.sin(fa) * 9.5, mz = z + Math.cos(fa) * 9.5, mouth = add(new THREE.Mesh(new THREE.CircleGeometry(3.2, 20, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x050507 })), mx, 0, mz); mouth.rotation.y = fa;
+    [-1, 1].forEach(sd => { const cr = add(new THREE.Mesh(new THREE.OctahedronGeometry(.7, 0), new THREE.MeshBasicMaterial({ color: 0x9a7aff })), mx + Math.cos(fa) * 4 * sd, .9, mz - Math.sin(fa) * 4 * sd); cr.scale.y = 1.8; });
+    boxes.push({ x0: x - 7, x1: x + 7, z0: z - 7, z1: z + 7, h: 9 }); caves.push({ i, x, z, mx: mx + Math.sin(fa) * 1.5, mz: mz + Math.cos(fa) * 1.5, fa, seen: false }); }
   /* outlaw camps out in the wilds */
   const camps = [], doneC = (S.camps && S.camps[(SEC[0] || SEC[1] ? SEC.join('_') + ':' : '') + w.id]) || [], OUTN = ['Rustjaw', 'Gravel', 'Ma Sorrel', 'One-Boot', 'Cinder Kate', 'Grit', 'Lockjaw', 'Velvet'];
   for (let i = 0; i < 6; i++) { const p = spot(14); if (!p) continue; const [x, z] = p, big = i === 0, cl = doneC.includes(i);
@@ -2629,7 +2641,7 @@ function buildWorld(wi) {
   const sparks = makeSparks(500); s.add(sparks.pts);
   const lights = Q.lights ? [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffffff, 0, 8, 2); s.add(l); return l; }) : [];
   const beacon = new THREE.MeshBasicMaterial({ transparent: true, opacity: .5 });
-  return { s, boxes, beacon, sparks, w, dome, sun, SUN, dust: null, lights, wx: 'clear', rain: null, hemi, hemiI: hemi.intensity, lt: 9, towns, shards, wk, bound: ROAM_EDGE, round: true, roamW: 1, camps, patrols, route, roads };
+  return { s, boxes, beacon, sparks, w, dome, sun, SUN, dust: null, lights, wx: 'clear', rain: null, hemi, hemiI: hemi.intensity, lt: 9, towns, shards, wk, bound: ROAM_EDGE, round: true, roamW: 1, camps, patrols, route, roads, chests, caves, shipM: ship, shipAt: { x: 0, z: -5 } };
 }
 function roamStart() {
   const w = WORLDS[G.wi], left = G.shards.filter(x => !x.got).length;
@@ -2662,9 +2674,9 @@ function updRoam(dt) {
   for (const t of G.towns) if (Math.hypot(P.pos.x - t.x, P.pos.z - t.z) < 18) {
     if (isThrone(G.wi, t.ci) && !S.dread) { if (!G.tw || G.tw < G.t) { G.tw = G.t + 3; banner(t.name, 'The Hollow Queen\u2019s dreadnought guards this city. Beat it from your ship first'); } const d = Math.hypot(P.pos.x - t.x, P.pos.z - t.z) || 1; P.pos.x = t.x + (P.pos.x - t.x) / d * 18.5; P.pos.z = t.z + (P.pos.z - t.z) / d * 18.5; continue; }
     snd('ui'); enterCity(G.wi, t.ci, undefined, { x: 0, z: 92, f: Math.PI }); return; }
-  const nearShip = Math.hypot(P.pos.x, P.pos.z + 2) < 9;
-  if (nearShip) { if (G.shipOn !== 1) { pr.textContent = (TOUCH ? 'Tap to board your ship' : 'Press E to board your ship'); pr.classList.remove('hide'); pr.onclick = () => backToSpace(); G.shipOn = 1; } if (pressed.has('land')) backToSpace(); }
-  else if (G.shipOn) { pr.classList.add('hide'); G.shipOn = 0; }
+  if (pressed.has('callship')) callShip();
+  if (G.shipCall) { const c = G.shipCall; c.t += dt; const u = Math.min(1, c.t / 2.6), e = 1 - Math.pow(1 - u, 3); G.shipM.position.set(c.x, 1.6 + (1 - e) * 70, c.z); G.shipM.rotation.y = c.f + (1 - e) * 1.2;
+    if (u >= 1) { G.shipCall = null; G.shipAt = { x: c.x, z: c.z }; burst(G.sparks, new V3(c.x, .5, c.z), new THREE.Color(0xe8dcc0), 40, 9, .8); shake = Math.max(shake, .4); snd('land'); } }
 }
 
 /* ---------- the wilds: outlaw camps and road patrols that wake up when you come close ---------- */
@@ -2718,11 +2730,16 @@ function drawMini(dt) {
   const sp = (x, z) => { const dx = x - P.pos.x, dz = z - P.pos.z; return [H + (dx * rx + dz * rz) * k, H - (dx * fx + dz * fz) * k]; };
   g.clearRect(0, 0, W, W); g.save(); g.beginPath(); g.arc(H, H, H - 2, 0, TAU); g.clip();
   g.fillStyle = 'rgba(20,34,60,.55)'; g.fillRect(0, 0, W, W);
+  (G.bikes || []).forEach(bk => { if (bk.rider) return; const [x, y] = sp(bk.x, bk.z); g.fillStyle = '#5ae8ff'; g.fillRect(x - 5, y - 2, 10, 4); });
   if (roam) {
     g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.beginPath(); { const pts = 72; for (let i = 0; i <= pts; i++) { const a = i / pts * TAU, [x, y] = sp(Math.sin(a) * G.bound, Math.cos(a) * G.bound); i ? g.lineTo(x, y) : g.moveTo(x, y); } } g.stroke();
     g.strokeStyle = 'rgba(230,210,170,.7)'; g.lineWidth = 7; g.lineCap = 'round'; G.roads.forEach(q => { const [a1, b1] = sp(q[0], q[1]), [a2, b2] = sp(q[2], q[3]); g.beginPath(); g.moveTo(a1, b1); g.lineTo(a2, b2); g.stroke(); });
     { const [x, y] = sp(0, 0); g.fillStyle = '#ffd23f'; g.fillRect(x - 7, y - 7, 14, 14); }
     G.camps.forEach(c => { const [x, y] = sp(c.x, c.z); g.fillStyle = c.cl ? 'rgba(160,200,160,.7)' : '#ff6a3a'; g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 8, y + 6); g.lineTo(x - 8, y + 6); g.closePath(); g.fill(); });
+    G.caves.forEach(c => { if (!c.seen && Math.hypot(c.x - P.pos.x, c.z - P.pos.z) < 60) c.seen = true; });
+    G.chests.forEach(c => { if (c.open || Math.hypot(c.x - P.pos.x, c.z - P.pos.z) > 40) return; const [x, y] = sp(c.x, c.z); g.fillStyle = '#ffd23f'; g.fillRect(x - 5, y - 4, 10, 8); });
+    G.caves.forEach(c => { if (!c.seen) return; const [x, y] = sp(c.x, c.z); g.fillStyle = '#9a7aff'; g.beginPath(); g.arc(x, y, 7, Math.PI, 0); g.fill(); });
+    if (G.shipAt) { const [x, y] = sp(G.shipAt.x, G.shipAt.z); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(x, y - 7); g.lineTo(x + 6, y + 6); g.lineTo(x - 6, y + 6); g.closePath(); g.fill(); }
     G.shards.forEach(sh => { if (sh.got || Math.hypot(sh.x - P.pos.x, sh.z - P.pos.z) > 45) return; const [x, y] = sp(sh.x, sh.z); g.fillStyle = '#9ff4ff'; g.beginPath(); g.arc(x, y, 4, 0, TAU); g.fill(); });
   } else {
     g.fillStyle = 'rgba(190,200,220,.35)'; G.boxes.forEach(b => { const c = [sp(b.x0, b.z0), sp(b.x1, b.z0), sp(b.x1, b.z1), sp(b.x0, b.z1)]; g.beginPath(); c.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); });
@@ -2736,6 +2753,142 @@ function drawMini(dt) {
     g.fillStyle = isFree(G.wi, t.ci) ? '#7aff8a' : '#ff5a5a'; g.beginPath(); g.arc(x, y, 9, 0, TAU); g.fill(); g.fillStyle = '#0a1222'; g.font = 'bold 12px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t.name[0], x, y + 1); });
   /* you, pointing the way you face */
   const rel = P.face - Math.atan2(fx, fz); g.save(); g.translate(H, H); g.rotate(-rel); g.fillStyle = '#fff'; g.strokeStyle = '#0a1222'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 9); g.lineTo(0, 4); g.lineTo(-8, 9); g.closePath(); g.fill(); g.stroke(); g.restore();
+}
+
+/* ================= vehicles: hover bikes to ride, starships parked and flying overhead ================= */
+const BIKEC = [0xd3352e, 0x2f7fd0, 0xf0c03a, 0x3fae6a, 0x9a5ad8, 0xe8e2d0];
+function makeBike(col) {
+  const g = new THREE.Group(), body = metal(col), dark = metal(0x2a2e36), glow = new THREE.MeshBasicMaterial({ color: 0x7fe8ff });
+  const m = (geo, mat, x, y, z, rx = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.x = rx; o.castShadow = true; g.add(o); return o; };
+  m(new THREE.BoxGeometry(.7, .45, 2.4), body, 0, .62, 0); m(new THREE.CylinderGeometry(.2, .36, 1.1, 8), body, 0, .66, 1.5, Math.PI / 2);
+  m(new THREE.BoxGeometry(.55, .18, .9), dark, 0, .92, -.35); m(new THREE.BoxGeometry(.9, .06, .06), dark, 0, 1.12, .75); m(new THREE.BoxGeometry(.06, .4, .06), dark, 0, .95, .78);
+  m(new THREE.BoxGeometry(.5, .32, .05), new THREE.MeshBasicMaterial({ color: 0x9fe4ff, transparent: true, opacity: .55 }), 0, 1.15, .95, -.5);
+  m(new THREE.CylinderGeometry(.16, .22, .5, 8), dark, .28, .6, -1.25, Math.PI / 2); m(new THREE.CylinderGeometry(.16, .22, .5, 8), dark, -.28, .6, -1.25, Math.PI / 2);
+  [.28, -.28].forEach(x => { const f = m(new THREE.SphereGeometry(.15, 8, 6), glow, x, .6, -1.52); f.castShadow = false; });
+  [[.0, .9], [0, -.9]].forEach(([x, z]) => { const p = m(new THREE.CylinderGeometry(.42, .42, .08, 14), glow, x, .28, z); p.castShadow = false; });
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(1.1, 18), new THREE.MeshBasicMaterial(Object.assign({ color: 0x5ae8ff, opacity: .35 }, ADD))); halo.rotation.x = -Math.PI / 2; halo.position.y = .05; halo.scale.z = 1.8; g.add(halo);
+  return g;
+}
+function addVehicles(C, q) {
+  C.bikes = []; C.traffic = [];
+  if (q && q !== 'roam') return;
+  const r = rng(hash(C.w.id + (q || 'city') + 'v')), park = (x, z, f) => { const g = makeBike(BIKEC[(r() * BIKEC.length) | 0]); g.position.set(x, 0, z); g.rotation.y = f; C.s.add(g); C.bikes.push({ g, x, z, face: f, rider: null, hov: r() * 6 }); };
+  if (q === 'roam') { park(6, 4, .4); park(-6, 5, -.5); C.towns.forEach(t => park(t.gx + Math.cos(t.fa) * 12, t.gz - Math.sin(t.fa) * 12, t.fa)); C.camps.forEach(c => { if (r() < .5) park(c.x + 10, c.z + 4, r() * TAU); }); }
+  else { park(4, 30, 0); park(-30, 4, Math.PI / 2); park(30, -4, -Math.PI / 2);
+    /* starships parked on the side streets */
+    [[36, 50, 0], [-36, -50, Math.PI]].forEach(([x, z, f]) => { const sh = makeShip(pick(Object.keys(SHIPS))); sh.scale.setScalar(.42); sh.position.set(x, 1.4, z); sh.rotation.y = f; sh.traverse(o => { if (o.isMesh) o.castShadow = true; }); C.s.add(sh); C.boxes.push({ x0: x - 3, x1: x + 3, z0: z - 4.5, z1: z + 4.5, h: 3 }); }); }
+  /* traffic in the sky */
+  const types = Object.keys(SHIPS), high = q === 'roam' ? 26 : C.w.style === 'neon' || C.w.style === 'crown' ? 78 : 50;
+  for (let i = 0; i < (q === 'roam' ? 5 : 7); i++) { const g = makeShip(types[(r() * types.length) | 0]); g.scale.setScalar(.5 + r() * .22); C.s.add(g); C.traffic.push({ g, v: new V3(), y: high + r() * 30, t: -1 }); }
+}
+function updTraffic(dt) {
+  const P = G.P;
+  (G.traffic || []).forEach(c => { c.t -= dt;
+    if (c.t <= 0) { const a = rnd(0, TAU), d = 260, sp = rnd(30, 60), b = a + Math.PI + rnd(-.5, .5); c.g.position.set(P.pos.x + Math.sin(a) * d, c.y, P.pos.z + Math.cos(a) * d); c.v.set(Math.sin(b) * sp, 0, Math.cos(b) * sp); c.t = d * 2 / sp; c.g.rotation.set(0, Math.atan2(c.v.x, c.v.z) + Math.PI, 0); }
+    c.g.position.addScaledVector(c.v, dt); c.g.position.y = c.y + Math.sin(G.t + c.t) * 1.5; });
+  (G.bikes || []).forEach(bk => { if (bk.rider) return; bk.hov += dt; bk.g.position.set(bk.x, .12 + Math.sin(bk.hov * 2.2) * .06, bk.z); bk.g.rotation.y = bk.face; bk.g.rotation.z = Math.sin(bk.hov * 1.3) * .02; });
+}
+function mount(bk) { const P = G.P; if (bk.rider) return; bk.rider = P; P.ride = bk; P.st = 'ride'; P.spd = 0; P.face = bk.face; P.pos.set(bk.x, 0, bk.z); G.blades.forEach(b => b.g.visible = false); if (P.gun) P.gun.visible = false; humOn(false); snd('ignite'); banner('', TOUCH ? 'Steer with the stick \u00b7 tap the prompt to get off' : 'WASD to steer \u00b7 Shift to boost \u00b7 Space to hop \u00b7 E to get off'); }
+function dismount() { const P = G.P, bk = P.ride; if (!bk) return; bk.rider = null; bk.x = P.pos.x; bk.z = P.pos.z; bk.face = P.face; P.ride = null; if (P.st === 'ride') P.st = 'idle'; P.pos.x += Math.cos(P.face) * 1.3; P.pos.z -= Math.sin(P.face) * 1.3; const w = P.wep === 'gun'; G.blades.forEach(b => b.g.visible = !w); if (P.gun) P.gun.visible = w; if (!w) humOn(true); snd('ui'); }
+function rideStep(dt, mvx, mvz, moving) {
+  const P = G.P, bk = P.ride;
+  if (P.st !== 'ride') { /* knocked off */ bk.rider = null; bk.x = P.pos.x; bk.z = P.pos.z; bk.face = P.face; P.ride = null; const w = P.wep === 'gun'; G.blades.forEach(b => b.g.visible = !w); if (P.gun) P.gun.visible = w; return; }
+  const boost = held('dodge') && P.en > 0, top = boost ? 46 : 30;
+  if (moving) { P.face += angDiff(P.face, Math.atan2(mvx, mvz)) * Math.min(1, dt * 3.2); P.spd = lerp(P.spd, top * Math.min(1, Math.hypot(mvx, mvz)), dt * 1.6); }
+  else P.spd = lerp(P.spd, 0, dt * 1.8);
+  if (boost && moving) P.en = Math.max(0, P.en - 24 * dt);
+  if (pressed.has('jump') && P.ground) { P.vy = 7; P.ground = false; snd('jump'); }
+  const ox = P.pos.x, oz = P.pos.z; P.pos.x += Math.sin(P.face) * P.spd * dt; P.pos.z += Math.cos(P.face) * P.spd * dt;
+  const tx = P.pos.x, tz = P.pos.z; hitBox(P.pos, .9, G.boxes); if (Math.hypot(P.pos.x - tx, P.pos.z - tz) > .05) { P.spd *= Math.pow(.05, dt * 6); if (P.spd > 18 && (!G.bonk || G.bonk < G.t)) { G.bonk = G.t + .5; shake = .35; snd('hit'); } }
+  /* ram anything in the way */
+  if (P.spd > 14 && !G.remote) G.enemies.forEach(e => { if (!e.alive || e.target || (e.rammed && e.rammed > G.t)) return; if (Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) < e.rad + 1.1) { e.rammed = G.t + .6; hurt(e, 12 + P.spd * .8, P.face, 2.6); P.spd *= .7; } });
+  bk.x = P.pos.x; bk.z = P.pos.z; bk.face = P.face;
+  const lean = clamp(angDiff(bk.g.rotation.y, P.face) * 2, -.45, .45);
+  bk.g.position.set(P.pos.x, P.pos.y + .12, P.pos.z); bk.g.rotation.set(-P.vy * .02, P.face, -lean);
+  if (Math.random() < P.spd / 40) burst(G.sparks, new V3(P.pos.x - Math.sin(P.face) * 1.6, .5, P.pos.z - Math.cos(P.face) * 1.6), new THREE.Color(0x7fe8ff), 1, 2, .3, 0);
+}
+function updUse(dt) {
+  const P = G.P, pr = $('#prompt'); let best = null, bd = 1e9;
+  const near = (x, z, rad, text, act) => { const d = Math.hypot(P.pos.x - x, P.pos.z - z); if (d < rad && d < bd) { bd = d; best = { text, act }; } };
+  if (P.ride) best = { text: 'get off the bike', act: dismount };
+  else if (!P.out && !G.lost) {
+    (G.bikes || []).forEach(bk => { if (!bk.rider) near(bk.x, bk.z, 3, 'ride the hover bike', () => mount(bk)); });
+    if (!G.remote) {
+      if (G.roamW) { G.chests.forEach(c => { if (!c.open) near(c.x, c.z, 2.8, 'open the chest', () => openChest(c)); }); G.caves.forEach(c => near(c.mx, c.mz, 5, 'go into the cave', () => enterCave(c))); if (G.shipAt && !G.shipCall) near(G.shipAt.x, G.shipAt.z, 8, 'board your ship', () => backToSpace()); }
+      if (G.q === 'cave') { if (G.cchest && !G.cchest.open) near(G.cchest.x, G.cchest.z, 3, 'open the treasure', () => openChest(G.cchest)); near(0, 27, 5, 'leave the cave', () => enterCity(G.wi, G.ci, 'roam', G.ret)); }
+      if (!G.q && !G.range && Math.max(Math.abs(P.pos.x), Math.abs(P.pos.z)) > 98 && !best) best = { text: 'walk out into ' + WORLDS[G.wi].n, act: () => toRoam(G.wi, G.ci) };
+    }
+  }
+  const key = best ? best.text : '';
+  if (key !== G.useKey) { G.useKey = key; if (best) { pr.textContent = (TOUCH ? 'Tap to ' : 'Press E to ') + best.text; pr.classList.remove('hide'); } else pr.classList.add('hide'); }
+  G.useAct = best ? best.act : null; pr.onclick = () => { if (G && G.useAct) G.useAct(); };
+  if (best && pressed.has('land')) best.act();
+}
+function callShip() {
+  const P = G.P; if (G.remote || G.shipCall) return;
+  if (G.enemies.some(e => e.alive && e.aggro)) { banner('', 'Too hot to land here \u00b7 lose the outlaws first'); snd('hurt'); return; }
+  const f = P.face, x = P.pos.x + Math.sin(f + 1.2) * 9, z = P.pos.z + Math.cos(f + 1.2) * 9;
+  G.shipAt = null; G.shipCall = { t: 0, x, z, f: f + Math.PI }; snd('heavy'); banner('', 'Your ship is coming down');
+}
+/* ---------- treasure ---------- */
+function makeChest(sc) {
+  const g = new THREE.Group(), wood = lam(0x7a4a26), gold = metal(0xe0b040);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.2, .6, .8), wood); base.position.y = .3; base.castShadow = true; g.add(base);
+  [-.45, .45].forEach(x => { const b = new THREE.Mesh(new THREE.BoxGeometry(.08, .62, .84), gold); b.position.set(x, .31, 0); g.add(b); });
+  const lid = new THREE.Group(); lid.position.set(0, .6, -.4); g.add(lid); const lt = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, 1.2, 10, 1, false, 0, Math.PI), wood); lt.rotation.z = Math.PI / 2; lt.position.z = .4; lid.add(lt);
+  const glint = new THREE.Mesh(new THREE.SphereGeometry(.5, 10, 8), new THREE.MeshBasicMaterial(Object.assign({ color: 0xffd23f, opacity: .25 }, ADD))); glint.position.y = .7; g.add(glint);
+  g.scale.setScalar(sc); return { g, lid, glint };
+}
+function openChest(c) {
+  if (c.open || (G.q === 'cave' && G.enemies.some(e => e.alive))) return; c.open = true; c.lid.rotation.x = -1.9; if (c.glint) c.glint.visible = false; const w = WORLDS[G.wi], cave = G.q === 'cave';
+  const pay = Math.round((cave ? 260 : 60) + G.d * (cave ? 60 : 20) + Math.random() * 40); addCr(pay, new V3(c.x, 2, c.z));
+  let extra = '';
+  const hats = Object.keys(HATS).filter(h => !S.hats.includes(h)), parts = Object.keys(HILTS).concat(Object.keys(FXS)).filter(p => !S.own.includes(p));
+  if (cave && parts.length) { const p = pick(parts); S.own.push(p); extra = ' and a new ' + (HILTS[p] ? 'hilt' : 'blade glow') + ': ' + (HILTS[p] || FXS[p])[0]; }
+  else if (Math.random() < .3 && hats.length) { const h = pick(hats); S.hats.push(h); extra = ' and a droid ' + HATS[h][0].toLowerCase(); }
+  burst(G.sparks, new V3(c.x, 1, c.z), new THREE.Color(0xffd23f), 40, 6, .7); snd('free');
+  if (cave) { S.caves = S.caves || {}; const a = S.caves[G.ckey] = S.caves[G.ckey] || []; if (!a.includes(G.cidx)) a.push(G.cidx); }
+  else { S.chests = S.chests || {}; const a = S.chests[G.wk] = S.chests[G.wk] || []; if (!a.includes(c.i)) a.push(c.i); }
+  banner(cave ? 'Cave treasure!' : 'Treasure chest!', '+' + pay + ' credits' + extra); save();
+}
+/* ---------- secret caves ---------- */
+function enterCave(c) { const fa = c.fa; enterCity(G.wi, G.ci, 'cave', { x: 0, z: 24, f: Math.PI, cave: c.i, ret: { x: c.mx + Math.sin(fa) * 3, z: c.mz + Math.cos(fa) * 3, f: fa } }); }
+function buildCave(wi, idx) {
+  const w = WORLDS[wi], r = rng(hash(w.id + ':cave' + idx)), s = new THREE.Scene(), C2 = new THREE.Color(w.win || 0x9a7aff);
+  s.background = new THREE.Color(0x07070c); s.fog = new THREE.Fog(0x07070c, 14, 75);
+  s.environment = envFrom('cave' + w.id, '#0a0a14', '#101018', '#181216', null);
+  s.add(new THREE.HemisphereLight(0x6a6a9a, 0x1a1410, Q.std ? .35 : .7)); const hemi = s.children[s.children.length - 1];
+  const sun = new THREE.DirectionalLight(0x9aa8ff, .25); sun.position.set(10, 40, 20); s.add(sun); s.add(sun.target);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(60, 20, 12, 0, TAU, 0, Math.PI / 2), lam(0x14121a)); dome.material.side = THREE.BackSide; s.add(dome);
+  const boxes = [], add = (m, x, y, z) => { m.position.set(x, y, z); s.add(m); return m; };
+  const gt = noiseTex(0x2a2622, 40), gm = add(new THREE.Mesh(new THREE.CircleGeometry(60, 40), MAT({ map: gt, roughness: .95 })), 0, 0, 0); gm.rotation.x = -Math.PI / 2; gm.receiveShadow = true;
+  const rockM = lam(0x2e2a30);
+  for (let i = 0; i < 30; i++) { const a = i / 30 * TAU; if (Math.abs(angDiff(a, 0)) < .2) continue; const d = 32 + r() * 4, h = 12 + r() * 16, m = add(new THREE.Mesh(new THREE.ConeGeometry(5 + r() * 3, h, 6), rockM), Math.sin(a) * d, h / 2 - 1, Math.cos(a) * d); m.castShadow = true; }
+  for (let i = 0; i < 16; i++) { const a = r() * TAU, d = 6 + r() * 20, x = Math.sin(a) * d, z = Math.cos(a) * d; if (Math.abs(x) < 3 && z > 12) continue; const h = 2 + r() * 5, m = add(new THREE.Mesh(new THREE.ConeGeometry(.9 + r(), h, 6), rockM), x, h / 2, z); m.castShadow = true; boxes.push({ x0: x - .9, x1: x + .9, z0: z - .9, z1: z + .9, h }); }
+  const lights = [];
+  for (let i = 0; i < 14; i++) { const a = r() * TAU, d = 10 + r() * 20, x = Math.sin(a) * d, z = Math.cos(a) * d, h = 1 + r() * 2.5, c = C2.clone().offsetHSL(r() * .2 - .1, 0, 0);
+    const m = add(new THREE.Mesh(new THREE.OctahedronGeometry(h * .4, 0), MAT({ color: c, emissive: c, emissiveIntensity: 1.2 })), x, h * .4, z); m.scale.y = 2; m.rotation.y = r() * 3; }
+  [[0, -20], [-14, 4], [14, 4]].forEach(([x, z]) => { const l = new THREE.PointLight(C2.getHex(), 1.6, 34, 2); l.position.set(x, 4, z); s.add(l); });
+  const mouth = add(new THREE.Mesh(new THREE.PlaneGeometry(7, 6), new THREE.MeshBasicMaterial({ color: 0xbfd8ff, transparent: true, opacity: .5, fog: false })), 0, 3, 31);
+  const ch = makeChest(1.6); ch.g.position.set(0, 0, -24); s.add(ch.g); boxes.push({ x0: -1, x1: 1, z0: -24.7, z1: -23.3, h: 1.4 });
+  const ckey = (SEC[0] || SEC[1] ? SEC.join('_') + ':' : '') + w.id, done = ((S.caves && S.caves[ckey]) || []).includes(idx);
+  if (done) { ch.lid.rotation.x = -1.9; ch.glint.visible = false; }
+  const sparks = makeSparks(500); s.add(sparks.pts);
+  const beacon = new THREE.MeshBasicMaterial({ transparent: true, opacity: .5 });
+  const lt = Q.lights ? [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffffff, 0, 8, 2); s.add(l); return l; }) : [];
+  return { s, boxes, beacon, sparks, w, dome, sun, SUN: new V3(.3, 1, .5).normalize(), dust: null, lights: lt, wx: 'clear', rain: null, hemi, hemiI: hemi.intensity, lt: 9, bound: 29, round: true, cchest: { x: 0, z: -24, open: done, lid: ch.lid, glint: ch.glint }, ckey, cidx: idx, cdone: done };
+}
+function caveStart() {
+  G.waves = [];
+  if (G.cdone) { banner('A quiet cave', 'You already found the treasure here'); return; }
+  const n = 3 + Math.min(4, Math.floor(G.d)), pos = [[-10, -8], [10, -8], [0, -15], [-14, -18], [14, -18], [-6, -22], [6, -22]];
+  for (let k = 0; k < n; k++) { const [x, z] = pos[k % pos.length], e = spawn(k % 3 === 2 && G.d >= 1 ? 'brute' : 'trooper', 0); e.pos.set(x, 0, z); e.body.g.position.copy(e.pos); e.st = 'idle'; }
+  banner('A secret cave', 'Something is guarding the treasure in the back');
+}
+function updCave(dt) {
+  if (!G.cdone && !G.cclear && !G.enemies.some(e => e.alive)) { G.cclear = true; banner('The cave is clear', 'The treasure in the back is yours'); snd('free'); }
+  if (G.cchest && !G.cchest.open && G.enemies.some(e => e.alive) && Math.hypot(G.P.pos.x - G.cchest.x, G.P.pos.z - G.cchest.z) < 3) { G.cchest.lockMsg = G.cchest.lockMsg || 0; if (G.cchest.lockMsg < G.t) { G.cchest.lockMsg = G.t + 3; banner('', 'Beat the guards first'); } }
+  if (!G.remote) $('#spec').textContent = G.cdone || G.cclear ? 'Secret cave \u00b7 cleared' : 'Secret cave \u00b7 ' + G.enemies.filter(e => e.alive).length + ' guards';
 }
 function updBolts(dt) {
   const P = G.P;
@@ -2783,6 +2936,7 @@ const CIV = { skin: [0xe8b48a, 0xc68a5a, 0x8a5a3a, 0xf0c8a0], hair: [0x2a1a10, 0
 const OUTLAW = { suit: 0x5a4a2a, trim: 0xc9a24a, hood: 0x3a2a1a, skin: 0xc68a5a, visor: 0xffd23f, helm: 0x3a2a1a, pants: 0x2a2218, boot: 0x1a140e, glove: 0x4a3a22, cloak: 0x4a3a22, scale: 1.04 };
 function questStart() {
   if (G.q === 'roam') return roamStart();
+  if (G.q === 'cave') return caveStart();
   if (G.q === 'range') return rangeStart();
   if (G.q === 'challenge') return chalStart();
   const w = WORLDS[G.wi];
@@ -2799,6 +2953,7 @@ function questStart() {
 }
 function updQuest(dt, alive) {
   if (G.q === 'roam') return;
+  if (G.q === 'cave') return updCave(dt);
   if (G.q === 'range') return updRange(dt);
   if (G.q === 'challenge') return updChal(dt);
   const P = G.P, w = WORLDS[G.wi];
@@ -2837,6 +2992,7 @@ function questWin() {
 function lose() {
   if (coop() && NET.role === 'host') nsend({ t: 'ev', k: 'end', win: 0 });
   G.lost = true; G.P.st = 'down'; humOn(false); unlockMouse();
+  if (G.q === 'cave') { const ret = G.ret; setTimeout(() => msg('You were knocked out', 'Something in the dark got you. You wake up outside the cave.', [['Get up', () => enterCity(G.wi, G.ci, 'roam', ret), 1], ['Back to my skiff', () => backToSpace()]]), 1300); return; }
   if (G.q === 'roam') { setTimeout(() => msg('You were knocked out', 'Outlaws got the better of you this time. You wake up back at your ship.', [['Get up', () => enterCity(G.wi, G.ci, 'roam'), 1], ['Back to my skiff', () => backToSpace()]]), 1300); return; }
   setTimeout(() => msg('You were knocked out', 'The Hollow Crown holds ' + WORLDS[G.wi].cities[G.ci] + ' for now. Guard just as shots and swings land to send them back.', [['Try again', () => enterCity(G.wi, G.ci, G.q), 1], ['Back to my skiff', () => backToSpace()]]), 1300);
 }
@@ -3130,7 +3286,7 @@ function loop() {
 loop();
 cloudSync();
 window.bpBugGame = () => 'Lumen Blades' + (mode === 'ground' && G ? ': ' + WORLDS[G.wi].cities[G.ci] + ', ' + WORLDS[G.wi].n : mode === 'space' ? ': flying' : '');
-window.__lb = { toRoam, townAt, spawn, get TOUCH() { return TOUCH; }, makeTarget, chalEnd, WH, openWheel, closeWheel, wheelSel, makeElite, eliteBlocks, BAY, WUP, launchMissile, launchIon, chargeBeam, spaceSec, dropShield, gearUp, enemyLob, GUNS, NADES, setWep, fireGun, throwNade, renderArmory, deflect, wardenDeflects, MZ, get AC() { return AC; },  story, storyNext, get storyOn() { return storyOn; }, queueStory, playQueue, makeDroid, openStation, jobDone, get G2() { return G; }, get SEC() { return SEC; }, get WORLDS() { return WORLDS; }, loadSector, startDread, dif, NET, hostNet, joinNet, startRace, get G() { return G; }, SP, S, enterCity, backToSpace, openForge, play, get mode() { return mode; }, press, K, TI };
+window.__lb = { mount, dismount, callShip, openChest, enterCave, toRoam, townAt, spawn, get TOUCH() { return TOUCH; }, makeTarget, chalEnd, WH, openWheel, closeWheel, wheelSel, makeElite, eliteBlocks, BAY, WUP, launchMissile, launchIon, chargeBeam, spaceSec, dropShield, gearUp, enemyLob, GUNS, NADES, setWep, fireGun, throwNade, renderArmory, deflect, wardenDeflects, MZ, get AC() { return AC; },  story, storyNext, get storyOn() { return storyOn; }, queueStory, playQueue, makeDroid, openStation, jobDone, get G2() { return G; }, get SEC() { return SEC; }, get WORLDS() { return WORLDS; }, loadSector, startDread, dif, NET, hostNet, joinNet, startRace, get G() { return G; }, SP, S, enterCity, backToSpace, openForge, play, get mode() { return mode; }, press, K, TI };
 </script>
 </body>
 </html>
