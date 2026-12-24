@@ -471,7 +471,8 @@ if (S.v !== 2) { /* the home worlds were reordered when four new ones arrived: m
   for (const k in S.freed) { const [a, b] = k.split('-').map(Number); if (M[a] !== undefined) fr[M[a] + '-' + (a === 5 && b === 1 ? 2 : b)] = 1; }
   for (const k in S.q) { const m = k.match(/^([rbx])(\d)$/); if (m && M[m[2]] !== undefined) qq[m[1] + M[m[2]]] = S.q[k]; }
   S.freed = fr; S.q = qq; S.v = 2; }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { S.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (ACCT && window.BP && BP.putSave) { clearTimeout(cloudT); cloudT = setTimeout(() => BP.putSave('lumen', S), 2500); } }
+let ACCT = null, cloudT = 0;
 const freedCount = () => Object.keys(S.freed).length;
 const isFree = (wi, ci) => !!S.freed[kf(wi, ci)];
 const worldOpen = wi => !WORLDS[wi].need || freedCount() >= WORLDS[wi].need;
@@ -2497,6 +2498,34 @@ function onlineBoard(score) {
     rows.forEach(rw => L.appendChild(lbtn('#' + rw.rank + ' ' + rw.username, Math.round(rw.score) + ' points', '', true, () => {}, true)));
   }).catch(() => { st.textContent = 'The online board could not be reached right now.'; });
 }
+
+/* ---------- cloud save: signed-in players on bluegrasspixel.com keep their progress on any device ---------- */
+const DEVICE_KEYS = ['gfx', 'snd', 'mus', 'tsize', 'aimStick'];
+function progressOf(o) { if (!o || !o.blade) return -1; const n = k => (o[k] || []).length; return Object.keys(o.freed || {}).length * 1000 + (o.jobsDone || 0) * 40 + n('ships') * 60 + n('own') * 20 + n('guns') * 30 + n('nades') * 25 + n('bay') * 40 + n('droids') * 40 + Object.keys(o.story || {}).length * 30 + (o.cr || 0) / 20; }
+function useCloud(o, user) {
+  const keep = {}; DEVICE_KEYS.forEach(k => { if (S[k] !== undefined) keep[k] = S[k]; });
+  const next = Object.assign({}, o, keep, { acct: user });
+  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch (e) { return; }
+  if (mode === 'title' && !anyPanel()) location.reload(); else banner('Your saved progress is ready', 'It loads the next time you open Lumen Blades');
+}
+function cloudSync() {
+  if (!ONSITE) return;
+  needBP().then(BP => {
+    if (!BP.hasSession()) return;
+    return BP.getSave('lumen').then(r => {
+      if (!r || !r.user || r.error) return; const user = r.user, cloud = r.data && r.data.blade ? r.data : null;
+      if (S.acct && S.acct !== user) { try { localStorage.setItem(KEY + '-' + S.acct, JSON.stringify(S)); } catch (e) {} /* someone else's progress stays on this device under their name */
+        let mine = null; try { mine = JSON.parse(localStorage.getItem(KEY + '-' + user)); } catch (e) {}
+        const best = progressOf(cloud) >= progressOf(mine) ? cloud : mine;
+        if (best) return useCloud(best, user);
+        try { localStorage.removeItem(KEY); localStorage.setItem(KEY, JSON.stringify({ acct: user, blade: S.blade, forged: 0, gfx: S.gfx, snd: S.snd, mus: S.mus })); } catch (e) {}
+        if (mode === 'title' && !anyPanel()) location.reload(); return; }
+      ACCT = user;
+      if (cloud && progressOf(cloud) > progressOf(S) && sessionStorage.getItem('lumen-synced') !== user + ':' + (cloud.t || 0)) { try { sessionStorage.setItem('lumen-synced', user + ':' + (cloud.t || 0)); } catch (e) {} return useCloud(cloud, user); }
+      S.acct = user; save(); /* this device's progress is the best one: send it up */
+    });
+  }).catch(() => {});
+}
 function updBolts(dt) {
   const P = G.P;
   G.bolts.forEach(bt => {
@@ -2884,6 +2913,7 @@ function loop() {
   if (composer) { rpass.scene = scene; rpass.camera = cam; composer.render(); } else R.render(scene, cam);
 }
 loop();
+cloudSync();
 window.bpBugGame = () => 'Lumen Blades' + (mode === 'ground' && G ? ': ' + WORLDS[G.wi].cities[G.ci] + ', ' + WORLDS[G.wi].n : mode === 'space' ? ': flying' : '');
 window.__lb = { spawn, get TOUCH() { return TOUCH; }, makeTarget, chalEnd, WH, openWheel, closeWheel, wheelSel, makeElite, eliteBlocks, BAY, WUP, launchMissile, launchIon, chargeBeam, spaceSec, dropShield, gearUp, enemyLob, GUNS, NADES, setWep, fireGun, throwNade, renderArmory, deflect, wardenDeflects, MZ, get AC() { return AC; },  story, storyNext, get storyOn() { return storyOn; }, queueStory, playQueue, makeDroid, openStation, jobDone, get G2() { return G; }, get SEC() { return SEC; }, get WORLDS() { return WORLDS; }, loadSector, startDread, dif, NET, hostNet, joinNet, startRace, get G() { return G; }, SP, S, enterCity, backToSpace, openForge, play, get mode() { return mode; }, press, K, TI };
 </script>
