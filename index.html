@@ -78,9 +78,9 @@ nav ul a{white-space:nowrap}.logo{flex:none}
 #yard{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0}#yard.on{opacity:1}
 .sp{position:absolute;left:0;top:0;padding:0;background:none;pointer-events:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;will-change:transform}
 .sp[hidden]{display:none}
-.sp.held{cursor:grabbing;z-index:2}.sp.mow,.sp.loon,.sp.glide,.sp.plane{cursor:pointer;touch-action:manipulation}.sp.mow{z-index:1}
+.sp.held{cursor:grabbing;z-index:2}.sp.mow,.sp.loon,.sp.glide,.sp.plane,.sp.skiff{cursor:pointer;touch-action:manipulation}.sp.mow{z-index:1}
 .sp img{position:absolute;bottom:0;left:50%;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;display:block}
-.sp.glide img,.sp.loon img,.sp.plane img{left:0;transform:none}
+.sp.glide img,.sp.loon img,.sp.plane img,.sp.skiff img{left:0;transform:none}.sp.skiff .fly{position:absolute;inset:0;display:block}.sp.skiff .fly img{animation:skbob 2.4s ease-in-out infinite}.sp.skiff .trail{position:absolute;right:86%;top:34%;width:34%;height:30%;border-radius:40%;background:linear-gradient(90deg,transparent,#7fe8ff);opacity:.8;transition:width .4s}.sp.skiff.go .trail{width:220%}@keyframes skbob{50%{transform:translateY(-5px)}}@media (prefers-reduced-motion:reduce){.sp.skiff .fly img{animation:none}}
 .sp.plane .fly{position:absolute;inset:0;display:block}.sp.plane .bow{position:absolute;right:88%;top:45%;width:62%;height:17%;transform:rotate(-14deg);transform-origin:100% 50%;background:linear-gradient(#e8483f 0 17%,#f59a3a 17% 33%,#f7dc4a 33% 50%,#58c96a 50% 67%,#3f9fe0 67% 83%,#8a62d0 83%);-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000);transition:width .5s}.sp.plane.go .bow{width:170%}.sp.plane:hover:not(.go) .fly{transform:translateY(-3px)}.sp.plane .fly{transition:transform .3s}
 .sp.loon img{transform-origin:50% 0;transition:transform .5s}.sp.loon:hover img{transform:rotate(3deg)}
 .sp .j,.sp .u,.sp.air .i,.sp.um .i,.sp.um .j{display:none}.sp.air .j,.sp.um .u{display:block}
@@ -379,7 +379,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
     <a class="art" href="/lumen-blades/" tabindex="-1"><img src="img/lumen-blades.jpg" alt="Lumen Blades gameplay: a hero with a glowing crystal blade faces a Warden and a trooper in a city at dusk" width="960" height="504" loading="lazy"></a>
     <div class="body">
      <h3>Lumen Blades</h3>
-     <p>A space adventure where you forge your own glowing crystal blade and fly your own painted ship between worlds. Free cities from the Hollow Crown in blade duels, with laser blasters and gamma grenades, then dogfight raiders with missiles and a charge laser. Ten hand-made worlds, an endless galaxy through the Drift Gate, a droid sidekick, a final queen boss, and a target challenge with leaderboards.</p>
+     <p>A space adventure where you forge your own glowing crystal blade and fly your own painted ship between worlds. Free cities from the Hollow Crown in blade duels, with laser blasters and gamma grenades, then dogfight raiders with missiles and a charge laser. Walk each world freely from city to city hunting light shards. Ten hand-made worlds, an endless galaxy through the Drift Gate, a droid sidekick, a final queen boss, and a target challenge with leaderboards.</p>
      <div class="tags"><span>1–2 players</span><span>Online</span><span>Adventure</span></div>
      <a class="btn" href="/lumen-blades/">Play</a>
     </div>
@@ -915,7 +915,7 @@ async function lbShow(){
 lbInit();
 </script>
 <script src="/lib/season.js?4"></script>
-<script src="/lib/yard.js?11"></script>
+<script src="/lib/yard.js?12"></script>
 <script src="/lib/weather.js?2" defer></script>
 <script src="/lib/app.js" defer></script>
 </body>
