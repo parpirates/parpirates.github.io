@@ -86,7 +86,7 @@ input[type=range]{width:100%;accent-color:#ffd23f;height:34px}
 #banner{position:absolute;left:0;right:0;top:28%;text-align:center;pointer-events:none}
 #banner h2{font-size:clamp(30px,6vw,56px);text-shadow:0 0 16px rgba(90,200,255,.7),0 4px 0 #000}
 #banner p{font-size:18px;color:#dfe9f7;text-shadow:0 2px 3px #000}
-#rlab span{position:absolute;transform:translate(-50%,-100%);font-size:13px;color:#dfe9f7;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center;pointer-events:none}#rlab b{display:block;font-size:15px;color:#fff}#rlab .free{color:#9dffb0}#rlab .held{color:#ff9a9a}#labels span{position:absolute;transform:translate(-50%,-50%);font-size:13px;color:#dfe9f7;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center}
+#rlab>span{position:absolute;transform:translate(-50%,-100%);font-size:13px;color:#dfe9f7;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center;pointer-events:none}#rlab b{display:block;font-size:15px;color:#fff}#rlab .free{color:#9dffb0}#rlab .held{color:#ff9a9a}#labels span{position:absolute;transform:translate(-50%,-50%);font-size:13px;color:#dfe9f7;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center}
 #labels span b{display:block;font-size:15px;color:#fff}
 #labels span.ok b{color:#9dffb0}
 #labels span.lock b{color:#ff9ab4}
@@ -2632,8 +2632,8 @@ function updRoam(dt) {
   const P = G.P, pr = $('#prompt'), w = WORLDS[G.wi];
   G.rt -= dt; const tick = G.rt <= 0; if (tick) G.rt = .1;
   G.towns.forEach(t => { t.beam.material.opacity = .4 + .15 * Math.sin(G.t * 2 + t.ci);
-    if (tick && t.el) { const q = _c.set(t.x, 16, t.z).project(cam), d = Math.hypot(P.pos.x - t.x, P.pos.z - t.z);
-      const sx = (q.x * .5 + .5) * innerWidth, sy = (-q.y * .5 + .5) * innerHeight; if (q.z > 1 || d < 40 || sx < 70 || sx > innerWidth - 70 || sy < 150) t.el.style.display = 'none'; else { t.el.style.display = ''; t.el.style.left = sx + 'px'; t.el.style.top = Math.min(sy, innerHeight - 40) + 'px';
+    if (tick && t.el) { const q = _c.set(t.x, 2, t.z).project(cam), d = Math.hypot(P.pos.x - t.x, P.pos.z - t.z);
+      const sx = (q.x * .5 + .5) * innerWidth, sy = (-q.y * .5 + .5) * innerHeight; if (q.z > 1 || d < 40 || sx < 70 || sx > innerWidth - 70 || sy < 112 || (sy < 150 && (sx < 320 || sx > innerWidth - 260))) t.el.style.display = 'none'; else { t.el.style.display = ''; t.el.style.left = sx + 'px'; t.el.style.top = Math.min(sy, innerHeight - 40) + 'px';
         t.el.innerHTML = '<b></b><span class="' + (isFree(G.wi, t.ci) ? 'free">Free' : 'held">Held by the Crown') + '</span> \u00b7 ' + Math.round(d) + ' m'; t.el.firstChild.textContent = t.name; } } });
   G.shards.forEach(sh => { if (sh.got) return; sh.g.rotation.y += dt * 2; sh.g.position.y = 1.4 + Math.sin(G.t * 2.5 + sh.i) * .25;
     if (Math.hypot(P.pos.x - sh.x, P.pos.z - sh.z) < 1.8) { sh.got = true; sh.g.visible = false; S.shards = S.shards || {}; const a = S.shards[G.wk] = S.shards[G.wk] || []; if (!a.includes(sh.i)) a.push(sh.i);
