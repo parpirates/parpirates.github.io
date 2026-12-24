@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bluegrass Pixel Co. | Free family games from Frankfort, KY</title>
-<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Metro Blocks Online, Bluegrass Mow-Off, Holler Drop, Gorge Glide, River Road, Bluegrass 92, Moonbow Squadron, Bluegrass Party, Holler Links, Holler Hardball, Deep Holler, Lumen Blades, Walk-Off Baseball and Bluegrass Links on a phone or computer.">
+<meta name="description" content="Bluegrass Pixel Co. makes free games for the whole family, from Frankfort, Kentucky. Play Bluegrass Brawl, Metro Blocks, Metro Blocks Online, Bluegrass Mow-Off, Holler Drop, Gorge Glide, River Road, Bluegrass 92, Moonbow Squadron, Bluegrass Party, Holler Links, Holler Hardball, Deep Holler, Lumen Blades, Bullion Holler, Walk-Off Baseball and Bluegrass Links on a phone or computer.">
 <meta name="theme-color" content="#0d2a1d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bluegrass Pixel Co.">
@@ -393,6 +393,15 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
      <a class="btn" href="/bluegrass-drift/">Play</a>
     </div>
    </article>
+   <article class="card">
+    <a class="art" href="/bullion-holler/" tabindex="-1"><img src="img/bullion-holler.jpg" alt="Bullion Holler gameplay: a guard stands among stacks of gold bars inside a vault" width="960" height="504" loading="lazy"></a>
+    <div class="body">
+     <h3>Bullion Holler</h3>
+     <p>A first-person heist. Pick a crew member, slip past the guards, open the vault and carry out all you dare before the getaway leaves. Sneak or fight your way into the Gold Depository, blend in with the guests on a riverboat to lift the purser's key, cross the creaky floors of a distillery and send its rare barrels down the chute, or put on a stable jacket at the racetrack and move while everyone's watching the race. Spend your takes on gear in the shop. Play alone or team up with a friend online, with leaderboards for the biggest take.</p>
+     <div class="tags"><span>1–2 players</span><span>Online</span><span>Stealth</span></div>
+     <a class="btn" href="/bullion-holler/">Play</a>
+    </div>
+   </article>
   </div>
  </div>
 </section>
@@ -516,7 +525,7 @@ input:focus,select:focus{outline:none;border-color:var(--y)}
    <a class="btn" id="lbPlay" href="minis/arcade.html">Play this game</a>
   </div>
   <div class="lb-card" id="lbBox"><p class="lb-empty">Loading…</p></div>
-  <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play, Holler Hardball derby, Deep Holler endless run or Lumen Blades target challenge to get on the board. Best score per player counts.</p>
+  <p class="lb-note" id="lbNote">Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play, Holler Hardball derby, Deep Holler endless run, Lumen Blades target challenge or Bullion Holler heist to get on the board. Best score per player counts.</p>
   <p class="lb-note" id="recNote"><b id="recNew">New:</b> <span>you</span> can add a recovery email to your account, so a forgotten password won't lock you out. It's optional. <button class="linkbtn" type="button" data-open="signin">Open your account</button></p>
  </div>
 </section>
@@ -911,15 +920,15 @@ async function lbInit(){
 async function lbShow(){
   if(!lbGames.length)return;
   const g=lbGames.find(x=>x.id===$('lbGame').value)||lbGames[0];
-  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:/^river\d$/.test(g.id)?'/river-road/':/^b92/.test(g.id)?'/bluegrass-92/':g.id==='hollerdrop'?'/holler-drop/':/^moon(bow|rush|daily)$/.test(g.id)?'/moonbow-squadron/':/^party(wins|mini)$/.test(g.id)?'/bluegrass-party/':/^hl(m?\d+|pin|drive)$/.test(g.id)?'/holler-links/':/^hh(derby|long)$/.test(g.id)?'/holler-hardball/':/^dh(deep|gold)$/.test(g.id)?'/deep-holler/':g.id==='lumen-chal'?'/lumen-blades/':/^drift/.test(g.id)?'/bluegrass-drift/':g.id==='pong'?'minis/firefly-rally.html':'minis/'+g.id+'.html';
+  const mow=g.id.match(/^mow(\d)$/),gl=g.id.match(/^glide(\d+)$/);$('lbPlay').href=mow?'/bluegrass-mow-off/#level-'+mow[1]:gl?'/gorge-glide/#trail-'+gl[1]:/^river\d$/.test(g.id)?'/river-road/':/^b92/.test(g.id)?'/bluegrass-92/':g.id==='hollerdrop'?'/holler-drop/':/^moon(bow|rush|daily)$/.test(g.id)?'/moonbow-squadron/':/^party(wins|mini)$/.test(g.id)?'/bluegrass-party/':/^hl(m?\d+|pin|drive)$/.test(g.id)?'/holler-links/':/^hh(derby|long)$/.test(g.id)?'/holler-hardball/':/^dh(deep|gold)$/.test(g.id)?'/deep-holler/':g.id==='lumen-chal'?'/lumen-blades/':/^bullion-/.test(g.id)?'/bullion-holler/':/^drift/.test(g.id)?'/bluegrass-drift/':g.id==='pong'?'minis/firefly-rally.html':'minis/'+g.id+'.html';
   $('lbBox').innerHTML='<p class="lb-empty">Loading…</p>';
   const rows=await window.BP.leaderboard(g.id,10);
   let me='';if(sb){const {data}=await sb.auth.getSession();me=data.session?.user?.user_metadata?.username||''}
-  const fmt=v=>{const n=+v;return(g.unit.includes('margin')&&n>0?'+':'')+(Number.isInteger(n)?n:n.toFixed(1))};
+  const fmt=v=>{const n=+v;if(g.unit==='dollars')return'$'+n.toLocaleString('en-US');return(g.unit.includes('margin')&&n>0?'+':'')+(Number.isInteger(n)?n:n.toFixed(1))};
   $('lbBox').innerHTML=rows.length?'<table><tr><th>#</th><th>Player</th><th>'+esc(g.unit[0].toUpperCase()+g.unit.slice(1))+(g.lower_is_better?' (lowest wins)':'')+'</th></tr>'+
     rows.map(r=>'<tr'+(me&&r.username.toLowerCase()===me.toLowerCase()?' class="me"':'')+'><td>'+r.rank+'</td><td>'+esc(r.username)+'</td><td>'+fmt(r.score)+'</td></tr>').join('')+'</table>'
     :'<p class="lb-empty">No scores yet for '+esc(g.label)+'. Be the first!</p>';
-  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores, Mow-Off and Gorge Glide times, and Holler Drop, River Road and Bluegrass 92 scores, Bluegrass Party wins, Holler Links rounds, Holler Hardball derby home runs, Deep Holler endless runs and Lumen Blades target challenges are saved automatically.':'Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play, Holler Hardball derby, Deep Holler endless run or Lumen Blades target challenge to get on the board. Best score per player counts.';
+  $('lbNote').textContent=me?'Signed in as '+me+'. Your best quick game scores, Mow-Off and Gorge Glide times, and Holler Drop, River Road and Bluegrass 92 scores, Bluegrass Party wins, Holler Links rounds, Holler Hardball derby home runs, Deep Holler endless runs, Lumen Blades target challenges and Bullion Holler heists are saved automatically.':'Sign in and finish any quick game, Mow-Off race, Holler Drop match, Gorge Glide time trial, solo River Road game, Bluegrass 92 trail, Moonbow Squadron run, Bluegrass Party, Holler Links contest or 18 holes of stroke play, Holler Hardball derby, Deep Holler endless run, Lumen Blades target challenge or Bullion Holler heist to get on the board. Best score per player counts.';
 }
 lbInit();
 </script>
