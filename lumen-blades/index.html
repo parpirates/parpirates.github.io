@@ -780,6 +780,8 @@ function netEv(d) {
   else if (d.k === 'vd') { if (G && G.bikes && G.bikes[d.i]) { const v = G.bikes[d.i]; v.taken = false; v.x = d.x; v.z = d.z; v.face = d.f; v.g.visible = true; } }
   else if (d.k === 'br') { if (G && G.roamW) bikeRaceStart(true); }
   else if (d.k === 'bf') { NET.bf = d.tm; if (G && G.race && G.race.done) banner('Your partner finished in ' + fmt(d.tm), d.tm < G.race.done ? 'They beat you this time' : 'You won the race!'); else banner('', 'Your partner crossed the line in ' + fmt(d.tm)); }
+  else if (d.k === 'dsh') { if (G && G.roamW) dropShip(d.x, d.z, d.f); }
+  else if (d.k === 'dsx') { if (G && G.drop) G.drop.leave = true; }
   else if (d.k === 'gs') { if (G && G.pb) gunVisual(d.g, new V3(...d.a), new V3(...d.d)); }
   else if (d.k === 'gt') { if (G && G.gr) spawnNade(new V3(...d.a), new V3(...d.v), d.n, false, d.f); }
   else if (d.k === 'dz') zapFx(new V3(...d.a), d.b ? new V3(...d.b) : null, d.c, d.r, true);
@@ -1943,7 +1945,8 @@ function playerHit(dmg, from, kind, who = G.P) {
   const P = G.P; if (P.inv > 0 || P.out || G.lost || G.done) return 'miss';
   const facing = Math.abs(angDiff(P.face, faceTo(P.pos, from))) < 1.6;
   if (P.guard && facing) { const perfect = G.t - P.blockT < .32; P.en = Math.max(0, P.en - (perfect ? 2 : kind === 'melee' ? 10 : 4)); if (!perfect && kind === 'melee') P.vel.set(-Math.sin(P.face) * 4, 0, -Math.cos(P.face) * 4); return perfect ? 'parry' : 'block'; }
-  if (P.ride && P.ride.kind !== 'bike') { P.hp -= dmg * (P.ride.kind === 'tank' ? (P.ride.own ? .2 : .3) : (P.ride.own ? .4 : .5)); P.inv = .25; snd('hit'); shake = .4; flashRed(); return 'hit'; }
+  if (P.ride && P.ride.kind === 'bike' && vu(P.ride, 'arm') && Math.random() < vu(P.ride, 'arm') * .25) { P.hp -= dmg * .6; P.inv = .3; snd('hit'); shake = .4; flashRed(); return 'hit'; }
+  if (P.ride && P.ride.kind !== 'bike') { P.hp -= dmg * (P.ride.kind === 'tank' ? (P.ride.own ? .2 : .3) : (P.ride.own ? .4 : .5)) * (1 - .15 * vu(P.ride, 'arm')); P.inv = .25; snd('hit'); shake = .4; flashRed(); return 'hit'; }
   if (P.shd > 0) { const a = Math.min(P.shd, dmg); P.shd -= a; dmg -= a; burst(G.sparks, P.pos.clone().setY(1.2), new THREE.Color(0x7fd8ff), 14, 6, .4); if (dmg <= .01) { P.inv = .25; snd('clash'); if (P.shd <= 0) banner('', 'Your shield is gone'); return 'hit'; } }
   P.hp -= dmg; P.inv = .35; snd('hurt'); shake = .6; P.st = 'stun'; P.t = 0; P.dur = .3; P.vel.set(Math.sin(faceTo(from, P.pos)) * 6, 0, Math.cos(faceTo(from, P.pos)) * 6);
   flashRed(); return 'hit';
@@ -2233,7 +2236,9 @@ function renderArmory() {
     VB.appendChild(lbtn(n + (v ? ' \u00b7 ' + PAINTS[v.c % PAINTS.length][0] : ''), v ? 'Tap to repaint it (free)' : d, v ? 'Paint' : c + ' cr', false, () => {
       if (v) { v.c = (v.c + 1) % PAINTS.length; snd('ui'); }
       else { if (S.cr < c) { snd('hurt'); banner('', 'You need ' + (c - S.cr) + ' more credits'); return; } S.cr -= c; S.veh[k] = { c: (Math.random() * PAINTS.length) | 0 }; snd('buy'); banner('Bought a ' + n.toLowerCase() + '!', 'It waits at every landing pad. Press V in free roam to call it'); }
-      save(); renderStation(); })); }
+      save(); renderStation(); }));
+    if (v) { v.u = v.u || {}; for (const uk in VUP) { const lv = v.u[uk] || 0, cost = Math.round(VUPC[lv] * VUPM[k]), max = lv >= 3;
+      VB.appendChild(lbtn('\u2003' + n + ' ' + VUP[uk][0].toLowerCase() + ' \u00b7 level ' + lv + ' of 3', VUP[uk][1], max ? 'Maxed' : cost + ' cr', max, () => { if (max) return; if (S.cr < cost) { snd('hurt'); banner('', 'You need ' + (cost - S.cr) + ' more credits'); return; } S.cr -= cost; v.u[uk] = lv + 1; save(); snd('buy'); banner(n + ' ' + VUP[uk][0].toLowerCase() + ' level ' + (lv + 1) + '!', VUP[uk][1]); renderStation(); }, max)); } } }
   for (const id in BAY) { const t = BAY[id], own = S.bay.includes(id), on = S.spec === id;
     Y.appendChild(lbtn(t.n, t.d, on ? 'Mounted' : own ? 'Mount' : t.c + ' cr', on, () => { if (on) return; if (!own) { if (S.cr < t.c) { snd('hurt'); banner('', 'You need ' + (t.c - S.cr) + ' more credits'); return; } S.cr -= t.c; S.bay.push(id); snd('buy'); banner('Mounted ' + t.n + '!', TOUCH ? 'Tap Special in space to use it' : 'Press R or right click in space to use it'); } else snd('ui');
       S.spec = id; SP.am = SP.am || {}; SP.am[id] = t.max; SP.chg = 0; save(); if (mode === 'space') spaceButtons(); renderStation(); }, on)); }
@@ -2684,8 +2689,8 @@ function updRoam(dt) {
       const left = G.shards.filter(x => !x.got).length; addCr(25, sh.g.position.clone()); snd('buy'); burst(G.sparks, sh.g.position.clone(), new THREE.Color(0x9ff4ff), 24, 6, .5);
       if (!left) { S.cr += 300; banner('Every light shard on ' + w.n + '!', '+300 bonus credits'); } else banner('', 'Light shard \u00b7 ' + left + ' left on ' + w.n); save(); } });
   if (tick) $('#spec').textContent = w.n + ' \u00b7 free roam \u00b7 light shards ' + G.shards.filter(x => x.got).length + '/' + G.shards.length;
-  if (G.remote) return;
-  wildStep(dt); convoyStep(dt);
+  if (G.remote) { if (G.drop) dropStep(dt); return; }
+  wildStep(dt); convoyStep(dt); dropStep(dt);
   /* walk into a town's square to go in */
   for (const t of G.towns) if (Math.hypot(P.pos.x - t.x, P.pos.z - t.z) < 18) {
     if (isThrone(G.wi, t.ci) && !S.dread) { if (!G.tw || G.tw < G.t) { G.tw = G.t + 3; banner(t.name, 'The Hollow Queen\u2019s dreadnought guards this city. Beat it from your ship first'); } const d = Math.hypot(P.pos.x - t.x, P.pos.z - t.z) || 1; P.pos.x = t.x + (P.pos.x - t.x) / d * 18.5; P.pos.z = t.z + (P.pos.z - t.z) / d * 18.5; continue; }
@@ -2723,8 +2728,8 @@ function wildCalm(e, dt) {
   const P = G.P, b = e.body, d = Math.hypot(P.pos.x - e.pos.x, P.pos.z - e.pos.z);
   if (e.aggro) { const far = e.home ? Math.hypot(e.pos.x - e.home.x, e.pos.z - e.home.z) : 0;
     if (d > 60 || far > 85 || P.out || G.lost) { e.aggro = false; e.hp = e.max; e.st = 'idle'; if (G.lockT === e) G.lockT = null; } else return false; }
-  if (d < (e.camp ? 22 : 19) || e.hp < e.max) { const grp = e.camp ? e.camp.units : e.pat ? e.pat.units : [e]; grp.forEach(q => { if (q.alive && !q.aggro) { q.aggro = true; q.st = q.type === 'warden' ? 'approach' : 'idle'; q.t = 0; } });
-    if (!G.alertT || G.alertT < G.t) { G.alertT = G.t + 8; banner(e.camp ? 'Outlaws spotted you!' : 'Crown patrol!', (e.camp && e.camp.big ? e.camp.boss + ' runs this camp. ' : '') + 'Fight, or run to break away'); snd('heavy'); }
+  if (d < (e.camp ? (e.camp.drop ? 46 : 22) : 19) || e.hp < e.max) { const grp = e.camp ? e.camp.units : e.pat ? e.pat.units : [e]; grp.forEach(q => { if (q.alive && !q.aggro) { q.aggro = true; q.st = q.type === 'warden' ? 'approach' : 'idle'; q.t = 0; } });
+    if (!G.alertT || G.alertT < G.t) { G.alertT = G.t + 8; if (!(e.camp && e.camp.drop)) banner(e.camp ? 'Outlaws spotted you!' : 'Crown patrol!', (e.camp && e.camp.big ? e.camp.boss + ' runs this camp. ' : '') + 'Fight, or run to break away'); snd('heavy'); }
     return false; }
   /* where to stand */
   let tx, tz;
@@ -2748,6 +2753,7 @@ function drawMini(dt) {
   g.clearRect(0, 0, W, W); g.save(); g.beginPath(); g.arc(H, H, H - 2, 0, TAU); g.clip();
   g.fillStyle = 'rgba(20,34,60,.55)'; g.fillRect(0, 0, W, W);
   (G.bikes || []).forEach(bk => { if (bk.rider || bk.taken) return; const [x, y] = sp(bk.x, bk.z); g.fillStyle = bk.kind === 'tank' ? '#8ad06a' : bk.kind === 'gun' ? '#e8e2d0' : '#5ae8ff'; if (bk.kind === 'bike') g.fillRect(x - 5, y - 2, 10, 4); else g.fillRect(x - 6, y - 6, 12, 12); });
+  if (roam && G.drop && !G.drop.gone) { let [x, y] = sp(G.drop.x, G.drop.z); const dx = x - H, dy = y - H, l = Math.hypot(dx, dy), m = H - 12; if (l > m) { x = H + dx / l * m; y = H + dy / l * m; } g.fillStyle = '#c06aff'; g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 9, y + 7); g.lineTo(x - 9, y + 7); g.closePath(); g.fill(); }
   if (roam && G.cvu && G.cvu.some(e => e.alive)) { const e = G.cvu.find(q => q.alive); let [x, y] = sp(e.pos.x, e.pos.z); const dx = x - H, dy = y - H, l = Math.hypot(dx, dy), m = H - 12; if (l > m) { x = H + dx / l * m; y = H + dy / l * m; } g.fillStyle = '#ff3a6a'; g.fillRect(x - 8, y - 5, 16, 10); g.fillStyle = '#fff'; g.fillRect(x - 3, y - 2, 6, 4); }
   if (G.race && !G.race.done && G.race.pts[G.race.i]) { let [x, y] = sp(...G.race.pts[G.race.i]); { const dx = x - H, dy = y - H, l = Math.hypot(dx, dy), m = H - 12; if (l > m) { x = H + dx / l * m; y = H + dy / l * m; } } g.strokeStyle = '#ffd23f'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 9, 0, TAU); g.stroke(); }
   if (roam) {
@@ -2802,6 +2808,8 @@ function makeTank(col) {
 function makeGunship(col) { const g = new THREE.Group(), sh = makeShip('bulwark', col ? { a: col, b: new THREE.Color(col).multiplyScalar(.55).getHex() } : undefined); sh.scale.setScalar(.38); sh.rotation.y = Math.PI; g.add(sh); sh.traverse(o => { if (o.isMesh) o.castShadow = true; }); const tip = new THREE.Object3D(); tip.position.set(0, .2, 2.6); g.add(tip); g.userData.tip = tip; return g; }
 function makeVeh(kind, col, own) { return kind === 'tank' ? makeTank(col) : kind === 'gun' ? makeGunship(own ? col : 0) : makeBike(col); }
 const PAINTS = [['Crimson', 0xd3352e], ['Cobalt', 0x2f7fd0], ['Gold', 0xf0c03a], ['Forest', 0x3fae6a], ['Violet', 0x9a5ad8], ['Pearl', 0xe8e2d0], ['Midnight', 0x22263a], ['Sunset', 0xff7a3a]];
+const VUP = { spd: ['Engine', 'More top speed'], arm: ['Armor', 'Take less damage, and stay on your bike more often'], wep: ['Weapons', 'Harder-hitting, faster guns (a bike gets twin blasters)'] }, VUPC = [300, 600, 1000], VUPM = { bike: 1, tank: 1.5, gun: 2 };
+const vu = (bk, k) => bk && bk.own && S.veh[bk.kind] && S.veh[bk.kind].u ? S.veh[bk.kind].u[k] || 0 : 0;
 const VSHOP = { bike: [600, 'Hover bike', 'Your own bike, 15% faster than the ones you find'], tank: [1800, 'Hover tank', 'Your own tank: faster, and its armor takes even less damage'], gun: [2800, 'Gunship', 'Your own gunship, painted however you like, 15% faster'] };
 function addVehicles(C, q) {
   C.bikes = []; C.traffic = [];
@@ -2842,7 +2850,7 @@ function vehFire(id, a, dir, dmg, fast) { gunVisual(id, a, dir, true); const s2 
 function rideStep(dt, mvx, mvz, moving) {
   const P = G.P, bk = P.ride, V = VEH[bk.kind];
   if (P.st !== 'ride') { bk.rider = null; bk.x = P.pos.x; bk.z = P.pos.z; bk.face = P.face; P.ride = null; vehShow(P); if (coop() && !bk.own) nsend({ t: 'ev', k: 'vd', i: G.bikes.indexOf(bk), x: bk.x, z: bk.z, f: bk.face }); return; }
-  const fly = bk.kind === 'gun', boost = !fly && held('dodge') && P.en > 0, top = (boost ? V.boost : V.top) * (bk.own ? 1.15 : 1);
+  const fly = bk.kind === 'gun', boost = !fly && held('dodge') && P.en > 0, top = (boost ? V.boost : V.top) * (bk.own ? 1.15 + .08 * vu(bk, 'spd') : 1);
   if (moving) { P.face += angDiff(P.face, Math.atan2(mvx, mvz)) * Math.min(1, dt * V.turn); P.spd = lerp(P.spd, top * Math.min(1, Math.hypot(mvx, mvz)), dt * (bk.kind === 'tank' ? 1 : 1.6)); }
   else P.spd = lerp(P.spd, 0, dt * 1.8);
   if (boost && moving) P.en = Math.max(0, P.en - 24 * dt);
@@ -2855,11 +2863,14 @@ function rideStep(dt, mvx, mvz, moving) {
   if (!fly && P.spd > (bk.kind === 'tank' ? 6 : 14) && !G.remote) G.enemies.forEach(e => { if (!e.alive || e.target || (e.rammed && e.rammed > G.t)) return; if (Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) < e.rad + V.rad + .2) { e.rammed = G.t + .6; hurt(e, (bk.kind === 'tank' ? 40 : 12) + P.spd * .8, P.face, bk.kind === 'tank' ? 3.2 : 2.6); if (bk.kind === 'bike') P.spd *= .7; } });
   /* guns */
   P.cd = (P.cd || 0) - dt; const trig = pressed.has('attack') || held('attack') || mouseL;
-  if (trig && P.cd <= 0 && bk.kind !== 'bike') {
-    bk.g.updateMatrixWorld(true); const a = bk.g.userData.tip.getWorldPosition(new V3()), dir = aimDir(a);
+  const wl = vu(bk, 'wep');
+  if (trig && P.cd <= 0 && (bk.kind !== 'bike' || wl)) {
+    bk.g.updateMatrixWorld(true); const a = bk.g.userData.tip ? bk.g.userData.tip.getWorldPosition(new V3()) : new V3(P.pos.x + Math.sin(P.face) * 1.8, P.pos.y + .9, P.pos.z + Math.cos(P.face) * 1.8), dir = aimDir(a);
     if (fly && !(G.lockT || autoAim())) dir.y = -.18, dir.normalize();
-    if (bk.kind === 'tank') { P.cd = 1.1; vehFire('nova', a, dir, 55, 2.6); shake = Math.max(shake, .35); }
-    else { P.cd = .13; const rgt = new V3(Math.cos(P.face), 0, -Math.sin(P.face)); [-1, 1].forEach(sd => vehFire('spark', a.clone().addScaledVector(rgt, sd * 1.1), dir, 14)); }
+    const rgt = new V3(Math.cos(P.face), 0, -Math.sin(P.face));
+    if (bk.kind === 'tank') { P.cd = 1.1 * (1 - .12 * wl); vehFire('nova', a, dir, 55 * (1 + .2 * wl), 2.6); shake = Math.max(shake, .35); }
+    else if (bk.kind === 'bike') { P.cd = .24 - .02 * wl; [-1, 1].forEach(sd => vehFire('spark', a.clone().addScaledVector(rgt, sd * .4), dir, 8 + 4 * wl)); }
+    else { P.cd = .13 * (1 - .1 * wl); [-1, 1].forEach(sd => vehFire('spark', a.clone().addScaledVector(rgt, sd * 1.1), dir, 14 * (1 + .2 * wl))); }
   }
   bk.x = P.pos.x; bk.z = P.pos.z; bk.face = P.face;
   const lean = clamp(angDiff(bk.g.rotation.y, P.face) * 2, -.45, .45);
@@ -3023,6 +3034,39 @@ function cvRemote(e, dt) { const b = e.body; if (e.tx !== undefined) { e.pos.x +
 function cvHurt(e, dmg) {
   if (!e.alive) return; e.hp -= dmg; e.flash = .1; burst(G.sparks, e.pos.clone().setY(1.8), new THREE.Color(0xffd27a), 10, 7); snd('hit'); e.aggro = true;
   if (e.hp <= 0) { e.alive = false; e.gone = true; G.cvLast = e.pos.clone(); blastFx(e.pos.clone().setY(1.5), 0xff8a3a, 6); snd('boom'); shake = Math.max(shake, .7); if (G.lockT === e) G.lockT = null; addCr(e.cvk === 'tank' ? 60 : 30, e.pos.clone().setY(3)); }
+}
+
+/* ---------- world event: a Crown dropship lands troops at a town, and you have to drive them off ---------- */
+function dropShip(x, z, f) {
+  const g = makeShip('plow', { a: 0x2a1a24, b: 0x8a1a3a }); g.scale.setScalar(1.15); g.position.set(x, 70, z); g.rotation.y = f; g.traverse(o => { if (o.isMesh) o.castShadow = true; }); G.s.add(g);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 4, 12, 16, 1, true), new THREE.MeshBasicMaterial(Object.assign({ color: 0xff3a6a, opacity: .25, side: THREE.DoubleSide }, ADD))); beam.position.set(x, 6, z); beam.visible = false; G.s.add(beam);
+  G.drop = Object.assign(G.drop || {}, { g, beam, x, z, f, t: 0, gone: false, leave: false }); snd('heavy');
+}
+function dropStep(dt) {
+  if (!G.towns) return; G.dpT = G.dpT === undefined ? 95 : G.dpT; const D = G.drop, P = G.P;
+  if (D && !D.gone) {
+    D.t += dt; const land = Math.min(1, D.t / 6), hy = D.leave ? 3 + (D.t - D.lt) * 14 : 3 + (1 - land) * 67;
+    D.g.position.y = hy; D.g.rotation.z = Math.sin(D.t * 1.5) * .03; D.beam.visible = !D.leave && land >= 1 && D.wave < 3;
+    if (D.leave) { if (hy > 90) { G.s.remove(D.g); G.s.remove(D.beam); D.gone = true; } return; }
+    if (G.remote) return;
+    if (land >= 1 && D.wave < 3) { D.next -= dt; if (D.next <= 0) { D.wave++; D.next = 14; const n = 2 + (D.wave === 3 && G.d >= 1 ? 1 : 0) + Math.min(2, Math.floor(G.d / 2));
+        for (let k = 0; k < n; k++) { const a = rnd(0, TAU), e = wildUnit(D.wave === 3 && k === 0 ? 'brute' : 'trooper', D.x + Math.sin(a) * 3, D.z + Math.cos(a) * 3); e.camp = D.grp; D.grp.units.push(e); if (D.grp.units.some(q => q.aggro)) { e.aggro = true; e.st = 'idle'; } }
+        burst(G.sparks, new V3(D.x, 1, D.z), new THREE.Color(0xff3a6a), 30, 6, .6); if (D.wave > 1) banner('', 'Wave ' + D.wave + ' of 3 is coming down at ' + D.town.name); } }
+    const left = D.grp.units.filter(e => e.alive).length; D.time -= land >= 1 ? dt : 0;
+    $('#spec').textContent = 'Defend ' + D.town.name + ' \u00b7 ' + Math.max(0, Math.ceil(D.time)) + 's \u00b7 wave ' + Math.max(1, D.wave) + '/3 \u00b7 ' + left + ' troops';
+    if (D.wave >= 3 && !left) { const pay = 350 + Math.round(G.d * 80); addCr(pay, new V3(D.x, 3, D.z)); dropShield(D.x + 3, D.z); S.defended = (S.defended || 0) + 1; save(); snd('free'); banner(D.town.name + ' is safe!', 'You drove off the Crown landing \u00b7 +' + pay + ' credits'); D.leave = true; D.lt = D.t; G.dpT = 240; if (coop()) nsend({ t: 'ev', k: 'dsx' }); }
+    else if (D.time <= 0) { D.grp.units.forEach(e => { if (e.alive && !e.aggro) { e.gone = true; e.alive = false; } }); banner('The Crown raided ' + D.town.name, 'Their troops got away with the supplies this time'); snd('hurt'); D.leave = true; D.lt = D.t; G.dpT = 200; if (coop()) nsend({ t: 'ev', k: 'dsx' }); }
+    return;
+  }
+  if (G.remote) return;
+  G.dpT -= dt; if (G.dpT > 0 || (G.cvu && G.cvu.some(e => e.aggro))) return;
+  /* pick a town not too close: one you've freed if you can */
+  const pool = G.towns.filter(t => Math.hypot(t.x - P.pos.x, t.z - P.pos.z) > 90 && !isThrone(G.wi, t.ci)), freed = pool.filter(t => isFree(G.wi, t.ci)), t = (freed.length ? freed : pool)[(Math.random() * (freed.length || pool.length)) | 0];
+  if (!t) { G.dpT = 30; return; }
+  const x = t.gx + Math.sin(t.fa) * 22, z = t.gz + Math.cos(t.fa) * 22;
+  G.drop = { town: t, wave: 0, next: 1, time: 120, grp: { units: [], drop: 1 } }; dropShip(x, z, t.fa);
+  if (coop()) nsend({ t: 'ev', k: 'dsh', x: +x.toFixed(2), z: +z.toFixed(2), f: +t.fa.toFixed(2) });
+  banner('A Crown dropship is landing at ' + t.name + '!', 'Get there and drive off all 3 waves within 2 minutes of landing \u00b7 it shows on your mini map');
 }
 function updBolts(dt) {
   const P = G.P;
@@ -3420,7 +3464,7 @@ function loop() {
 loop();
 cloudSync();
 window.bpBugGame = () => 'Lumen Blades' + (mode === 'ground' && G ? ': ' + WORLDS[G.wi].cities[G.ci] + ', ' + WORLDS[G.wi].n : mode === 'space' ? ': flying' : '');
-window.__lb = { callVeh, cvUnit, convoyStep, bikeRaceStart, VEH, mount, dismount, callShip, openChest, enterCave, toRoam, townAt, spawn, get TOUCH() { return TOUCH; }, makeTarget, chalEnd, WH, openWheel, closeWheel, wheelSel, makeElite, eliteBlocks, BAY, WUP, launchMissile, launchIon, chargeBeam, spaceSec, dropShield, gearUp, enemyLob, GUNS, NADES, setWep, fireGun, throwNade, renderArmory, deflect, wardenDeflects, MZ, get AC() { return AC; },  story, storyNext, get storyOn() { return storyOn; }, queueStory, playQueue, makeDroid, openStation, jobDone, get G2() { return G; }, get SEC() { return SEC; }, get WORLDS() { return WORLDS; }, loadSector, startDread, dif, NET, hostNet, joinNet, startRace, get G() { return G; }, SP, S, enterCity, backToSpace, openForge, play, get mode() { return mode; }, press, K, TI };
+window.__lb = { dropStep, callVeh, cvUnit, convoyStep, bikeRaceStart, VEH, mount, dismount, callShip, openChest, enterCave, toRoam, townAt, spawn, get TOUCH() { return TOUCH; }, makeTarget, chalEnd, WH, openWheel, closeWheel, wheelSel, makeElite, eliteBlocks, BAY, WUP, launchMissile, launchIon, chargeBeam, spaceSec, dropShield, gearUp, enemyLob, GUNS, NADES, setWep, fireGun, throwNade, renderArmory, deflect, wardenDeflects, MZ, get AC() { return AC; },  story, storyNext, get storyOn() { return storyOn; }, queueStory, playQueue, makeDroid, openStation, jobDone, get G2() { return G; }, get SEC() { return SEC; }, get WORLDS() { return WORLDS; }, loadSector, startDread, dif, NET, hostNet, joinNet, startRace, get G() { return G; }, SP, S, enterCity, backToSpace, openForge, play, get mode() { return mode; }, press, K, TI };
 </script>
 </body>
 </html>
