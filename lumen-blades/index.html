@@ -776,6 +776,10 @@ function netEv(d) {
   else if (d.k === 'eb') { if (G && G.fx) { blastFx(new V3(...d.p), d.c, d.r); snd('boom'); } }
   else if (d.k === 'pk') { if (G && G.pk) dropShield(d.x, d.z, d.id, true); }
   else if (d.k === 'pkg') { if (G && G.pk) G.pk.forEach(k => { if (k.id === d.id) k.dead = 1; }); }
+  else if (d.k === 'vm') { if (G && G.bikes && G.bikes[d.i]) { const v = G.bikes[d.i]; v.taken = true; v.g.visible = false; } }
+  else if (d.k === 'vd') { if (G && G.bikes && G.bikes[d.i]) { const v = G.bikes[d.i]; v.taken = false; v.x = d.x; v.z = d.z; v.face = d.f; v.g.visible = true; } }
+  else if (d.k === 'br') { if (G && G.roamW) bikeRaceStart(true); }
+  else if (d.k === 'bf') { NET.bf = d.tm; if (G && G.race && G.race.done) banner('Your partner finished in ' + fmt(d.tm), d.tm < G.race.done ? 'They beat you this time' : 'You won the race!'); else banner('', 'Your partner crossed the line in ' + fmt(d.tm)); }
   else if (d.k === 'gs') { if (G && G.pb) gunVisual(d.g, new V3(...d.a), new V3(...d.d)); }
   else if (d.k === 'gt') { if (G && G.gr) spawnNade(new V3(...d.a), new V3(...d.v), d.n, false, d.f); }
   else if (d.k === 'dz') zapFx(new V3(...d.a), d.b ? new V3(...d.b) : null, d.c, d.r, true);
@@ -808,10 +812,10 @@ function dropPartner() {
   if (NET.pmesh) { SP.scene.remove(NET.pmesh); NET.pmesh = null; } $('#plab').classList.add('hide');
   if (G && G.P2) { G.s.remove(G.P2.body.g); G.s.remove(G.P2.sh); G.P2.trails.forEach(t => G.s.remove(t.m)); G.P2 = null; } $('#p2L').classList.add('hide'); $('#p2B').classList.add('hide');
 }
-function myState() { const P = G.P; return { x: +P.pos.x.toFixed(2), y: +P.pos.y.toFixed(2), z: +P.pos.z.toFixed(2), f: +P.face.toFixed(2), st: P.st, c: P.combo, u: P.dur ? +(P.t / P.dur).toFixed(2) : 0, g: P.guard ? 1 : 0, w: P.wep === 'gun' ? S.gun : 0, ba: +(G.t - P.blockT).toFixed(2), inv: P.inv > 0 ? 1 : 0, out: P.out ? 1 : 0, hp: Math.round(P.hp) }; }
+function myState() { const P = G.P; return { x: +P.pos.x.toFixed(2), y: +P.pos.y.toFixed(2), z: +P.pos.z.toFixed(2), f: +P.face.toFixed(2), st: P.st, c: P.combo, u: P.dur ? +(P.t / P.dur).toFixed(2) : 0, g: P.guard ? 1 : 0, w: P.wep === 'gun' ? S.gun : 0, rv: P.ride ? P.ride.kind : 0, vx: P.ride ? +P.pos.y.toFixed(2) : 0, ba: +(G.t - P.blockT).toFixed(2), inv: P.inv > 0 ? 1 : 0, out: P.out ? 1 : 0, hp: Math.round(P.hp) }; }
 function partnerState(d) {
   if (!G.P2) addPartnerBody(); const Q = G.P2; if (!Q) return;
-  Q.tpos.set(d.x, d.y, d.z); if (!Q.seen) { Q.pos.copy(Q.tpos); Q.seen = 1; } Q.face = d.f; Q.st = d.st; Q.c = d.c; Q.u = d.u; Q.guard = d.g; Q.ba = d.ba; Q.w = d.w || 0; Q.inv = d.inv; Q.out = d.out; Q.hp = d.hp; Q.at = performance.now();
+  Q.tpos.set(d.x, d.y, d.z); if (!Q.seen) { Q.pos.copy(Q.tpos); Q.seen = 1; } Q.face = d.f; Q.st = d.st; Q.c = d.c; Q.u = d.u; Q.guard = d.g; Q.ba = d.ba; Q.w = d.w || 0; Q.rv = d.rv || 0; Q.ry = d.vx || 0; Q.inv = d.inv; Q.out = d.out; Q.hp = d.hp; Q.at = performance.now();
 }
 function drawPartner(dt) {
   const Q = G.P2, b = Q.body, old = Q.pos.clone(); Q.pos.lerp(Q.tpos, Math.min(1, dt * 14)); const sp = old.distanceTo(Q.pos) / Math.max(dt, 1e-3);
@@ -825,9 +829,12 @@ function drawPartner(dt) {
   else if (Q.guard) tgt = Object.assign({}, GUARD);
   if ((Q.gunId || 0) !== (Q.w || 0)) { if (Q.gunM && Q.gunM.parent) Q.gunM.parent.remove(Q.gunM); Q.gunM = Q.w && GUNS[Q.w] ? makeGun(Q.w) : null; if (Q.gunM) b.armR.hold.add(Q.gunM); Q.gunId = Q.w || 0; Q.blades.forEach(x => x.g.visible = !Q.gunM); }
   if (Q.gunM && (Q.st === 'idle' || Q.st === 'surge')) { Object.assign(tgt, gunPose(Q.w, 0)); rate = 24; }
+  if ((Q.rvK || 0) !== (Q.rv || 0)) { if (Q.vehM) G.s.remove(Q.vehM); Q.vehM = Q.rv ? makeVeh(Q.rv, 0x5ab8ff) : null; if (Q.vehM) G.s.add(Q.vehM); Q.rvK = Q.rv || 0; }
+  if (Q.rv === 'bike') { tgt = { crouch: .62, rx: -1.15, ry: .25, rel: -.35, rh: .2, lx: -1.15, ly: -.25, lel: -.35, tx: .25 }; rate = 18; }
   tgt.swingArms = Q.st === 'idle' && !Q.guard && !Q.gunM ? undefined : false;
   pose(b, tgt, dt, rate, Q.walk, Q.ph); b.hips.rotation.x = Q.st === 'dodge' ? Q.u * TAU : 0; if (Q.st === 'dodge') b.hips.position.y = .5;
-  b.g.position.copy(Q.pos); b.g.rotation.y = Q.st === 'heavy' ? Q.face + Q.u * TAU : Q.face; b.g.rotation.x = lerp(b.g.rotation.x, Q.out ? -Math.PI / 2 : 0, dt * 6);
+  b.g.position.copy(Q.pos); if (Q.rv === 'bike') b.g.position.y += .42; b.g.visible = !(Q.rv && Q.rv !== 'bike'); if (Q.vehM) { Q.vehM.position.set(Q.pos.x, (Q.rv === 'gun' ? Q.ry : 0) + .12, Q.pos.z); Q.vehM.rotation.y = Q.face; }
+  if (!Q.vehM) b.g.position.y += 0; b.g.rotation.y = Q.st === 'heavy' ? Q.face + Q.u * TAU : Q.face; b.g.rotation.x = lerp(b.g.rotation.x, Q.out ? -Math.PI / 2 : 0, dt * 6);
   if (G.PD) droidIdle(G.PD, Q.pos, Q.face, dt);
   Q.sh.position.set(Q.pos.x, .03, Q.pos.z); b.g.updateMatrixWorld(true); Q.blades.forEach((bl, i) => { bladeFx(bl, G.t); trail(Q.trails[i], bl, tr); });
   $('#p2L').classList.remove('hide'); $('#p2B').classList.remove('hide'); $('#p2B i').style.width = clamp(Q.hp, 0, 100) + '%'; $('#p2L').textContent = Q.out ? 'Partner is down! Stand next to them' : 'Partner';
@@ -1809,7 +1816,7 @@ function updGround(dt) {
   else if (P.st === 'dodge') { const u = P.t / P.dur; tgt = { crouch: .9, rx: -.8, lx: -.8 }; rate = 30; b.hips.rotation.x = u * TAU; b.hips.position.y = .5; P.face = P.ddir; if (u >= 1) { P.st = 'idle'; b.hips.rotation.x = 0; } }
   else if (P.st === 'stun') { tgt = { tx: -.35, rx: -.2, lx: .4 }; if (P.t >= P.dur) P.st = 'idle'; }
   else if (P.st === 'down') { tgt = { tx: 0 }; b.g.rotation.x = lerp(b.g.rotation.x, -Math.PI / 2, dt * 6); }
-  else if (P.st === 'ride') { tgt = { crouch: .62, rx: -1.15, ry: .25, rel: -.35, rh: .2, lx: -1.15, ly: -.25, lel: -.35, tx: .25 }; rate = 18; }
+  else if (P.st === 'ride' && P.ride && P.ride.kind === 'bike') { tgt = { crouch: .62, rx: -1.15, ry: .25, rel: -.35, rh: .2, lx: -1.15, ly: -.25, lel: -.35, tx: .25 }; rate = 18; }
   else if (P.guard) { tgt = Object.assign({}, GUARD); if (S.blade.style === 'twin') Object.assign(tgt, { lx: -1.05, ly: -.85, lel: -1.2, lh: 2.0 }); }
   if (S.blade.style === 'staff' && (P.st === 'idle') && !P.guard && !gunOut) Object.assign(tgt, { rx: -.6, rel: -1.0, rh: Math.PI / 2 });
   if (gunOut && (P.st === 'idle' || P.st === 'surge')) { Object.assign(tgt, gunPose(S.gun, P.kick)); rate = 24; }
@@ -1817,7 +1824,7 @@ function updGround(dt) {
   P.walk = lerp(P.walk, (P.st === 'idle' && moving && P.ground) ? (P.guard ? .5 : 1) : 0, dt * 10); P.ph += dt * (P.guard ? 7 : 11) * P.walk;
   tgt.swingArms = P.st === 'idle' && !P.guard && !gunOut ? undefined : false;
   pose(b, tgt, dt, rate, P.walk, P.ph);
-  b.g.position.copy(P.pos); if (P.st === 'ride') b.g.position.y += .42; if (P.st !== 'heavy' && P.st !== 'down') b.g.rotation.y = P.face;
+  b.g.position.copy(P.pos); if (P.st === 'ride') b.g.position.y += .42; b.g.visible = !(P.ride && P.ride.kind !== 'bike'); if (P.st !== 'heavy' && P.st !== 'down') b.g.rotation.y = P.face;
   P.sh.position.set(P.pos.x, .03, P.pos.z); P.sh.scale.setScalar(1 - P.pos.y * .1);
   G.blades.forEach((bl, i) => { bladeFx(bl, G.t, P.st === 'attack' || P.st === 'heavy' ? .25 : 0); });
   b.g.updateMatrixWorld(true);
@@ -1857,7 +1864,7 @@ function updGround(dt) {
   G.beacon.opacity = .35 + .15 * Math.sin(G.t * 3);
   /* camera */
   if (G.lockT) { const want = Math.atan2(P.pos.x - G.lockT.pos.x, P.pos.z - G.lockT.pos.z); G.camYaw += angDiff(G.camYaw, want) * Math.min(1, dt * 4); }
-  const dist = 7.2, ty = P.pos.y * .5 + 1.7;
+  const dist = P.ride ? (P.ride.kind === 'bike' ? 8.5 : 12) : 7.2, ty = (P.ride && P.ride.kind === 'gun' ? P.pos.y : P.pos.y * .5) + 1.7;
   const cp = new V3(P.pos.x + Math.sin(G.camYaw) * Math.cos(G.camPitch) * dist, ty + Math.sin(G.camPitch) * dist, P.pos.z + Math.cos(G.camYaw) * Math.cos(G.camPitch) * dist);
   const tp = new V3(P.pos.x, ty, P.pos.z);
   /* walls in the way: come in closer and look down from higher up */
@@ -1935,6 +1942,7 @@ function playerHit(dmg, from, kind, who = G.P) {
   const P = G.P; if (P.inv > 0 || P.out || G.lost || G.done) return 'miss';
   const facing = Math.abs(angDiff(P.face, faceTo(P.pos, from))) < 1.6;
   if (P.guard && facing) { const perfect = G.t - P.blockT < .32; P.en = Math.max(0, P.en - (perfect ? 2 : kind === 'melee' ? 10 : 4)); if (!perfect && kind === 'melee') P.vel.set(-Math.sin(P.face) * 4, 0, -Math.cos(P.face) * 4); return perfect ? 'parry' : 'block'; }
+  if (P.ride && P.ride.kind !== 'bike') { P.hp -= dmg * (P.ride.kind === 'tank' ? .3 : .5); P.inv = .25; snd('hit'); shake = .4; flashRed(); return 'hit'; }
   if (P.shd > 0) { const a = Math.min(P.shd, dmg); P.shd -= a; dmg -= a; burst(G.sparks, P.pos.clone().setY(1.2), new THREE.Color(0x7fd8ff), 14, 6, .4); if (dmg <= .01) { P.inv = .25; snd('clash'); if (P.shd <= 0) banner('', 'Your shield is gone'); return 'hit'; } }
   P.hp -= dmg; P.inv = .35; snd('hurt'); shake = .6; P.st = 'stun'; P.t = 0; P.dur = .3; P.vel.set(Math.sin(faceTo(from, P.pos)) * 6, 0, Math.cos(faceTo(from, P.pos)) * 6);
   flashRed(); return 'hit';
@@ -2661,7 +2669,7 @@ function updRoam(dt) {
   G.rt -= dt; const tick = G.rt <= 0; if (tick) G.rt = .1;
   G.towns.forEach(t => { t.beam.material.opacity = .4 + .15 * Math.sin(G.t * 2 + t.ci);
     if (tick && t.el) { const q = _c.set(t.x, 2, t.z).project(cam), d = Math.hypot(P.pos.x - t.x, P.pos.z - t.z);
-      const sx = (q.x * .5 + .5) * innerWidth, sy = (-q.y * .5 + .5) * innerHeight; if (q.z > 1 || d < 40 || sx < 70 || sx > innerWidth - 70 || sy < 112 || (sy < 150 && (sx < 320 || sx > innerWidth - 260))) t.el.style.display = 'none'; else { t.el.style.display = ''; t.el.style.left = sx + 'px'; t.el.style.top = Math.min(sy, innerHeight - 40) + 'px';
+      const sx = (q.x * .5 + .5) * innerWidth, sy = (-q.y * .5 + .5) * innerHeight; if (q.z > 1 || d < 40 || sx < 70 || sx > innerWidth - 70 || sy < 112 || (sy < 165 && (sx < 320 || sx > innerWidth - 380))) t.el.style.display = 'none'; else { t.el.style.display = ''; t.el.style.left = sx + 'px'; t.el.style.top = Math.min(sy, innerHeight - 40) + 'px';
         t.el.innerHTML = '<b></b><span class="' + (isFree(G.wi, t.ci) ? 'free">Free' : 'held">Held by the Crown') + '</span> \u00b7 ' + Math.round(d) + ' m'; t.el.firstChild.textContent = t.name; } } });
   G.shards.forEach(sh => { if (sh.got) return; sh.g.rotation.y += dt * 2; sh.g.position.y = 1.4 + Math.sin(G.t * 2.5 + sh.i) * .25;
     if (Math.hypot(P.pos.x - sh.x, P.pos.z - sh.z) < 1.8) { sh.got = true; sh.g.visible = false; S.shards = S.shards || {}; const a = S.shards[G.wk] = S.shards[G.wk] || []; if (!a.includes(sh.i)) a.push(sh.i);
@@ -2730,7 +2738,8 @@ function drawMini(dt) {
   const sp = (x, z) => { const dx = x - P.pos.x, dz = z - P.pos.z; return [H + (dx * rx + dz * rz) * k, H - (dx * fx + dz * fz) * k]; };
   g.clearRect(0, 0, W, W); g.save(); g.beginPath(); g.arc(H, H, H - 2, 0, TAU); g.clip();
   g.fillStyle = 'rgba(20,34,60,.55)'; g.fillRect(0, 0, W, W);
-  (G.bikes || []).forEach(bk => { if (bk.rider) return; const [x, y] = sp(bk.x, bk.z); g.fillStyle = '#5ae8ff'; g.fillRect(x - 5, y - 2, 10, 4); });
+  (G.bikes || []).forEach(bk => { if (bk.rider || bk.taken) return; const [x, y] = sp(bk.x, bk.z); g.fillStyle = bk.kind === 'tank' ? '#8ad06a' : bk.kind === 'gun' ? '#e8e2d0' : '#5ae8ff'; if (bk.kind === 'bike') g.fillRect(x - 5, y - 2, 10, 4); else g.fillRect(x - 6, y - 6, 12, 12); });
+  if (G.race && !G.race.done && G.race.pts[G.race.i]) { let [x, y] = sp(...G.race.pts[G.race.i]); { const dx = x - H, dy = y - H, l = Math.hypot(dx, dy), m = H - 12; if (l > m) { x = H + dx / l * m; y = H + dy / l * m; } } g.strokeStyle = '#ffd23f'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 9, 0, TAU); g.stroke(); }
   if (roam) {
     g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.beginPath(); { const pts = 72; for (let i = 0; i <= pts; i++) { const a = i / pts * TAU, [x, y] = sp(Math.sin(a) * G.bound, Math.cos(a) * G.bound); i ? g.lineTo(x, y) : g.moveTo(x, y); } } g.stroke();
     g.strokeStyle = 'rgba(230,210,170,.7)'; g.lineWidth = 7; g.lineCap = 'round'; G.roads.forEach(q => { const [a1, b1] = sp(q[0], q[1]), [a2, b2] = sp(q[2], q[3]); g.beginPath(); g.moveTo(a1, b1); g.lineTo(a2, b2); g.stroke(); });
@@ -2757,6 +2766,7 @@ function drawMini(dt) {
 
 /* ================= vehicles: hover bikes to ride, starships parked and flying overhead ================= */
 const BIKEC = [0xd3352e, 0x2f7fd0, 0xf0c03a, 0x3fae6a, 0x9a5ad8, 0xe8e2d0];
+const VEH = { bike: { n: 'hover bike', top: 30, boost: 46, turn: 3.2, rad: .9 }, tank: { n: 'hover tank', top: 15, boost: 22, turn: 1.5, rad: 1.9 }, gun: { n: 'gunship', top: 34, boost: 50, turn: 2.2, rad: 1.6 } };
 function makeBike(col) {
   const g = new THREE.Group(), body = metal(col), dark = metal(0x2a2e36), glow = new THREE.MeshBasicMaterial({ color: 0x7fe8ff });
   const m = (geo, mat, x, y, z, rx = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.x = rx; o.castShadow = true; g.add(o); return o; };
@@ -2769,15 +2779,26 @@ function makeBike(col) {
   const halo = new THREE.Mesh(new THREE.CircleGeometry(1.1, 18), new THREE.MeshBasicMaterial(Object.assign({ color: 0x5ae8ff, opacity: .35 }, ADD))); halo.rotation.x = -Math.PI / 2; halo.position.y = .05; halo.scale.z = 1.8; g.add(halo);
   return g;
 }
+function makeTank(col) {
+  const g = new THREE.Group(), body = metal(col), dark = metal(0x2a2e36), glow = new THREE.MeshBasicMaterial({ color: 0x7fe8ff });
+  const m = (geo, mat, x, y, z, p = g) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
+  m(new THREE.BoxGeometry(2.8, .9, 4.2), body, 0, .9, 0); m(new THREE.BoxGeometry(3.2, .4, 4.6), dark, 0, .45, 0);
+  [-1.3, 1.3].forEach(x => [-1.5, 1.5].forEach(z => { const p = m(new THREE.CylinderGeometry(.5, .5, .1, 14), glow, x, .22, z); p.castShadow = false; }));
+  const tur = new THREE.Group(); tur.position.set(0, 1.45, -.2); g.add(tur); m(new THREE.CylinderGeometry(1.1, 1.25, .7, 10), body, 0, 0, 0, tur);
+  const bar = m(new THREE.CylinderGeometry(.16, .2, 2.6, 8), dark, 0, .1, 1.5, tur); bar.rotation.x = Math.PI / 2; const tip = m(new THREE.SphereGeometry(.2, 8, 6), new THREE.MeshBasicMaterial({ color: 0x6bff8a }), 0, .1, 2.85, tur); tip.castShadow = false;
+  m(new THREE.BoxGeometry(.9, .3, .5), new THREE.MeshBasicMaterial({ color: 0x9fe4ff, transparent: true, opacity: .6 }), 0, .3, -.6, tur);
+  g.userData.tur = tur; g.userData.tip = tip; return g;
+}
+function makeGunship() { const g = new THREE.Group(), sh = makeShip('bulwark'); sh.scale.setScalar(.38); sh.rotation.y = Math.PI; g.add(sh); sh.traverse(o => { if (o.isMesh) o.castShadow = true; }); const tip = new THREE.Object3D(); tip.position.set(0, .2, 2.6); g.add(tip); g.userData.tip = tip; return g; }
+function makeVeh(kind, col) { return kind === 'tank' ? makeTank(col) : kind === 'gun' ? makeGunship() : makeBike(col); }
 function addVehicles(C, q) {
   C.bikes = []; C.traffic = [];
   if (q && q !== 'roam') return;
-  const r = rng(hash(C.w.id + (q || 'city') + 'v')), park = (x, z, f) => { const g = makeBike(BIKEC[(r() * BIKEC.length) | 0]); g.position.set(x, 0, z); g.rotation.y = f; C.s.add(g); C.bikes.push({ g, x, z, face: f, rider: null, hov: r() * 6 }); };
-  if (q === 'roam') { park(6, 4, .4); park(-6, 5, -.5); C.towns.forEach(t => park(t.gx + Math.cos(t.fa) * 12, t.gz - Math.sin(t.fa) * 12, t.fa)); C.camps.forEach(c => { if (r() < .5) park(c.x + 10, c.z + 4, r() * TAU); }); }
+  const r = rng(hash(C.w.id + (q || 'city') + 'v')), park = (x, z, f, kind = 'bike') => { const col = kind === 'tank' ? 0x5a6a4a : BIKEC[(r() * BIKEC.length) | 0], g = makeVeh(kind, col); g.position.set(x, 0, z); g.rotation.y = f; C.s.add(g); C.bikes.push({ g, x, z, face: f, rider: null, hov: r() * 6, kind, y: 0 }); };
+  if (q === 'roam') { park(6, 4, .4); park(-6, 5, -.5); C.towns.forEach(t => park(t.gx + Math.cos(t.fa) * 12, t.gz - Math.sin(t.fa) * 12, t.fa)); C.camps.forEach(c => { if (r() < .5) park(c.x + 10, c.z + 4, r() * TAU); });
+    park(-14, -12, 2.4, 'tank'); park(16, -14, -2.2, 'gun'); { const t = C.towns[2] || C.towns[0]; park(t.gx - Math.cos(t.fa) * 14, t.gz + Math.sin(t.fa) * 14, t.fa, 'tank'); } }
   else { park(4, 30, 0); park(-30, 4, Math.PI / 2); park(30, -4, -Math.PI / 2);
-    /* starships parked on the side streets */
     [[36, 50, 0], [-36, -50, Math.PI]].forEach(([x, z, f]) => { const sh = makeShip(pick(Object.keys(SHIPS))); sh.scale.setScalar(.42); sh.position.set(x, 1.4, z); sh.rotation.y = f; sh.traverse(o => { if (o.isMesh) o.castShadow = true; }); C.s.add(sh); C.boxes.push({ x0: x - 3, x1: x + 3, z0: z - 4.5, z1: z + 4.5, h: 3 }); }); }
-  /* traffic in the sky */
   const types = Object.keys(SHIPS), high = q === 'roam' ? 26 : C.w.style === 'neon' || C.w.style === 'crown' ? 78 : 50;
   for (let i = 0; i < (q === 'roam' ? 5 : 7); i++) { const g = makeShip(types[(r() * types.length) | 0]); g.scale.setScalar(.5 + r() * .22); C.s.add(g); C.traffic.push({ g, v: new V3(), y: high + r() * 30, t: -1 }); }
 }
@@ -2786,33 +2807,81 @@ function updTraffic(dt) {
   (G.traffic || []).forEach(c => { c.t -= dt;
     if (c.t <= 0) { const a = rnd(0, TAU), d = 260, sp = rnd(30, 60), b = a + Math.PI + rnd(-.5, .5); c.g.position.set(P.pos.x + Math.sin(a) * d, c.y, P.pos.z + Math.cos(a) * d); c.v.set(Math.sin(b) * sp, 0, Math.cos(b) * sp); c.t = d * 2 / sp; c.g.rotation.set(0, Math.atan2(c.v.x, c.v.z) + Math.PI, 0); }
     c.g.position.addScaledVector(c.v, dt); c.g.position.y = c.y + Math.sin(G.t + c.t) * 1.5; });
-  (G.bikes || []).forEach(bk => { if (bk.rider) return; bk.hov += dt; bk.g.position.set(bk.x, .12 + Math.sin(bk.hov * 2.2) * .06, bk.z); bk.g.rotation.y = bk.face; bk.g.rotation.z = Math.sin(bk.hov * 1.3) * .02; });
+  (G.bikes || []).forEach(bk => { if (bk.rider || bk.taken) return; bk.hov += dt; bk.g.position.set(bk.x, .12 + Math.sin(bk.hov * 2.2) * .06, bk.z); bk.g.rotation.set(0, bk.face, Math.sin(bk.hov * 1.3) * .02); });
+  if (G.race) updBikeRace(dt);
 }
-function mount(bk) { const P = G.P; if (bk.rider) return; bk.rider = P; P.ride = bk; P.st = 'ride'; P.spd = 0; P.face = bk.face; P.pos.set(bk.x, 0, bk.z); G.blades.forEach(b => b.g.visible = false); if (P.gun) P.gun.visible = false; humOn(false); snd('ignite'); banner('', TOUCH ? 'Steer with the stick \u00b7 tap the prompt to get off' : 'WASD to steer \u00b7 Shift to boost \u00b7 Space to hop \u00b7 E to get off'); }
-function dismount() { const P = G.P, bk = P.ride; if (!bk) return; bk.rider = null; bk.x = P.pos.x; bk.z = P.pos.z; bk.face = P.face; P.ride = null; if (P.st === 'ride') P.st = 'idle'; P.pos.x += Math.cos(P.face) * 1.3; P.pos.z -= Math.sin(P.face) * 1.3; const w = P.wep === 'gun'; G.blades.forEach(b => b.g.visible = !w); if (P.gun) P.gun.visible = w; if (!w) humOn(true); snd('ui'); }
+function vehShow(P) { const w = P.wep === 'gun' && !P.ride; G.blades.forEach(b => b.g.visible = !P.ride && !w); if (P.gun) P.gun.visible = w; }
+function mount(bk) {
+  const P = G.P; if (bk.rider || bk.taken) return; bk.rider = P; P.ride = bk; P.st = 'ride'; P.spd = 0; P.face = bk.face; P.pos.set(bk.x, 0, bk.z); P.cd = 0; vehShow(P); humOn(false); snd('ignite');
+  if (coop()) nsend({ t: 'ev', k: 'vm', i: G.bikes.indexOf(bk) });
+  banner('', bk.kind === 'tank' ? (TOUCH ? 'Hover tank \u00b7 Fire shoots the cannon where you look' : 'Hover tank \u00b7 WASD to drive \u00b7 click to fire the cannon where you look \u00b7 E to climb out')
+    : bk.kind === 'gun' ? (TOUCH ? 'Gunship \u00b7 Jump climbs, Dodge dives, Fire shoots' : 'Gunship \u00b7 WASD to fly \u00b7 Space to climb \u00b7 Shift to dive \u00b7 click to fire \u00b7 E to land')
+    : (TOUCH ? 'Steer with the stick \u00b7 tap the prompt to get off' : 'WASD to steer \u00b7 Shift to boost \u00b7 Space to hop \u00b7 E to get off'));
+}
+function dismount(force) {
+  const P = G.P, bk = P.ride; if (!bk) return;
+  if (bk.kind === 'gun' && P.pos.y > .5 && !force) { bk.landing = true; banner('', 'Setting down\u2026'); return; }
+  bk.rider = null; bk.landing = false; bk.x = P.pos.x; bk.z = P.pos.z; bk.face = P.face; P.ride = null; if (P.st === 'ride') P.st = 'idle'; P.pos.y = 0; P.vy = 0;
+  const off = bk.kind === 'bike' ? 1.3 : 3; P.pos.x += Math.cos(P.face) * off; P.pos.z -= Math.sin(P.face) * off; vehShow(P); if (P.wep !== 'gun') humOn(true); snd('ui');
+  if (coop()) nsend({ t: 'ev', k: 'vd', i: G.bikes.indexOf(bk), x: +bk.x.toFixed(2), z: +bk.z.toFixed(2), f: +bk.face.toFixed(2) });
+}
+function vehFire(id, a, dir, dmg, fast) { gunVisual(id, a, dir, true); const s2 = G.pb[G.pb.length - 1]; if (s2 && dmg) s2.dmg = dmg; if (s2 && fast) { s2.v.multiplyScalar(fast); s2.l /= fast; } if (coop()) nsend({ t: 'ev', k: 'gs', g: id, a: [+a.x.toFixed(2), +a.y.toFixed(2), +a.z.toFixed(2)], d: [+dir.x.toFixed(3), +dir.y.toFixed(3), +dir.z.toFixed(3)] }); }
 function rideStep(dt, mvx, mvz, moving) {
-  const P = G.P, bk = P.ride;
-  if (P.st !== 'ride') { /* knocked off */ bk.rider = null; bk.x = P.pos.x; bk.z = P.pos.z; bk.face = P.face; P.ride = null; const w = P.wep === 'gun'; G.blades.forEach(b => b.g.visible = !w); if (P.gun) P.gun.visible = w; return; }
-  const boost = held('dodge') && P.en > 0, top = boost ? 46 : 30;
-  if (moving) { P.face += angDiff(P.face, Math.atan2(mvx, mvz)) * Math.min(1, dt * 3.2); P.spd = lerp(P.spd, top * Math.min(1, Math.hypot(mvx, mvz)), dt * 1.6); }
+  const P = G.P, bk = P.ride, V = VEH[bk.kind];
+  if (P.st !== 'ride') { bk.rider = null; bk.x = P.pos.x; bk.z = P.pos.z; bk.face = P.face; P.ride = null; vehShow(P); if (coop()) nsend({ t: 'ev', k: 'vd', i: G.bikes.indexOf(bk), x: bk.x, z: bk.z, f: bk.face }); return; }
+  const fly = bk.kind === 'gun', boost = !fly && held('dodge') && P.en > 0, top = boost ? V.boost : V.top;
+  if (moving) { P.face += angDiff(P.face, Math.atan2(mvx, mvz)) * Math.min(1, dt * V.turn); P.spd = lerp(P.spd, top * Math.min(1, Math.hypot(mvx, mvz)), dt * (bk.kind === 'tank' ? 1 : 1.6)); }
   else P.spd = lerp(P.spd, 0, dt * 1.8);
   if (boost && moving) P.en = Math.max(0, P.en - 24 * dt);
-  if (pressed.has('jump') && P.ground) { P.vy = 7; P.ground = false; snd('jump'); }
-  const ox = P.pos.x, oz = P.pos.z; P.pos.x += Math.sin(P.face) * P.spd * dt; P.pos.z += Math.cos(P.face) * P.spd * dt;
-  const tx = P.pos.x, tz = P.pos.z; hitBox(P.pos, .9, G.boxes); if (Math.hypot(P.pos.x - tx, P.pos.z - tz) > .05) { P.spd *= Math.pow(.05, dt * 6); if (P.spd > 18 && (!G.bonk || G.bonk < G.t)) { G.bonk = G.t + .5; shake = .35; snd('hit'); } }
-  /* ram anything in the way */
-  if (P.spd > 14 && !G.remote) G.enemies.forEach(e => { if (!e.alive || e.target || (e.rammed && e.rammed > G.t)) return; if (Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) < e.rad + 1.1) { e.rammed = G.t + .6; hurt(e, 12 + P.spd * .8, P.face, 2.6); P.spd *= .7; } });
+  if (fly) { bk.alt = bk.alt === undefined ? 0 : bk.alt; if (bk.landing) { bk.alt = Math.max(0, bk.alt - 9 * dt); if (bk.alt <= .05 && P.pos.y < .3) { dismount(true); return; } } else { if (held('jump')) bk.alt = Math.min(20, bk.alt + 9 * dt); if (held('dodge')) bk.alt = Math.max(0, bk.alt - 11 * dt); if (moving && bk.alt < 2.5 && P.spd > 8) bk.alt = Math.min(20, bk.alt + 5 * dt); }
+    P.vy = (bk.alt - P.pos.y) * 4 + 22 * dt; }
+  else if (bk.kind === 'bike' && pressed.has('jump') && P.ground) { P.vy = 7; P.ground = false; snd('jump'); }
+  P.pos.x += Math.sin(P.face) * P.spd * dt; P.pos.z += Math.cos(P.face) * P.spd * dt;
+  const tx = P.pos.x, tz = P.pos.z; hitBox(P.pos, V.rad, fly ? G.boxes.filter(q => q.h > P.pos.y - .5) : G.boxes);
+  if (Math.hypot(P.pos.x - tx, P.pos.z - tz) > .05) { P.spd *= Math.pow(.05, dt * 6); if (P.spd > 14 && (!G.bonk || G.bonk < G.t)) { G.bonk = G.t + .5; shake = .35; snd('hit'); } }
+  if (!fly && P.spd > (bk.kind === 'tank' ? 6 : 14) && !G.remote) G.enemies.forEach(e => { if (!e.alive || e.target || (e.rammed && e.rammed > G.t)) return; if (Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) < e.rad + V.rad + .2) { e.rammed = G.t + .6; hurt(e, (bk.kind === 'tank' ? 40 : 12) + P.spd * .8, P.face, bk.kind === 'tank' ? 3.2 : 2.6); if (bk.kind === 'bike') P.spd *= .7; } });
+  /* guns */
+  P.cd = (P.cd || 0) - dt; const trig = pressed.has('attack') || held('attack') || mouseL;
+  if (trig && P.cd <= 0 && bk.kind !== 'bike') {
+    bk.g.updateMatrixWorld(true); const a = bk.g.userData.tip.getWorldPosition(new V3()), dir = aimDir(a);
+    if (fly && !(G.lockT || autoAim())) dir.y = -.18, dir.normalize();
+    if (bk.kind === 'tank') { P.cd = 1.1; vehFire('nova', a, dir, 55, 2.6); shake = Math.max(shake, .35); }
+    else { P.cd = .13; const rgt = new V3(Math.cos(P.face), 0, -Math.sin(P.face)); [-1, 1].forEach(sd => vehFire('spark', a.clone().addScaledVector(rgt, sd * 1.1), dir, 14)); }
+  }
   bk.x = P.pos.x; bk.z = P.pos.z; bk.face = P.face;
   const lean = clamp(angDiff(bk.g.rotation.y, P.face) * 2, -.45, .45);
-  bk.g.position.set(P.pos.x, P.pos.y + .12, P.pos.z); bk.g.rotation.set(-P.vy * .02, P.face, -lean);
-  if (Math.random() < P.spd / 40) burst(G.sparks, new V3(P.pos.x - Math.sin(P.face) * 1.6, .5, P.pos.z - Math.cos(P.face) * 1.6), new THREE.Color(0x7fe8ff), 1, 2, .3, 0);
+  bk.g.position.set(P.pos.x, P.pos.y + .12, P.pos.z); bk.g.rotation.set(fly ? -P.spd * .004 : -P.vy * .02, P.face, -lean * (bk.kind === 'tank' ? .25 : 1));
+  if (bk.kind === 'tank' && bk.g.userData.tur) bk.g.userData.tur.rotation.y = angDiff(P.face, camFace());
+  if (Math.random() < P.spd / 40) burst(G.sparks, new V3(P.pos.x - Math.sin(P.face) * (V.rad + .8), P.pos.y + .5, P.pos.z - Math.cos(P.face) * (V.rad + .8)), new THREE.Color(0x7fe8ff), 1, 2, .3, 0);
+}
+/* ---------- hover bike race: a lap of every town gate, alone or against your partner ---------- */
+function bikeRaceStart(fromNet) {
+  if (G.race) return; if (!fromNet && coop() && NET.role === 'guest') { banner('', 'Your partner is the host and starts races'); return; }
+  if (!fromNet && coop()) nsend({ t: 'ev', k: 'br' });
+  const pts = G.towns.map(t => [t.gx + Math.sin(t.fa) * 6, t.gz + Math.cos(t.fa) * 6]).concat([[0, 0]]);
+  const rings = pts.map(([x, z], i) => { const m = new THREE.Mesh(new THREE.TorusGeometry(6, .4, 8, 32), new THREE.MeshBasicMaterial(Object.assign({ color: i === pts.length - 1 ? 0xffd23f : 0x5ae8ff, opacity: .8 }, ADD))); m.position.set(x, 4.5, z); G.s.add(m); return m; });
+  G.race = { pts, rings, i: 0, cd: 3.5, t: 0, last: 4, done: 0 }; NET.bf = 0;
+  banner('Hover bike race', 'Fly through every ring, then back to the pad. Best on this world: ' + (S.bikeBest && S.bikeBest[G.wk] ? fmt(S.bikeBest[G.wk]) : 'none yet'));
+}
+function updBikeRace(dt) {
+  const R = G.race, P = G.P;
+  R.rings.forEach((m, i) => { m.visible = i >= R.i && !R.done; m.material.opacity = i === R.i ? .95 : .3; m.rotation.y += dt; m.scale.setScalar(i === R.i ? 1 + Math.sin(G.t * 6) * .05 : .8); });
+  if (R.done) return;
+  if (R.cd > 0) { R.cd -= dt; const n = Math.ceil(R.cd); if (n !== R.last && n >= 1 && n <= 3) { R.last = n; banner(String(n), ''); snd('ui'); } if (R.cd <= 0) { banner('Go!', ''); snd('surge'); } return; }
+  R.t += dt; $('#spec').textContent = 'Bike race \u00b7 ' + fmt(R.t) + ' \u00b7 ring ' + Math.min(R.i + 1, R.pts.length) + '/' + R.pts.length;
+  const [x, z] = R.pts[R.i]; if (Math.hypot(P.pos.x - x, P.pos.z - z) < 8) { R.i++; snd('buy'); burst(G.sparks, new V3(x, 4, z), new THREE.Color(0x5ae8ff), 24, 8, .5);
+    if (R.i >= R.pts.length) { R.done = R.t; S.bikeBest = S.bikeBest || {}; const old = S.bikeBest[G.wk], best = !old || R.t < old; if (best) S.bikeBest[G.wk] = R.t; const pay = best ? 120 : 40; addCr(pay, P.pos.clone().setY(2)); save(); snd('free');
+      if (coop()) nsend({ t: 'ev', k: 'bf', tm: +R.t.toFixed(2) });
+      const vs = coop() ? (NET.bf ? (R.t < NET.bf ? ' You beat your partner!' : ' Your partner won by ' + fmt(R.t - NET.bf) + '.') : ' Your partner is still racing.') : '';
+      banner(best ? 'New best: ' + fmt(R.t) + '!' : 'Finished in ' + fmt(R.t), '+' + pay + ' credits.' + vs);
+      setTimeout(() => { if (G && G.race === R) { R.rings.forEach(m => G.s.remove(m)); G.race = null; } }, 4000); } }
 }
 function updUse(dt) {
   const P = G.P, pr = $('#prompt'); let best = null, bd = 1e9;
   const near = (x, z, rad, text, act) => { const d = Math.hypot(P.pos.x - x, P.pos.z - z); if (d < rad && d < bd) { bd = d; best = { text, act }; } };
-  if (P.ride) best = { text: 'get off the bike', act: dismount };
+  if (P.ride) { best = { text: P.ride.kind === 'gun' ? 'land the gunship' : P.ride.kind === 'tank' ? 'climb out' : 'get off the bike', act: () => dismount() }; if (P.ride.kind === 'bike' && G.roamW && !G.race && Math.hypot(P.pos.x, P.pos.z) < 16 && !G.remote) best = { text: 'start a bike race (or ride on)', act: () => bikeRaceStart() }; }
   else if (!P.out && !G.lost) {
-    (G.bikes || []).forEach(bk => { if (!bk.rider) near(bk.x, bk.z, 3, 'ride the hover bike', () => mount(bk)); });
+    (G.bikes || []).forEach(bk => { if (!bk.rider && !bk.taken) near(bk.x, bk.z, bk.kind === 'bike' ? 3 : 4.5, (bk.kind === 'bike' ? 'ride the ' : 'climb into the ') + VEH[bk.kind].n, () => mount(bk)); });
     if (!G.remote) {
       if (G.roamW) { G.chests.forEach(c => { if (!c.open) near(c.x, c.z, 2.8, 'open the chest', () => openChest(c)); }); G.caves.forEach(c => near(c.mx, c.mz, 5, 'go into the cave', () => enterCave(c))); if (G.shipAt && !G.shipCall) near(G.shipAt.x, G.shipAt.z, 8, 'board your ship', () => backToSpace()); }
       if (G.q === 'cave') { if (G.cchest && !G.cchest.open) near(G.cchest.x, G.cchest.z, 3, 'open the treasure', () => openChest(G.cchest)); near(0, 27, 5, 'leave the cave', () => enterCity(G.wi, G.ci, 'roam', G.ret)); }
@@ -3286,7 +3355,7 @@ function loop() {
 loop();
 cloudSync();
 window.bpBugGame = () => 'Lumen Blades' + (mode === 'ground' && G ? ': ' + WORLDS[G.wi].cities[G.ci] + ', ' + WORLDS[G.wi].n : mode === 'space' ? ': flying' : '');
-window.__lb = { mount, dismount, callShip, openChest, enterCave, toRoam, townAt, spawn, get TOUCH() { return TOUCH; }, makeTarget, chalEnd, WH, openWheel, closeWheel, wheelSel, makeElite, eliteBlocks, BAY, WUP, launchMissile, launchIon, chargeBeam, spaceSec, dropShield, gearUp, enemyLob, GUNS, NADES, setWep, fireGun, throwNade, renderArmory, deflect, wardenDeflects, MZ, get AC() { return AC; },  story, storyNext, get storyOn() { return storyOn; }, queueStory, playQueue, makeDroid, openStation, jobDone, get G2() { return G; }, get SEC() { return SEC; }, get WORLDS() { return WORLDS; }, loadSector, startDread, dif, NET, hostNet, joinNet, startRace, get G() { return G; }, SP, S, enterCity, backToSpace, openForge, play, get mode() { return mode; }, press, K, TI };
+window.__lb = { bikeRaceStart, VEH, mount, dismount, callShip, openChest, enterCave, toRoam, townAt, spawn, get TOUCH() { return TOUCH; }, makeTarget, chalEnd, WH, openWheel, closeWheel, wheelSel, makeElite, eliteBlocks, BAY, WUP, launchMissile, launchIon, chargeBeam, spaceSec, dropShield, gearUp, enemyLob, GUNS, NADES, setWep, fireGun, throwNade, renderArmory, deflect, wardenDeflects, MZ, get AC() { return AC; },  story, storyNext, get storyOn() { return storyOn; }, queueStory, playQueue, makeDroid, openStation, jobDone, get G2() { return G; }, get SEC() { return SEC; }, get WORLDS() { return WORLDS; }, loadSector, startDread, dif, NET, hostNet, joinNet, startRace, get G() { return G; }, SP, S, enterCity, backToSpace, openForge, play, get mode() { return mode; }, press, K, TI };
 </script>
 </body>
 </html>
