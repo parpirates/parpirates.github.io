@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Bullion Holler | Bluegrass Pixel Co.</title>
-<meta name="description" content="Slip into a Kentucky gold depository, a riverboat party, a creaky distillery, a racetrack on race day or a pitch-dark coal mine, open the vault, and carry out all you dare. A first-person heist with four crew members, five vaults, a gear shop, leaderboards and 2-player online co-op. Free, on phone or computer.">
+<meta name="description" content="Slip into a Kentucky gold depository, a riverboat party, a creaky distillery, a racetrack on race day, a pitch-dark coal mine or a moving night train, open the vault, and carry out all you dare. A first-person heist with four crew members, six vaults, a gear shop, leaderboards and 2-player online co-op. Free, on phone or computer.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bluegrass Pixel Co.">
 <meta property="og:title" content="Bullion Holler">
-<meta property="og:description" content="Slip into a Kentucky gold depository, a riverboat party, a creaky distillery, a racetrack on race day or a pitch-dark coal mine, open the vault, and carry out all you dare. A first-person heist with four crew members, five vaults, a gear shop, leaderboards and 2-player online co-op. Free, on phone or computer.">
+<meta property="og:description" content="Slip into a Kentucky gold depository, a riverboat party, a creaky distillery, a racetrack on race day, a pitch-dark coal mine or a moving night train, open the vault, and carry out all you dare. A first-person heist with four crew members, six vaults, a gear shop, leaderboards and 2-player online co-op. Free, on phone or computer.">
 <meta property="og:url" content="https://bluegrasspixel.com/bullion-holler/">
 <meta property="og:image" content="https://bluegrasspixel.com/bullion-holler/preview.jpg">
 <meta property="og:image:width" content="1200">
@@ -38,7 +38,7 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 h1{font-size:clamp(38px,8vw,76px);color:var(--gold);text-shadow:0 4px 0 #5e1c2c}
 h2{font-size:clamp(32px,6vw,52px);color:var(--gold)}
 .lede{max-width:56ch;margin:8px 0 14px;font-size:18px}
-#vaults{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:8px}#crew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#vaults{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:8px}#crew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #vaults button,#crew button{background:#46203c;text-align:left;padding:10px 12px;border:2px solid transparent}
 #vaults b,#crew b{display:block;font-size:19px;color:var(--gold)}
 #vaults span,#crew span{font-size:15px;line-height:1.25;display:block}
@@ -142,8 +142,8 @@ const LEVELS=[
  n:12,val:150000,one:'cash box',many:'Cash boxes',unit:'cash',loot:i=>[20+(i%4)*1,i<4?11.25:i<8?10.65:10.05],
  start:{ex:[2.4,13.6],yaw:-1.9,truck:[2.4,15.9],cells:[]},drv:{ex:[19.5,13.6],yaw:Math.PI/2,truck:[19.5,15.9],cells:[]},
  hint:'Keep your hands empty and walk, and you\u2019re just another guest. Staff areas are off limits.',hintD:'You tied up by the service hatch. Keep your hands empty and walk to blend in.',
- w:{ride:'the rowboat',pry:'Pry the service hatch',pried:'Hatch open.',sneak:'Find the purser in the red coat and lift his key',sneakA:'Get to the rowboat',find:'Lift the purser\u2019s key, or drill the safe room',door:'safe room',enter:'Unlock the safe room',alarm:'The rowboat can\u2019t wait long.',sealed:'Get to the rowboat'}},
-{id:'bullion-3',name:'Distillery Rickhouse',blurb:'Creaky floors and heavy barrels. Send them down the chute, then follow.',out:'F',in:[3,2,23,15],rick:true,seal:true,alt:[5,19.6],shirt:0x8a7440,
+ w:{ride:'the rowboat',pry:'Pry the service hatch',pried:'Hatch open.',sneak:'Find the purser in the red coat and lift his key',sneakA:'Get to the rowboat',find:'Lift the purser\u2019s key, or drill the safe room',door:'safe room',enter:'Unlock the safe room',alarm:'The rowboat can\u2019t wait long.',sealed:'Get to the rowboat',clock:'until the rowboat leaves',late:'The rowboat had to leave without you.'}},
+{id:'bullion-3',name:'Distillery Rickhouse',blurb:'Creaky floors and heavy barrels. Send them down the chute, then follow.',out:'F',in:[3,2,23,15],rick:true,seal:true,hush:.5,fast:1.4,alt:[5,19.6],shirt:0x8a7440,
  map:['FFFFFFFFFFFFFFFFFFFFFFFFFFF','F.........................F','F..#####################..F','F..#.....#.......#.....#..F','F..#.....#..k.k..#.kk..#..F','F..#.....#c......#....c#..F','F..###V###.......###D###..F','F..#..x.....x.....x....#..F','F..#.BBBBBxBBBBB.BBBBB.#..F','F..#..x......x....x....#..F','F..#BBBBxBBBBB.BBBBBBx.#..F','F..T.......x......x....#..F','F..#.BBBBB.BBBBBxBBBB..#..F','F..#....x........x.....#..F','F..#.c....c.......c....#..F','F..#########SSS#########..F','F.........................F','F.....c.......c......c....F','F....cc...................F','F.........c.......cc......F','F.........................F','FFFFFFFFFFFFFFFFFFFFFFFFFFF'],
  routes:[[[10,18],[20,18],[20,16],[10,16]],[[4,7],[22,7],[22,9],[4,9]],[[4,13],[22,13],[22,11],[4,11]],[[13,5],[13,7],[20,7],[20,5],[20,7],[13,7]],[[10,9],[10,7],[4,7],[4,9]],[[16,13],[16,11],[14,9],[10,13]],[[24,3],[24,14]],[[1,4],[1,14]]],
  spawn:[[13,5],[20,5]],V:[6,6,0],T:[3,11,0,-1],S:13,H:[19.5,4],lock:[15.5,2.8,15.5,3.2,0],
@@ -173,7 +173,17 @@ const LEVELS=[
  n:14,val:150000,one:'pay box',many:'Pay boxes',unit:'boxes',loot:i=>[2.2+(i%7)*.8,i<7?2.1:3.55],
  start:{ex:[5.2,19.4],yaw:-.8,truck:[3,19.4],cells:[[3,19],[2,19]]},drv:{ex:[22,10.3],yaw:.9,truck:[24.2,10.2],cells:[[24,10],[25,10]]},
  hint:'Junction boxes cut the power. In the dark, guards can barely see you unless your light is on.',hintD:'The service hatch is right here, and it opens beside the breakers.',
- w:{ride:'the mine cart',pry:'Pry the service hatch',pried:'Hatch open.',sneak:'',sneakA:'Get to the mine cart',find:'Open the payroll room: copy the foreman\u2019s code, or drill it',door:'payroll room',enter:'Enter the payroll code',alarm:'The mine gate is sealed. Use the hatch or the side door.',sealed:'Mine gate is sealed. Get out by the hatch or the side door',hack:'Copy the foreman\u2019s code'}}];
+ w:{ride:'the mine cart',pry:'Pry the service hatch',pried:'Hatch open.',sneak:'',sneakA:'Get to the mine cart',find:'Open the payroll room: copy the foreman\u2019s code, or drill it',door:'payroll room',enter:'Enter the payroll code',alarm:'The mine gate is sealed. Use the hatch or the side door.',sealed:'Mine gate is sealed. Get out by the hatch or the side door',hack:'Copy the foreman\u2019s code'}},
+{id:'bullion-6',name:'Night Train',blurb:'The vault is moving. Duck on the ledges when a tunnel comes.',out:'~',in:[9,3,38,7],train:true,leave:90,shirt:0x2b3f5e,ty:-1.25,
+ map:['~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~','~rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr~','~r......................................##~','~r....c..#########.#########.##T#######.##~','~r..c....#.k.k.k.#.#...#..k#.#...#....#.##~','~r.......D.......D.D...D...D.D...V....#.##~','~r...c...#.k.k.k.#.#..k#k..#.#c..#....#.##~','~r.....c.#########.#########.##########.##~','~r......................................##~','~rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr~','~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'],
+ routes:[[[18,5],[18,2],[28,2],[28,5]],[[10,5],[16,5]],[[20,5],[25,5]],[[18,8],[8,8],[7,5],[8,8]],[[32,5],[31,6],[32,4]],[[30,5],[28,5],[28,8],[39,8],[28,8]],[[39,2],[28,2]],[[25,5],[28,5],[39,2]]],
+ spawn:[[24,5],[39,5]],V:[33,5,-HP],T:[31,3,HP,-1],H:[26,4],lock:[20,6.3,20.2,6,Math.PI],
+ cams:[[32.42,3.72,-.96,.35],[22.42,3.72,-.96,.35]],lamps:[[13,3,5,0xffe2b0,11,17],[21,3,5,0xffe2b0,7,10],[25,3,5,0xffd090,7,10],[31,3,5,0xffe2b0,7,10],[35.5,2.8,5,0xffc23d,10,13],[5,3.4,5,0xffb765,8,16]],alarmAt:[28,5],
+ tubes:[[13,5],[21,5],[25,5],[31,5],[35.5,5]],
+ n:14,val:150000,one:'mail sack',many:'Mail sacks',unit:'sacks',loot:i=>[34.25+(i%7)*.52,i<7?4.05:5.95],
+ start:{ex:[3.4,8],yaw:-HP,truck:[4,10.3],cells:[]},drv:{ex:[35.5,2],yaw:HP,truck:[35.5,-.3],cells:[]},
+ hint:'Go through the cars, or along the ledges outside. When the whistle blows, get off the ledge or crouch.',hintD:'The mail car hatch is just behind you. When the whistle blows, get off the ledge or crouch.',
+ w:{ride:'the truck',pry:'Pry the mail car hatch',pried:'Mail car hatch open.',sneak:'Work your way forward, through the cars or along the ledges',sneakA:'Get back to the truck',find:'Open the mail safe: copy the conductor\u2019s code, or drill it',door:'mail safe',enter:'Enter the safe code',alarm:'The train will stop at the next station.',sealed:'Get back to the truck',hack:'Copy the conductor\u2019s code',clock:'until the train reaches the station',late:'The train pulled into the station, and the sheriff was waiting.'}}];
 let L=LEVELS[0],MAP=L.map,W=27,H=24;
 const at=(x,y)=>(MAP[y]||'')[x]||L.out,cell=v=>Math.round(v/C);
 const inside=(x,y)=>x>=L.in[0]&&y>=L.in[1]&&x<=L.in[2]&&y<=L.in[3];
@@ -229,8 +239,9 @@ const oldT=tex(256,256,(g,w,h)=>{for(let y=0;y<8;y++){const v=rnd(-9,9)|0;g.fill
 const staveT=tex(128,64,(g,w,h)=>{for(let x=0;x<16;x++){const v=rnd(-14,14)|0;g.fillStyle=`rgb(${164+v},${104+v},${58+v})`;g.fillRect(x*8,0,8,h);g.fillStyle='#0004';g.fillRect(x*8,0,1,h);}g.fillStyle='#3a3436';for(const y of[4,16,42,54])g.fillRect(0,y,w,6);});
 const raceT=tex(256,256,(g,w,h)=>{g.fillStyle='#f1e8d0';g.fillRect(0,0,w,h);g.fillStyle='#2f5a48';g.fillRect(0,h*.6,w,h*.4);g.fillStyle='#d9a441';g.fillRect(0,h*.58,w,7);g.strokeStyle='#c9bd9c';g.lineWidth=2;for(let x=0;x<=w;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,h*.58);g.stroke();}g.strokeStyle='#23463a';g.lineWidth=5;for(let x=0;x<w;x+=64)g.strokeRect(x+9,h*.66,46,h*.26);speck(g,w,h,300,.06);});
 const rockT=tex(256,256,(g,w,h)=>{g.fillStyle='#4a4048';g.fillRect(0,0,w,h);for(let i=0;i<150;i++){const x=Math.random()*w,y=Math.random()*h,r=rnd(8,34);g.fillStyle=['#574b52','#3b333b','#63555a','#2f2930'][i%4];g.beginPath();for(let k=0;k<6;k++){const a=k/6*7+i;g.lineTo(x+Math.cos(a)*r*rnd(.6,1),y+Math.sin(a)*r*rnd(.5,.9));}g.fill();}g.fillStyle='#17141a';g.beginPath();g.moveTo(0,h*.56);for(let x=0;x<=w;x+=32)g.lineTo(x,h*.56+Math.sin(x/w*TAU)*10);for(let x=w;x>=0;x-=32)g.lineTo(x,h*.7+Math.sin(x/w*TAU+1)*9);g.fill();speck(g,w,h,900,.1);});
+const trainT=tex(256,256,(g,w,h)=>{g.fillStyle='#6b1f33';g.fillRect(0,0,w,h);g.fillStyle='#511526';for(let x=0;x<w;x+=32)g.fillRect(x,h*.55,3,h*.45);g.fillStyle='#d9a441';g.fillRect(0,h*.5,w,7);g.fillRect(0,h*.93,w,5);g.fillRect(0,10,w,5);for(let i=0;i<2;i++){g.fillStyle='#d9a441';g.fillRect(18+i*128,34,92,82);g.fillStyle='#2a2036';g.fillRect(23+i*128,39,82,72);g.fillStyle='#ffd58a55';g.beginPath();g.moveTo(23+i*128,39);g.lineTo(75+i*128,39);g.lineTo(23+i*128,95);g.fill();}speck(g,w,h,300,.05);});
 const waterT=tex(256,256,(g,w,h)=>{g.fillStyle='#3a2146';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){g.fillStyle=['#5d3057','#a8506299','#e08a6066','#28163a'][i%4];g.fillRect(Math.random()*w,Math.random()*h,rnd(12,46),rnd(1,4));}},24,24);
-Object.assign(M,{boat:lam(0xffffff,{map:boatT}),white:lam(0xf6efdc),wine:lam(0x7c2338),green:lam(0x4f8f5a),bulb:bas(0xffe6a0),wood:lam(0xffffff,{map:woodT}),stave:lam(0xffffff,{map:staveT}),head:lam(0xb98450),pale:lam(0xe0b077),race:lam(0xffffff,{map:raceT}),rock:lam(0xffffff,{map:rockT}),coal:lam(0x1d1a20),sack:lam(0xd9b77c),tin:lam(0x3a3038)});
+Object.assign(M,{boat:lam(0xffffff,{map:boatT}),white:lam(0xf6efdc),wine:lam(0x7c2338),green:lam(0x4f8f5a),bulb:bas(0xffe6a0),wood:lam(0xffffff,{map:woodT}),stave:lam(0xffffff,{map:staveT}),head:lam(0xb98450),pale:lam(0xe0b077),race:lam(0xffffff,{map:raceT}),rock:lam(0xffffff,{map:rockT}),train:lam(0xffffff,{map:trainT}),coal:lam(0x1d1a20),sack:lam(0xd9b77c),tin:lam(0x3a3038)});
 const caskM=[M.stave,M.head,M.head];
 const keg=(p,x,y,z,r,l,gold)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);for(const k of[-1,1]){const h=new T.Mesh(new T.CylinderGeometry(k<0?r:r*.88,k<0?r*.88:r,l/2,14),caskM);h.position.y=k*l/4;g.add(h);if(gold){const b=new T.Mesh(new T.CylinderGeometry(r*.99,r*.99,.07,14,1,true),M.gold);b.position.y=k*l*.27;g.add(b);}}return g;};
 const skins=[0xf0c39d,0xb97c52,0x7e4f35,0xe3ab82],doors=[],cams=[],bars=[];let shutter,grate,vault,vf,drill,bit,locker,truck,ring,wheel,alarmL,water,torch,LV=-1;const boxesF=[],tubes=[];
@@ -278,6 +289,26 @@ function buildRace(cx,cz,iw,id,fx,fz){
  sign('HOLLER MEADOWS RACEWAY',cx-3.5*C,WH+.75,z1+.5,13,1.5);
 }
 
+/* the night train: it stands still and the country rolls past it */
+let track=null;const roll=[],TL=100;
+function buildTrain(cx,cz){
+ const gy=-1.9,w=40*C;const gt=dirtT.clone();gt.wrapS=gt.wrapT=T.RepeatWrapping;gt.repeat.set(40,34);gt.needsUpdate=true;track={map:gt,g:null};flat(400,340,lam(0xffffff,{map:gt}),cx,gy,cz);
+ roll.length=0;const add=(o,x,span)=>{root.add(o);roll.push({o,x,span});};
+ for(let i=0;i<44;i++){const g=new T.Group(),s=rnd(1,2);cyl(.25*s,.35*s,2*s,M.desk,0,s,0,g,6);const t=new T.Mesh(new T.ConeGeometry(2.2*s,6*s,7),lam([0x28443a,0x33523f,0x463346][i%3]));t.position.y=4.6*s;g.add(t);g.position.set(0,gy,cz+(i%2?1:-1)*rnd(26,60));add(g,i*6.8,300);}
+ for(let i=0;i<8;i++){const g=new T.Group();box(.25,8,.25,M.desk,0,4,0,g);box(.2,.2,2.4,M.desk,0,7.3,0,g);g.position.set(0,gy,cz-19.5);add(g,i*37.5,300);}
+ {const n=150,m=new T.InstancedMesh(new T.BoxGeometry(.5,.16,4.2),M.desk,n),o=new T.Object3D();for(let i=0;i<n;i++){o.position.set(i*1.6-120,0,0);o.updateMatrix();m.setMatrixAt(i,o.matrix);}m.position.set(cx,gy+.08,cz);m.frustumCulled=false;root.add(m);track.ties=m;}
+ for(const s of[-1.5,1.5])box(400,.2,.16,M.steel,cx,gy+.24,cz+s,root);
+ box(39*C,.35,7*C,lam(0xffffff,{map:plankT}),20.5*C,-.18,5*C,root);box(39*C,.7,3.4,M.dark,20.5*C,-.7,5*C,root);
+ for(const x of[3,7,11,16,20,26,30,37])for(const z of[-1.5,1.5]){for(const d of[-.7,.7])cyl(.62,.62,.24,M.dark,x*C+d,-1.05,cz+z,root,14).rotation.x=HP;}
+ for(const z of[1,9]){for(const y of[.55,1.05])box(40*C,.07,.07,M.gold,21*C,y,(z+(z<5?.45:-.45))*C,root);for(let x=1.6;x<41;x+=1)box(.07,1.05,.07,M.dark,x*C,.52,(z+(z<5?.45:-.45))*C,root);}
+ for(const[a,b]of[[9,17],[19,27],[29,38]]){const x=(a+b)/2*C,l=(b-a+1)*C;box(l,.22,5*C,M.cream,x,WH+.1,cz,root);box(l+.5,.3,5*C+.5,M.dark,x,WH+.3,cz,root);box(l-1.5,.5,2.6*C,M.wine,x,WH+.65,cz,root);for(let i=0;i<3;i++)cyl(.25,.3,.5,M.dark,(a+1.5+i*(b-a-3)/2)*C,WH+1.1,cz,root,8);flat(l-C,3*C,lam(0xffffff,{map:carpetT}),x,.012,cz);}
+ box(3.2*C,3.2,4.4*C,M.dark,41.4*C,1.6,cz,root);{const e=cyl(1.9,1.9,16,M.dark,46*C,1.7,cz,root,20);e.rotation.z=HP;for(const x of[43.5,45.5,47.5]){const r=cyl(1.96,1.96,.25,M.gold,x*C,1.7,cz,root,20);r.rotation.z=HP;}cyl(.6,.45,2,M.dark,48*C,4.4,cz,root,12);cyl(.8,.6,.4,M.gold,48*C,5.5,cz,root,12);box(.6,.6,.6,bas(0xffedb0),49.2*C,3.2,cz,root);}
+ // the tunnel: outer walls, a roof above the cars, and rock hanging low over both ledges
+ const t=new T.Group(),rm=M.rock.clone();rm.map=rockT.clone();rm.map.wrapS=rm.map.wrapT=T.RepeatWrapping;rm.map.repeat.set(30,3);rm.map.needsUpdate=true;for(const s of[-1,1]){box(TL,9,1,rm,TL/2,2.6,s*7.6*C,t);box(TL,3.2,1.25*C,rm,TL/2,2.95,s*3.12*C,t);box(TL,4,4*C,rm,TL/2,5.6,s*5.6*C,t);}box(TL,1,16*C,rm,TL/2,7.2,0,t);for(const s of[-1,1])box(3,14,9*C,rm,0,5,s*12*C,t);box(3,6,18*C,rm,0,10.4,0,t);
+ t.position.set(400,0,cz);root.add(t);track.g=t;
+ sign('HOLLER NIGHT MAIL',13*C,WH-.45,7.5*C+.08,6,.6);
+}
+
 /* the coal company: offices up top, old tunnels below, all of it underground */
 function buildMine(cx,cz,iw,id,rock){
  const g=new T.BoxGeometry(C,WH,C);inst(g,M.rock,rock,WH/2);{const a=M.rock.clone();a.map=rockT.clone();a.map.wrapS=a.map.wrapT=T.RepeatWrapping;a.map.repeat.set(16,13);a.map.needsUpdate=true;flat(iw,id,a,cx,-.01,cz);const c=new T.Mesh(new T.PlaneGeometry(iw,id),a);c.rotation.x=HP;c.position.set(cx,WH,cz);root.add(c);}
@@ -299,16 +330,16 @@ function buildLevel(n){
  if(root!==scene){scene.remove(root);junk(root);}
  root=new T.Group();scene.add(root);doors.length=cams.length=bars.length=lampL.length=tubes.length=0;torch=null;hemi.intensity=L.amb||1.15;moon.intensity=L.mine?0:.75;wheel=water=null;
  const boat=!!L.boat,rick=!!L.rick,race=!!L.race,cx=(L.in[0]+L.in[2])/2*C,cz=(L.in[1]+L.in[3])/2*C,iw=(L.in[2]-L.in[0]+1)*C,id=(L.in[3]-L.in[1]+1)*C;sky.position.set(cx,0,cz);
- M.shell=boat?M.boat:rick?M.wood:race?M.race:L.mine?M.wood:M.wall;const rock=[],rk=[],creak=[],wi=[],cr=[],fx=[],fz=[],post=[],rail=[];
+ M.shell=boat?M.boat:rick?M.wood:race?M.race:L.mine?M.wood:L.train?M.train:M.wall;const rock=[],rk=[],creak=[],wi=[],cr=[],fx=[],fz=[],post=[],rail=[];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=at(x,y);if(c==='#')wi.push([x,y]);if(c==='B')rk.push([x,y]);if(c==='m')rock.push([x,y,(x*3+y*5)%4*HP]);if(c==='x')creak.push([x,y,(x*5+y*3)%5*.03-.06]);if(c==='c')cr.push([x,y,(x*7+y*3)%4*.12-.18]);
   if(c==='F'){if(y===0||y===H-1)fx.push([x,y]);if(x===0||x===W-1)fz.push([x,y,HP]);}
   if(c==='r'&&boat){const v=x===1||x===W-2;rail.push([x+(x===1?.45:x===W-2?-.45:0),y+(y===1?.45:y===H-2?-.45:0),v?HP:0]);if((x+y)%4===0)post.push([x+(x===1?.45:x===W-2?-.45:0),y+(y===1?.45:y===H-2?-.45:0)]);}
-  if(c==='k'){if(boat&&x<14&&y>5){cyl(.95,.95,.07,M.white,x*C,.95,y*C,root,20);cyl(.9,1.0,.5,M.wine,x*C,.7,y*C,root,20);cyl(.1,.35,.9,M.dark,x*C,.45,y*C,root,10);cyl(.05,.07,.3,M.gold,x*C,1.12,y*C,root,8);}
+  if(c==='k'&&L.train&&x<18){box(1.5,.5,C*.8,M.wine,x*C,.3,y*C,root);box(.3,1.05,C*.8,M.red,x*C-.65,.6,y*C,root);box(.32,.1,C*.82,M.gold,x*C-.65,1.12,y*C,root);}else if(c==='k'){if(boat&&x<14&&y>5){cyl(.95,.95,.07,M.white,x*C,.95,y*C,root,20);cyl(.9,1.0,.5,M.wine,x*C,.7,y*C,root,20);cyl(.1,.35,.9,M.dark,x*C,.45,y*C,root,10);cyl(.05,.07,.3,M.gold,x*C,1.12,y*C,root,8);}
    else{box(C,.08,C*.6,M.desk,x*C,.95,y*C,root);box(C*.98,.9,C*.45,boat?M.wine:M.dark,x*C,.47,y*C,root);if(boat&&x<14)for(let i=0;i<4;i++)cyl(.05,.06,.34,[M.green,M.gold,M.red,M.white][i],x*C-.8+i*.5,1.15,y*C,root,8);else if((x+y)%2)box(.6,.42,.06,bas(0x8fe0c4),x*C,1.25,y*C,root);}}
   if(c==='D'){const v=at(x,y-1)==='#',g=new T.Group();g.position.set(x*C,0,y*C);root.add(g);const m=box(v?.18:C,2.7,v?C:.18,boat?M.wine:M.red,0,1.35,0,g);box(v?.2:.5,.5,v?.5:.2,bas(pub(x,y)?0xffe6a0:0xd6f5ea),0,.5,0,m);box(C,WH-2.7,C,M.shell,0,(WH+2.7)/2,0,g);doors.push({x,y,v,m,o:0});}}
  inst(new T.BoxGeometry(C,WH,C),M.shell,wi,WH/2);
  inst(boat?new T.CylinderGeometry(.85,.85,1.8,14):new T.BoxGeometry(1.9,1.9,1.9),M.crate,cr,boat?.9:.95);
- horses.length=0;if(rick)buildRick(cx,cz,iw,id,rk,creak,fx,fz);else if(L.mine)buildMine(cx,cz,iw,id,rock);else if(race)buildRace(cx,cz,iw,id,fx,fz);else if(!boat){
+ horses.length=0;track=null;if(rick)buildRick(cx,cz,iw,id,rk,creak,fx,fz);else if(L.train)buildTrain(cx,cz);else if(L.mine)buildMine(cx,cz,iw,id,rock);else if(race)buildRace(cx,cz,iw,id,fx,fz);else if(!boat){
   flat(320,320,lam(0xffffff,{map:dirtT}),cx,-.02,cz);flat(iw,id,lam(0xffffff,{map:floorT}),cx,.01,cz);box(iw,.25,id,lam(0xcfc6b4),cx,WH+.12,cz,root);
   box(21*C+.1,WH+1.3,.1,M.brick,12*C,(WH+1.3)/2,1.5*C-.04,root);for(const x of[6,18])box(9*C+.05,WH+1.3,.1,M.brick,x*C,(WH+1.3)/2,15.5*C+.04,root);
   box(3*C,1.3,.3,M.brick,12*C,WH+.65,15.5*C,root);box(.1,WH+1.3,14*C,M.brick,1.5*C-.04,(WH+1.3)/2,8.5*C,root);
@@ -337,14 +368,14 @@ function buildLevel(n){
  for(const l of L.lamps)lamp(...l);alarmL=lamp(L.alarmAt[0],3,L.alarmAt[1],0xffe9c4,8,18);for(const[x,y]of L.tubes)tubes.push(box(1.5,.06,.4,bas(0xfff6da),x*C,WH-.04,y*C,root));
  // dock shutter, pry-open shortcut, vault door, drill
  shutter=box(3*C,WH,.2,M.metal,L.S*C,WH/2,((L.Sy||15)+.3)*C,root);shutter.visible=false;
- grate=new T.Group();{const[x,y,r]=L.T;grate.position.set((x+(r?0:.5*L.T[3]))*C,0,(y+(r?.5:0))*C);grate.rotation.y=r;root.add(grate);if(r)box(.12,2.2,C,M.wine,0,1.1,0,grate);for(let i=0;i<9;i++)box(.08,2.2,.08,M.steel,0,1.1,-1.2+i*.3,grate);for(let i=0;i<3;i++)box(.1,.1,C,M.steel,0,.3+i*.8,0,grate);box(C,WH-2.2,C,M.shell,x*C,(WH+2.2)/2,y*C,root);}
+ grate=new T.Group();{const[x,y,r]=L.T;grate.position.set((x+(r?0:.5*L.T[3]))*C,0,(y+(r?.5*L.T[3]:0))*C);grate.rotation.y=r;root.add(grate);if(r)box(.12,2.2,C,M.wine,0,1.1,0,grate);for(let i=0;i<9;i++)box(.08,2.2,.08,M.steel,0,1.1,-1.2+i*.3,grate);for(let i=0;i<3;i++)box(.1,.1,C,M.steel,0,.3+i*.8,0,grate);box(C,WH-2.2,C,M.shell,x*C,(WH+2.2)/2,y*C,root);}
  const vg=new T.Group();vg.position.set(L.V[0]*C,0,L.V[1]*C);vg.rotation.y=L.V[2];root.add(vg);
  vault=new T.Group();vault.position.set(-1.15,1.6,.9);vg.add(vault);{const d=cyl(1.45,1.45,.45,M.steel,1.15,0,0,vault,28);d.rotation.x=HP;const r=new T.Mesh(new T.TorusGeometry(.62,.07,8,24),M.gold);r.position.set(1.15,0,.36);vault.add(r);for(let i=0;i<3;i++)box(1.24,.08,.08,M.gold,1.15,0,.36,vault).rotation.z=i*Math.PI/3;for(let i=0;i<10;i++){const a=i/10*TAU;cyl(.08,.08,.1,M.dark,1.15+Math.cos(a)*1.2,Math.sin(a)*1.2,.25,vault,8).rotation.x=HP;}}
  vf=box(C,WH,.12,M.steel,0,WH/2,.5,vg);
  drill=new T.Group();drill.position.set(.5,1.3,1.65);vg.add(drill);box(.5,.35,.6,M.red,0,0,0,drill);bit=cyl(.05,.09,.6,M.steel,0,0,-.5,drill);bit.rotation.x=HP;for(const x of[-.2,.2])box(.06,1.3,.06,M.dark,x,-.6,.2,drill);
  if(L.H)box(.9,.6,.08,bas(0x8fe0c4),L.H[0]*C,1.35,L.H[1]*C,root);
  locker=box(1,1.6,.6,lam(0x3f7f74),L.lock[0]*C,.8,L.lock[1]*C,root);locker.rotation.y=L.lock[4];box(.6,.2,.02,M.gold,0,.3,-.32,locker);box(.6,.2,.02,M.gold,0,.3,.32,locker);
- const barGeo=new T.BoxGeometry(.62,.2,.3);for(let i=0;i<L.n;i++){const[px,pz]=L.loot(i),g=new T.Group();box(boat?.95:1.1,.75,boat?.7:.8,M.dark,px*C,.375,pz*C,root);g.position.set(px*C,.86,pz*C);if(rick)keg(g,0,.32,0,.42,.95,true);else if(race){const s=new T.Mesh(new T.SphereGeometry(.3,10,8),M.sack);s.scale.set(1,.95,.8);s.position.y=.14;g.add(s);cyl(.09,.14,.16,M.sack,0,.45,0,g,8);cyl(.12,.12,.05,M.gold,0,.4,0,g,8);}else if(boat||L.mine){box(.6,.26,.4,L.mine?M.steel:M.wine,0,.04,0,g);for(let k=0;k<3;k++)box(.16,.1,.34,M.green,-.19+k*.19,.21,0,g);box(.62,.04,.42,M.gold,0,.16,0,g);}else for(let k=0;k<3;k++){const b=new T.Mesh(barGeo,M.gold);b.position.set(k===2?0:(k-.5)*.4,k===2?.21:0,0);b.rotation.y=HP;g.add(b);}root.add(g);bars.push(g);}
+ const barGeo=new T.BoxGeometry(.62,.2,.3);for(let i=0;i<L.n;i++){const[px,pz]=L.loot(i),g=new T.Group();box(boat?.95:1.1,.75,boat?.7:.8,M.dark,px*C,.375,pz*C,root);g.position.set(px*C,.86,pz*C);if(rick)keg(g,0,.32,0,.42,.95,true);else if(race||L.train){const s=new T.Mesh(new T.SphereGeometry(.3,10,8),M.sack);s.scale.set(1,.95,.8);s.position.y=.14;g.add(s);cyl(.09,.14,.16,M.sack,0,.45,0,g,8);cyl(.12,.12,.05,M.gold,0,.4,0,g,8);}else if(boat||L.mine){box(.6,.26,.4,L.mine?M.steel:M.wine,0,.04,0,g);for(let k=0;k<3;k++)box(.16,.1,.34,M.green,-.19+k*.19,.21,0,g);box(.62,.04,.42,M.gold,0,.16,0,g);}else for(let k=0;k<3;k++){const b=new T.Mesh(barGeo,M.gold);b.position.set(k===2?0:(k-.5)*.4,k===2?.21:0,0);b.rotation.y=HP;g.add(b);}root.add(g);bars.push(g);}
  // the getaway
  truck=new T.Group();root.add(truck);if(L.mine){const t=new T.Group();truck.add(t);t.position.y=.1;box(1.5,.9,2.4,M.steel,0,.95,0,t);box(1.3,.1,2.2,M.dark,0,1.42,0,t);for(const s of[-1,1]){box(.12,.16,2.6,M.red,s*.74,1.4,0,t);for(const z of[-.75,.75])cyl(.28,.28,.12,M.dark,s*.62,.3,z,t).rotation.z=HP;}box(.3,.3,.2,bas(0xffedb0),0,1.65,-1.2,t);truck.rotation.y=HP;}else if(race){box(2.2,2.1,4,M.white,0,1.6,.4,truck);box(2.24,.5,4.04,M.green,0,1.1,.4,truck);for(const s of[-1,1])for(const z of[-.5,1])box(.05,.5,.9,M.dark,s*1.12,2.05,z,truck);for(const[a,b]of[[-1,0],[1,0],[-1,1.1],[1,1.1]])cyl(.42,.42,.3,M.dark,a,.42,b,truck).rotation.z=HP;box(.14,.14,1.4,M.steel,0,.6,-2.2,truck);}else if(boat){box(1.5,.12,3.8,M.desk,0,-1.5,0,truck);for(const s of[-1,1]){box(.12,.6,3.8,M.red,s*.78,-1.25,0,truck);box(.08,.08,2.6,M.white,s*1.2,-.95,.2,truck).rotation.y=s*.5;}for(const z of[-1.9,1.9])box(1.6,.6,.12,M.red,0,-1.25,z,truck);for(const z of[-.8,.6])box(1.5,.08,.4,M.cream,0,-1.1,z,truck);truck.rotation.y=HP;for(let i=0;i<5;i++)box(.7,.05,.1,M.desk,0,-1.2+i*.45,-1.35,truck);}
  else{box(2.3,2.1,3.6,M.red,0,1.65,.9,truck);box(2.1,1.5,1.4,M.cream,0,1.35,-1.7,truck);box(1.8,.6,.05,bas(0x46203c),0,1.7,-2.42,truck);box(2.0,1.7,.05,M.dark,0,1.6,2.72,truck);for(const[a,b]of[[-1,-1.6],[1,-1.6],[-1,1.7],[1,1.7]])cyl(.5,.5,.35,M.dark,a,.5,b,truck).rotation.z=HP;for(const a of[-.7,.7])box(.35,.25,.06,bas(0xffedb0),a,.95,-2.43,truck);}
@@ -416,9 +447,9 @@ function begin(){                                    // solo start, or the host 
  if(NET.role==='guest'&&coop())return;audio();const id=Math.random()*1e9|0;setup(lvl,diff,coop(),id);if(G.co)nsend({t:'go',lvl,diff,role,id});}
 function setup(n,d,co,id){
  clearPeople();buildLevel(n);lvl=n;diff=d;const D=DIFF[d];
- G={id,t:0,co,alarm:false,alarmT:0,vault:false,vo:0,tunnel:false,code:false,drill:0,drilling:false,jam:false,jamDone:false,cells:[],guards:[],npc:[],left:Array(L.n).fill(true),max:role==='muscle'?150:100,tr:8,sh:10,cd:0,kos:0,civ:0,rev:0,use:0,useK:null,last:null,wave:co?16:22,waves:0,msgT:0,step:0,kick:0,locker:true,dn:0,over:false,noise:0,need:false,sent:0,lc:-1,told:false,blown:false,raced:-1,lure:3,smk:2,smoke:[],lures:[],ex2:null,pend:{},dark:0,pw:1,fuse:L.F?L.F.map(()=>true):[]};
+ G={id,t:0,co,alarm:false,alarmT:0,vault:false,vo:0,tunnel:false,code:false,drill:0,drilling:false,jam:false,jamDone:false,cells:[],guards:[],npc:[],left:Array(L.n).fill(true),max:role==='muscle'?150:100,tr:8,sh:10,cd:0,kos:0,civ:0,rev:0,use:0,useK:null,last:null,wave:co?16:22,waves:0,msgT:0,step:0,kick:0,locker:true,dn:0,over:false,noise:0,need:false,sent:0,lc:-1,told:false,blown:false,raced:-1,lure:3,smk:2,smoke:[],lures:[],ex2:null,pend:{},bonk:-1,horn:-1,clk:0,dark:0,pw:1,fuse:L.F?L.F.map(()=>true):[]};
  const drv=has('driver'),s=drv?L.drv:L.start;G.jamDone=has('crack');G.cells=s.cells;G.ex={x:s.ex[0]*C,z:s.ex[1]*C};
- truck.position.set(s.truck[0]*C,0,s.truck[1]*C);ring.position.x=G.ex.x;ring.position.z=G.ex.z;const at0=s.at||s.ex,sx=at0[0]*C,sz=at0[1]*C;
+ truck.position.set(s.truck[0]*C,L.ty||0,s.truck[1]*C);if(L.train)truck.rotation.y=-HP;ring.position.x=G.ex.x;ring.position.z=G.ex.z;const at0=s.at||s.ex,sx=at0[0]*C,sz=at0[1]*C;
  Object.assign(P,mk(),{role,hp:G.max,x:sx,z:sz,yaw:s.yaw,gun:L.guests?2:0});P.gear=bank.own;if(co){const r=Q.role;Object.assign(Q,mk(),{role:r,x:sx,z:sz,yaw:s.yaw,gun:P.gun});if(NET.role==='guest')P.x+=.9;else Q.x+=.9;mateBody=person(NET.role==='guest'?1:2,'crew');mateBody.cb=keg(mateBody.b,0,1.2,.55,.42,.95,true);mateBody.cb.rotation.z=HP;}
  inp.duck=inp.scope=inp.fire=inp.use=false;
  L.routes.slice(0,D.n+(co?2:0)).forEach(r=>addGuard(r));if(L.guests){if(L.purser)addNpc('purser',0);for(let i=0;i<L.guests;i++)addNpc('guest',i);}
@@ -428,7 +459,7 @@ function setup(n,d,co,id){
  say((co?'You and your partner share perks. ':'')+(drv?L.hintD:L.hint),7);last={};
 }
 /* the second getaway waits at the spot your crew didn\u2019t use */
-function second(){for(const o of extra)root.remove(o);extra.length=0;G.ex2=null;if(!crewOwn('truck'))return;const s=has('driver')?L.start:L.drv,e=L.alt||s.ex;G.ex2={x:e[0]*C,z:e[1]*C};const r=ring.clone();r.position.set(G.ex2.x,.05,G.ex2.z);const t=truck.clone();const p=L.alt?[L.alt[0]-2,L.alt[1]]:s.truck;t.position.set(p[0]*C,0,p[1]*C);root.add(r,t);extra.push(r,t);G.cells=G.cells.concat(L.alt?[[3,19],[3,20]]:s.cells);}
+function second(){for(const o of extra)root.remove(o);extra.length=0;G.ex2=null;if(!crewOwn('truck'))return;const s=has('driver')?L.start:L.drv,e=L.alt||s.ex;G.ex2={x:e[0]*C,z:e[1]*C};const r=ring.clone();r.position.set(G.ex2.x,.05,G.ex2.z);const t=truck.clone();const p=L.alt?[L.alt[0]-2,L.alt[1]]:s.truck;t.position.set(p[0]*C,L.ty||0,p[1]*C);root.add(r,t);extra.push(r,t);G.cells=G.cells.concat(L.alt?[[3,19],[3,20]]:s.cells);}
 const extra=[];
 function say(t,d=3.5){$('msg').textContent=t;$('msg').style.opacity=1;G.msgT=d;}
 const tell=(t,d)=>{say(t,d);if(G.co)nsend({t:'say',s:t,d});};
@@ -477,6 +508,13 @@ function gearStep(dt){for(const l of G.lures){l.t-=dt;l.n-=dt;if(l.n<=0&&l.t>0){
 function raceStep(dt){if(!L.race)return;const n=G.t/RACE|0,run=G.t%RACE>=RACE-RUN,k=(G.t%RACE-(RACE-RUN))/RUN;if(run&&G.raced!==n){G.raced=n;if(!G.alarm){say('They\u2019re off! Everybody\u2019s watching the race for 12 seconds.',3);[523,523,523,659,784,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.14,.14,'triangle'),i*120));}}
  for(const h of horses){h.g.visible=run;if(run){h.g.position.x=-62+k*200*h.v+h.o;h.g.position.y=Math.abs(Math.sin(G.t*11+h.o))*.18;h.legs.forEach((l,i)=>l.rotation.z=Math.sin(G.t*22+h.o+(i<2?0:2)+i%2*.6)*.8);}}if(run&&Math.random()<dt*9)hiss(.12,.16,220+Math.random()*120,2);}
 function mineStep(dt){if(G.dark>0&&(G.dark-=dt)<=0){G.dark=0;tone(90,.7,.25,'sawtooth',180);say('The power\u2019s back on.',2.5);}const t=G.dark>0?0:1;G.pw+=(t-G.pw)*Math.min(1,dt*(t?3:14));const f=G.pw*(G.dark>0&&G.dark>39.3&&Math.random()<.4?2:1);for(const l of lampL)if(l!==alarmL)l.intensity=l.userData.i*f;alarmL.intensity*=G.alarm?1:f;hemi.intensity=.17+((L.amb||1)-.17)*G.pw;for(const o of tubes)o.visible=G.pw>.4;boxesF.forEach((b,i)=>b.children[1].position.y=G.fuse[i]?-.1:-.3);for(const g of G.guards)if(!g.down&&g.kind==='guard'){g.k.material.opacity=.085+.16*(1-G.pw);}}
+function trainStep(dt){const n=G.t/TUN|0,k=G.t%TUN;
+ if(k>=33.5&&G.horn!==n){G.horn=n;for(const[f,d]of[[311,0],[370,0],[311,700],[370,700]])setTimeout(()=>tone(f,.6,.13,'sawtooth',f*.97),d);say(ledge(P)?'Tunnel coming! Crouch, or get off the ledge.':'Tunnel coming! Stay off the ledges, or crouch.',3.5);}
+ if(tunnel(P.x)&&ledge(P)&&!inp.duck&&!P.down&&G.bonk!==n){G.bonk=n;inp.duck=true;G.kick=1;hiss(.3,.6,240);say('Ouch! The tunnel roof is low out there. Crouch when the whistle blows.',4);hurt(35,'You met the tunnel roof the hard way.');if(G.over)return;}
+ G.clk-=dt;if(G.clk<=0){G.clk=.62;const v=tunnel(P.x)?.16:.06;hiss(.06,v,300,2);setTimeout(()=>hiss(.05,v*.8,260,2),110);}
+ const d=tunnel(P.x)?.35:1;G.pw+=(d-G.pw)*Math.min(1,dt*5);hemi.intensity=1.15*G.pw;}
+/* roll the country past the train, in the menu too */
+function rollTrain(t){const s=t*28;track.map.offset.x=(s/400*40)%1;track.ties.position.x=20.5*C-s%1.6;for(const r of roll)r.o.position.x=((r.x-s)%r.span+r.span)%r.span-95;if(track.g){const on=G&&G.t%TUN>=34;track.g.position.x=on?front():400;}truck.position.y=(L.ty||0)+Math.abs(Math.sin(t*9))*.05;}
 function flash2(){if(!L.mine||!G||P.down)return;P.light=!P.light;tone(P.light?900:600,.05,.12,'square');}
 function clearGear(){if(G){G.lures.forEach(l=>scene.remove(l.m));G.smoke.forEach(s=>scene.remove(s.g));}}
 
@@ -491,17 +529,18 @@ function goal(){const w=L.w;if(P.down)return 'You\u2019re down. Your partner can
  if(L.chute&&G.vault){if(P.gold)return 'Carry the barrel to the chute in the far corner';if(!G.sent)return 'Carry a barrel out of the reserve room';return waitS()&&dist(P,Q)>2.8?waitS():G.left.some(v=>v)?'Send more barrels, or slide down the chute':'That\u2019s all of them. Slide down the chute';}
  if(G.vault){if(!total())return 'Grab the '+L.unit;if(G.alarm&&L.leave)return `Get to ${w.ride}! ${Math.max(0,Math.ceil(L.leave-G.alarmT))} seconds`;return G.alarm&&!G.tunnel&&L.seal&&inside(cell(P.x),cell(P.z))?w.sealed:waitS()||`Reach ${w.ride}, or go back for more ${L.unit}`;}
  if(L.U&&!P.suit&&!G.blown&&!G.code&&!G.alarm)return 'Put on a stable jacket from the staff locker room, or stay out of sight';
- if(G.alarm&&L.leave)return `Everyone knows! ${Math.max(0,Math.ceil(L.leave-G.alarmT))} seconds until the rowboat leaves`;
+ if(G.alarm&&L.leave)return `Everyone knows! ${Math.max(0,Math.ceil(L.leave-G.alarmT))} seconds ${w.clock}`;
  if(!L.guests&&!inside(cell(P.x),cell(P.z)))return G.alarm?w.sneakA:w.sneak;
  if(G.code)return `Go open the ${w.door}`;if(G.jam)return 'The drill jammed. Restart it';if(G.drilling)return 'Hold out while the drill runs: '+Math.floor(G.drill*100)+'%';return w.find;}
 /* true when a player on the riverboat passes for a guest */
 const blends=p=>{if(!L.guests||G.alarm||p.gun!==2||p.duck||p.run)return false;const z=zone(cell(p.x),cell(p.z));return z===0||z===1&&p.suit;};
 /* race day: every 50 seconds the horses run for 12, and nobody is watching you */
-const RACE=50,RUN=12,racing=()=>!!L.race&&!G.alarm&&G.t%RACE>=RACE-RUN;
+const RACE=50,RUN=12,/* the train: a 100 m tunnel sweeps back along it every 46 seconds */
+TUN=46,front=()=>112-(G.t%TUN-38)*28,tunnel=x=>!!L.train&&G.t%TUN>=38&&x>front()&&x<front()+TL,ledge=p=>{const y=cell(p.z);return y===2||y===8;},racing=()=>!!L.race&&!G.alarm&&G.t%RACE>=RACE-RUN;
 
 /* ---------- Noise, suspicion and the alarm (host only) ---------- */
 function noise(x,z,r,hard){G.noise=Math.max(G.noise,r);if(guestSide()){nsend({t:'n',x,z,r,h:!!hard});return;}
- if(racing())r*=.5;if(hard&&L.guests&&!G.alarm&&!racing()){raise(L.boat?'That shot scared the whole boat.':'The whole grandstand heard that shot.',{x,z});return;}
+ if(racing())r*=.5;if(tunnel(x))r*=.3;if(hard&&L.guests&&!G.alarm&&!racing()){raise(L.boat?'That shot scared the whole boat.':'The whole grandstand heard that shot.',{x,z});return;}
  for(const g of G.guards){if(g.down||g.st==='alert')continue;const d=Math.hypot(g.x-x,g.z-z);if(d<r){suspect(g,x,z);if(hard&&d<r*.55)alert(g);}}}
 /* a noise from a closed door or a desk: go to the closest spot this guard can stand */
 function reach(g,x,z){const X=cell(x),Y=cell(z);if(!solid(X,Y))return[X,Y];const o=[];for(let j=-2;j<3;j++)for(let i=-2;i<3;i++)if(!solid(X+i,Y+j))o.push([X+i,Y+j,Math.hypot((X+i)*C-x,(Y+j)*C-z)]);for(const[a,b]of o.sort((p,q)=>p[2]-q[2]))if(path(cell(g.x),cell(g.z),a,b))return[a,b];return[X,Y];}
@@ -561,7 +600,7 @@ function did(k,mine,x,z){const c=k[0],n=+k.slice(1),who=mine?'':'Your partner: '
  else if(k==='B'){const o=mine?Q:P;me.gold+=o.gold;o.gold=0;if(mine)Q.gv=performance.now()+700;tone(1400,.18,.16,'triangle',2100);say(mine?'You have their bag. Get out of here.':'Your partner took your bag.',3);}
  else if(k==='R'){G.rev++;if(mine)Q.rv=performance.now()+700;if(mine){Q.down=false;Q.hp=60;}else{P.down=false;P.hp=60;}say('Back on your feet. '+(2-G.rev?'One more save left.':'No more saves.'),3);tone(660,.3,.2,'triangle',990);}}
 function openVault(){if(G.vault)return;G.vault=true;G.drilling=false;drill.visible=false;vf.visible=false;tone(90,1.2,.35,'sawtooth',50);say(`The ${L.w.door} is open!`,3);}
-function hurt(v){if(P.down||G.over)return;P.hp-=v;$('hurt').style.opacity=.75;tone(90,.15,.3,'sawtooth',50);if(P.hp<=0){P.hp=0;putDown();if(G.co&&coop()&&!Q.down){P.down=true;inp.scope=false;say(G.rev<2?'You\u2019re down! Your partner can help you up.':'You\u2019re down, and there are no saves left.',5);}else if(guestSide())P.down=true;else finish(false,`The guards took you down with ${total()} ${L.many.toLowerCase()} ${L.chute?'sent':'in the bag'}.`);}}
+function hurt(v,why){if(P.down||G.over)return;P.hp-=v;$('hurt').style.opacity=.75;tone(90,.15,.3,'sawtooth',50);if(P.hp<=0){P.hp=0;putDown();if(G.co&&coop()&&!Q.down){P.down=true;inp.scope=false;say(G.rev<2?'You\u2019re down! Your partner can help you up.':'You\u2019re down, and there are no saves left.',5);}else if(guestSide())P.down=true;else finish(false,why||`The guards took you down with ${total()} ${L.many.toLowerCase()} ${L.chute?'sent':'in the bag'}.`);}}
 
 /* ---------- Simulation ---------- */
 function step(dt){
@@ -579,7 +618,7 @@ function step(dt){
  if(mateBody){const m=mateBody;if(coop()){const k=Math.min(1,dt*12),ox=m.x,oz=m.z;if(Q.nx!=null){Q.x+=(Q.nx-Q.x)*k;Q.z+=(Q.nz-Q.z)*k;}m.x=Q.x;m.z=Q.z;m.a=Q.yaw+Math.PI;m.down=Q.down;m.duck=Q.duck;m.armed=Q.gun<2;m.sp=Math.hypot(m.x-ox,m.z-oz)/dt;m.s.visible=Q.down;m.cb.visible=!!(L.carry&&Q.gold);m.ln.visible=!Q.down;m.ln.quaternion.copy(cam.quaternion);pose(m,dt);}m.g.visible=coop();}
  if(G.alarm){G.alarmT+=dt;if(((G.alarmT*1.4)%1)<dt*1.4)tone(L.boat?420:620,.3,.09,L.boat?'sawtooth':'square',L.boat?415:440);}
  const pu=G.alarm?.5+.5*Math.sin(G.alarmT*7):0;alarmL.color.setRGB(1,G.alarm?.25:.9,G.alarm?.2:.76);alarmL.intensity=8+pu*12;hemi.color.setRGB(1,.85-pu*.25,.77-pu*.3);
- $('hurt').style.opacity=Math.max(0,+$('hurt').style.opacity-dt*1.5);gearStep(dt);raceStep(dt);if(L.mine)mineStep(dt);ring.material.opacity=total()?.6+.3*Math.sin(G.t*4):.25;
+ $('hurt').style.opacity=Math.max(0,+$('hurt').style.opacity-dt*1.5);gearStep(dt);raceStep(dt);if(L.mine)mineStep(dt);if(L.train)trainStep(dt);ring.material.opacity=total()?.6+.3*Math.sin(G.t*4):.25;
  net(dt);
 }
 function player(dt){
@@ -595,11 +634,11 @@ function player(dt){
 }
 const creakAt=(x,z,v)=>{const n=near(x,z)*v;if(n>.05){tone(rnd(210,260),.28,.22*n,'sawtooth',rnd(120,150));hiss(.2,.12*n,900,6);}};
 function host(dt){
- if(G.drilling&&!G.jam){G.drill+=dt/(has('crack')?20:36);if(Math.random()<dt*.34)noise(L.V[0]*C,L.V[1]*C,(has('crack')?7:15)*(crewOwn('silencer')?.5:1));if(!G.jamDone&&G.drill>.5){G.jam=true;tell('The drill jammed! Get back and restart it.',4);tone(300,.4,.25,'sawtooth',90);}if(G.drill>=1){openVault();if(G.co)nsend({t:'did',k:'V',by:0});}}
+ if(G.drilling&&!G.jam){G.drill+=dt/(has('crack')?20:36)*(L.fast||1);if(Math.random()<dt*.34)noise(L.V[0]*C,L.V[1]*C,(has('crack')?7:15)*(crewOwn('silencer')?.5:1)*(L.hush||1));if(!G.jamDone&&G.drill>.5){G.jam=true;tell('The drill jammed! Get back and restart it.',4);tone(300,.4,.25,'sawtooth',90);}if(G.drill>=1){openVault();if(G.co)nsend({t:'did',k:'V',by:0});}}
  for(const c of cams){if(c.dead)continue;team().forEach((p,i)=>{const dx=p.x-c.g.position.x,dz=p.z-c.g.position.z,d=Math.hypot(dx,dz),v=!p.down&&!(G.dark>0)&&!blends(p)&&!smoked(c.g.position.x,c.g.position.z,p.x,p.z)&&d<9&&(dx*Math.sin(c.a)+dz*Math.cos(c.a))/d>.93&&los(c.g.position.x,c.g.position.z,p.x,p.z,false);c.see[i]=clamp(c.see[i]+(v?dt/(p.role==='tech'?3.5:1.5)*DIFF[diff].see:-dt*.6),0,1);if(v&&!i&&Math.random()<dt*6)tone(1500,.05,.1);});if(Math.max(...c.see)>=1&&!G.alarm)raise('A camera caught you.',team()[c.see[1]>c.see[0]?1:0]);}
  for(const g of G.guards){guard(g,dt);if(G.over)return;}for(const g of G.npc)npc(g,dt);
  if(G.alarm){G.wave-=dt;if(G.wave<=0&&G.waves<(G.co?4:3)){G.waves++;G.wave=G.co?22:28;const far=a=>Math.min(...team().map(p=>Math.hypot(a[0]*C-p.x,a[1]*C-p.z))),s=L.spawn.slice().sort((a,b)=>far(b)-far(a))[0];addGuard([s],'alert');tell('Backup is here.',2);}
-  if(L.leave&&G.alarmT>=L.leave){finish(false,'The rowboat had to leave without you.');return;}}
+  if(L.leave&&G.alarmT>=L.leave){finish(false,L.w.late);return;}}
  const up=team().filter(p=>!p.down);if(!up.length){finish(false,'The guards caught you both.');return;}
  const lost=team().length>1&&up.length<2;if((L.chute?G.sent:lost?up[0].gold:total())&&(!L.chute&&up.every(p=>dist(p,G.ex)<2.8)||G.ex2&&up.every(p=>dist(p,G.ex2)<2.8))){if(lost)(P.down?P:Q).gold=0;finish(true,lost?'One of you made it out.':G.alarm?`Loud, but you made ${L.w.ride}.`:'Nobody even knew you were there.');}
 }
@@ -613,7 +652,7 @@ function guard(g,dt){
  if(g.drug&&!g.down){g.drug-=dt;if(g.drug<=0){g.drug=0;knock(g,70);}}
  if(g.down){g.sleep-=dt;if(g.sleep<=0){g.down=false;g.hp=2;g.st='patrol';g.path=null;suspect(g,g.x,g.z);}look(g,dt);return;}
  let p=null,pd=99,seen=0;
- team().forEach((q,i)=>{const d=dist(g,q),ang=facing(g,q.x,q.z,d),rg=((q.duck?10:17)+(g.st==='alert'?10:0))*gloom(q,ang);let v=!q.down&&!smoked(g.x,g.z,q.x,q.z)&&d<rg&&(ang>.5||(d<1.6&&!q.duck))&&los(g.x,g.z,q.x,q.z,q.duck);if(v&&g.st!=='alert'&&blends(q)&&!(g.boss&&q.suit&&d<6&&zone(cell(q.x),cell(q.z))))v=false;const slack=(racing()&&g.st==='patrol'?.25:1)*(q.gear&&q.gear.includes('uniform')&&g.st!=='alert'?.5:1);
+ team().forEach((q,i)=>{const d=dist(g,q),ang=facing(g,q.x,q.z,d),rg=((q.duck?10:17)+(g.st==='alert'?10:0))*gloom(q,ang);let v=!q.down&&!smoked(g.x,g.z,q.x,q.z)&&d<rg&&(ang>.5||(d<1.6&&!q.duck))&&los(g.x,g.z,q.x,q.z,q.duck);if(v&&g.st!=='alert'&&blends(q)&&!(g.boss&&q.suit&&d<6&&zone(cell(q.x),cell(q.z))))v=false;const slack=(racing()&&g.st==='patrol'||tunnel(g.x)&&ledge(g)&&g.st!=='alert'?.25:1)*(q.gear&&q.gear.includes('uniform')&&g.st!=='alert'?.5:1);
   if(v){g.sn[i]+=dt*slack*DIFF[diff].see*(.28+2.1*Math.pow(1-d/rg,1.5))*(ang>.85?1.2:.6)*(g.st==='sus'?1.35:1);if(d<pd){p=q;pd=d;}}else g.sn[i]-=dt*.28;g.sn[i]=clamp(g.sn[i],0,1);if(v)seen=Math.max(seen,g.sn[i]);});
  const toP=p?Math.atan2(p.x-g.x,p.z-g.z):0;
  if(g.st!=='alert'){if(seen>=1)alert(g,p);else if(seen>.4)suspect(g,p.x,p.z);
@@ -643,7 +682,7 @@ function npc(g,dt){
  turnTo(g,5,dt);look(g,dt);
 }
 function look(g,dt){                                   // icons and light for guards and guests
- const d=dist(g,P);if(g.kind==='guard'){if(L.rick){const x=cell(g.x),y=cell(g.z),i=y*W+x;if(i!==g.lc){g.lc=i;if(at(x,y)==='x'&&!g.down)creakAt(g.x,g.z,.8);}}g.k.visible=!g.down;g.k.material.color.setHex(g.st==='alert'?0xff6b5a:g.st==='sus'?0xf3c33c:0xfff0c0);g.s.visible=g.down?d<9:g.st!=='patrol';if(g.s.visible)g.s.material.map=iconT[g.down?'z':g.st==='alert'?'!':'?'];g.ln.visible=g.mark&&!g.down;g.ln.quaternion.copy(cam.quaternion);g.armed=g.st==='alert';}
+ const d=dist(g,P);if(g.kind==='guard'){if(L.rick){const x=cell(g.x),y=cell(g.z),i=y*W+x;if(i!==g.lc){g.lc=i;if(at(x,y)==='x'&&!g.down)creakAt(g.x,g.z,.8);}}g.k.visible=!g.down;g.k.material.color.setHex(g.st==='alert'?0xff6b5a:g.st==='sus'?0xf3c33c:0xfff0c0);g.s.visible=g.down?d<9:g.st!=='patrol';if(g.s.visible)g.s.material.map=iconT[g.down?'z':g.st==='alert'?'!':'?'];g.ln.visible=g.mark&&!g.down;g.ln.quaternion.copy(cam.quaternion);g.armed=g.st==='alert';if(L.train)g.duck=tunnel(g.x)&&ledge(g);}
  else{g.s.visible=g.down?d<9:g.st==='tell'||g.see>.3||g.kind==='purser'&&!G.code;if(g.s.visible)g.s.material.map=iconT[g.down&&!(g.kind==='purser'&&!G.code)?'z':g.st==='tell'?'!':g.see>.3?'?':'k'];g.duck=g.st==='hide';}
  pose(g,dt);}
 function pose(g,dt){const t=g.down?-HP:0;g.b.rotation.x+=(t-g.b.rotation.x)*Math.min(1,dt*9);g.b.position.y=g.down?.2:0;g.b.scale.y+=((g.duck?.68:1)-g.b.scale.y)*Math.min(1,dt*10);g.s.position.y=g.down?.8:2.35;
@@ -698,10 +737,10 @@ function play(d){const h=NET.role==='host';switch(d.t){
 const mc=$('map').getContext('2d'),ec=$('eye').getContext('2d');let last={};
 const put=(i,h)=>{if(last[i]!==h){last[i]=h;$(i).innerHTML=h;}};
 function hud(){
- const st=(G.dark>0?'Lights out '+Math.ceil(G.dark)+'s \u00b7 ':'')+(G.alarm?'Alarm is on':G.guards.some(g=>g.st==='alert')?'Spotted':G.npc.some(g=>g.st==='tell')?'A guest is telling a guard':G.guards.some(g=>g.st==='sus')?'Somebody is suspicious':racing()?'They\u2019re off! Nobody\u2019s watching you':blends(P)?(P.suit?'Passing for staff':L.boat?'Blending in with the guests':'One of the crowd'):L.guests&&!pub(cell(P.x),cell(P.z))?(zone(cell(P.x),cell(P.z))===2&&P.suit?'Even staff can\u2019t be in here':'Staff only. Stay out of sight'):L.guests&&P.gun<2?'Your weapon is showing':P.run&&L.guests?'Running draws eyes':L.mine&&P.light?'Your light is on':inp.duck?'Crouching':'Quiet so far');
+ const st=(G.dark>0?'Lights out '+Math.ceil(G.dark)+'s \u00b7 ':'')+(G.alarm?'Alarm is on':G.guards.some(g=>g.st==='alert')?'Spotted':G.npc.some(g=>g.st==='tell')?'A guest is telling a guard':G.guards.some(g=>g.st==='sus')?'Somebody is suspicious':racing()?'They\u2019re off! Nobody\u2019s watching you':blends(P)?(P.suit?'Passing for staff':L.boat?'Blending in with the guests':'One of the crowd'):L.guests&&!pub(cell(P.x),cell(P.z))?(zone(cell(P.x),cell(P.z))===2&&P.suit?'Even staff can\u2019t be in here':'Staff only. Stay out of sight'):L.guests&&P.gun<2?'Your weapon is showing':P.run&&L.guests?'Running draws eyes':L.train&&tunnel(P.x)?'In the tunnel. Nobody can hear much':L.train&&ledge(P)?'Out on the ledge':L.mine&&P.light?'Your light is on':inp.duck?'Crouching':'Quiet so far');
  put('obj',goal()+`<small>${st}${L.race&&!G.alarm&&!racing()?' \u00b7 next race in '+Math.ceil(RACE-RUN-G.t%RACE)+'s':''}</small>`);put('gold',L.chute?`${G.sent} of ${L.n} sent`:P.gold+(G.co?' + '+Q.gold:'')+' '+L.unit);put('hpt','Health '+Math.max(0,Math.ceil(P.hp))+(G.co?' <i>Partner '+(coop()?Q.down?'down':Q.hp:'left')+'</i>':''));$('hp').style.width=clamp(P.hp/G.max*100,0,100)+'%';$('hp').style.background=P.hp<35?'var(--red)':'';
  put('ammo',L.carry&&P.gold?'<b>1</b>Barrel, both hands':P.gun===2?'<b>\u2013</b>Hands empty':`<b>${P.gun?G.sh:G.tr}</b>${P.gun?'Beanbag shotgun, loud':'Dart pistol, quiet'}`);if(touch){put('tLure','Noise '+G.lure);put('tSmoke','Smoke '+G.smk);}else put('kit',[own('lure')?'G: Noise makers '+G.lure:'',own('smoke')?'V: Smoke '+G.smk:'',L.mine?'L: Flashlight '+(P.light?'on':'off'):''].filter(Boolean).join('<br>'));show('scope',inp.scope);
- const k=9.6,ox=(270-W*k)/2,oy=(240-H*k)/2;mc.setTransform(1,0,0,1,0,0);mc.clearRect(0,0,270,240);mc.translate(ox,oy);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=at(x,y);if(c==='~')continue;mc.fillStyle={'#':'#d8c7ae','F':'#6b5266','r':'#6b5266','D':'#ff8a6b','c':'#8a6238','k':'#8a6238','B':'#9a6a3c','m':'#3a2a36','x':'#e0b077','S':G.alarm?'#ff4b45':'#8fe0c4','T':G.tunnel?'#8fe0c4':'#f3c33c','V':G.vault?'#8fe0c4':'#f3c33c'}[c]||(L.guests?['#2f5a50',L.race?'#6a5a2c':'#6b2438','#6b2438'][zone(x,y)]:inside(x,y)?'#51324a':'#2f1629');mc.fillRect(x*k,y*k,k+.5,k+.5);}
+ const k=Math.min(9.6,270/W),ox=(270-W*k)/2,oy=(240-H*k)/2;mc.setTransform(1,0,0,1,0,0);mc.clearRect(0,0,270,240);mc.translate(ox,oy);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=at(x,y);if(c==='~')continue;mc.fillStyle={'#':'#d8c7ae','F':'#6b5266','r':'#6b5266','D':'#ff8a6b','c':'#8a6238','k':'#8a6238','B':'#9a6a3c','m':'#3a2a36','x':'#e0b077','S':G.alarm?'#ff4b45':'#8fe0c4','T':G.tunnel?'#8fe0c4':'#f3c33c','V':G.vault?'#8fe0c4':'#f3c33c'}[c]||(L.guests?['#2f5a50',L.race?'#6a5a2c':'#6b2438','#6b2438'][zone(x,y)]:inside(x,y)?'#51324a':'#2f1629');mc.fillRect(x*k,y*k,k+.5,k+.5);}
  const X=x=>x/C*k+k/2,dot=(x,z,c,r)=>{mc.fillStyle=c;mc.beginPath();mc.arc(X(x),X(z),r,0,7);mc.fill();};
  dot(G.ex.x,G.ex.z,'#f3c33c',7);if(L.U&&!P.suit&&!G.blown&&!G.code)dot(L.U[0]*C,L.U[1]*C,'#8fe0c4',6);if(!G.code&&!G.vault){const p=L.H?{x:L.H[0]*C,z:L.H[1]*C}:G.npc[0];dot(p.x,p.z,'#f3c33c',6);dot(p.x,p.z,'#190916',2.5);}
  for(const g of G.guards)if(!g.down&&(g.mark||g.st==='alert')){dot(g.x,g.z,'#ff4b45',4.5);mc.strokeStyle='#ff4b45';mc.lineWidth=2;mc.beginPath();mc.moveTo(X(g.x),X(g.z));mc.lineTo(X(g.x)+Math.sin(g.a)*11,X(g.z)+Math.cos(g.a)*11);mc.stroke();}
@@ -711,11 +750,11 @@ function hud(){
  for(const g of G.guards)if(!g.down&&g.sn[0]>.04)arc(g,g.sn[0],g.st==='alert');for(const g of G.npc)if(!g.down&&g.see>.1&&!G.alarm)arc(g,g.see,g.st==='tell');
 }
 function view(t){
- if(water)water.material.map.offset.set(t*.012,t*.004);if(wheel)wheel.rotation.z=-t*.5;
- if(!G){const a=.32+Math.sin(t*.07)*.22,cx=(L.in[0]+L.in[2])/2*C,z=L.in[3]*C;if(L.mine){hemi.intensity=1.25;torch.intensity=60;torch.position.set(9*C,2.4,19.6*C);torch.target.position.set(3*C,.8,19.3*C);cam.position.set((10.5+Math.sin(t*.12)*.8)*C,1.75,19.9*C);cam.lookAt((2.2+Math.sin(t*.1)*.5)*C,innerWidth<innerHeight?-.6:.2,18.6*C);}else if(L.boat){const p=innerWidth<innerHeight;cam.position.set(cx+Math.sin(a-.5)*(p?44:36),7.5,z+Math.cos(a-.5)*(p?44:33));cam.lookAt(cx-(p?6:15),p?-9:-6.5,z-6);}else{cam.position.set(cx+Math.sin(a)*27,5.2,z+C/2+Math.cos(a)*24);cam.lookAt(cx-(innerWidth<innerHeight?0:8),-2.6,z-C);}gunT.visible=gunS.visible=held.visible=false;cam.fov=60;cam.updateProjectionMatrix();return;}
+ if(water)water.material.map.offset.set(t*.012,t*.004);if(wheel)wheel.rotation.z=-t*.5;if(track)rollTrain(t);
+ if(!G){const a=.32+Math.sin(t*.07)*.22,cx=(L.in[0]+L.in[2])/2*C,z=L.in[3]*C;if(L.mine){hemi.intensity=1.25;torch.intensity=60;torch.position.set(9*C,2.4,19.6*C);torch.target.position.set(3*C,.8,19.3*C);cam.position.set((10.5+Math.sin(t*.12)*.8)*C,1.75,19.9*C);cam.lookAt((2.2+Math.sin(t*.1)*.5)*C,innerWidth<innerHeight?-.6:.2,18.6*C);}else if(L.train){const p=innerWidth<innerHeight;cam.position.set((p?20:26)*C+Math.sin(t*.1)*5,6.5,5*C+(p?52:38));cam.lookAt((p?20:15)*C+Math.sin(t*.1)*4,p?-12:-8,5*C);}else if(L.boat){const p=innerWidth<innerHeight;cam.position.set(cx+Math.sin(a-.5)*(p?44:36),7.5,z+Math.cos(a-.5)*(p?44:33));cam.lookAt(cx-(p?6:15),p?-9:-6.5,z-6);}else{cam.position.set(cx+Math.sin(a)*27,5.2,z+C/2+Math.cos(a)*24);cam.lookAt(cx-(innerWidth<innerHeight?0:8),-2.6,z-C);}gunT.visible=gunS.visible=held.visible=false;cam.fov=60;cam.updateProjectionMatrix();return;}
  held.visible=!!(L.carry&&P.gold)&&!P.down;held.position.y=-.62+Math.sin(G.step*3.3)*.012;
  if(torch){torch.intensity=P.light?38:0;torch.position.set(P.x+Math.cos(P.yaw)*.1-Math.sin(P.yaw)*.75,P.h+.05,P.z-Math.sin(P.yaw)*.1-Math.cos(P.yaw)*.75);const q=Math.cos(P.pitch);torch.target.position.set(P.x-Math.sin(P.yaw)*q*8,P.h+Math.sin(P.pitch)*8,P.z-Math.cos(P.yaw)*q*8);}
- cam.position.set(P.x,P.h+Math.sin(G.step*3.3)*.025,P.z);cam.rotation.order='YXZ';cam.rotation.set(P.pitch+G.kick*(P.gun===1?.05:.015),P.yaw,P.down?.5:0);
+ cam.position.set(P.x,P.h+Math.sin(G.step*3.3)*.025+(L.train?Math.sin(t*10.1)*.006:0),P.z);cam.rotation.order='YXZ';cam.rotation.set(P.pitch+G.kick*(P.gun===1?.05:.015),P.yaw,P.down?.5:0);
  const f=inp.scope?22:72;if(Math.abs(cam.fov-f)>.1){cam.fov+=(f-cam.fov)*.3;cam.updateProjectionMatrix();}
  for(const[g,i]of[[gunT,0],[gunS,1]]){g.visible=P.gun===i&&!inp.scope&&!P.down&&!(L.carry&&P.gold);g.scale.setScalar(.72);g.position.set(i?.17:.19,-.17+Math.sin(G.step*3.3)*.008-(G.cd>.45?.02:0),(i?-.42:-.5)+G.kick*.09);g.rotation.x=G.kick*.25;}
 }
@@ -765,7 +804,7 @@ const held=keg(cam,0,-.62,-.95,.42,.95,true);held.rotation.z=HP;held.visible=fal
 window.bpBugGame=()=>'Bullion Holler, '+L.name+(coop()?' (co-op)':'');
 if(ONSITE){const s=document.createElement('script');s.src='/lib/bug.js';s.dataset.game='Bullion Holler';s.dataset.pos='tr';document.head.appendChild(s);}
 /* small hook used for testing */
-window.BH={get mem(){return{...ren.info.memory}},get G(){return G},get L(){return L},P,Q,NET,inp,key,cams,bars,flash2,lost,get bank(){return bank},get best(){return best},cash,own,useLure,useSmoke,racing,zone,step,path,los,C,mode:()=>mode,pick:(r,d,v)=>{role=r;diff=d;if(v!=null){lvl=v;buildLevel(v);}menuUI();},begin,hostNet,joinNet,coop,hold(){auto=false},tick,draw(){if(G&&!G.over)hud();view(1);ren.render(scene,cam);}};
+window.BH={get mem(){return{...ren.info.memory}},get G(){return G},get L(){return L},P,Q,NET,inp,key,cams,bars,flash2,lost,get bank(){return bank},get best(){return best},cash,own,useLure,useSmoke,racing,zone,front:()=>front(),tunnel:x=>tunnel(x),step,path,los,C,mode:()=>mode,pick:(r,d,v)=>{role=r;diff=d;if(v!=null){lvl=v;buildLevel(v);}menuUI();},begin,hostNet,joinNet,coop,hold(){auto=false},tick,draw(){if(G&&!G.over)hud();view(1);ren.render(scene,cam);}};
 requestAnimationFrame(frame);
 }
 </script>
