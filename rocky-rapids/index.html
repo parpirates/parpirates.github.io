@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Rocky Rapids | Bluegrass Pixel Co.</title>
+<meta name="description" content="Surf 18 rivers around the world, from the Amazon to Mars. Glide over waterfalls, dodge crocs and sharks, and outrun a T-rex, a yeti, a kraken and a UFO. Free on phone and computer.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Bluegrass Pixel Co."><meta property="og:title" content="Rocky Rapids"><meta property="og:description" content="Surf 18 rivers around the world, from the Amazon to Mars. Glide over waterfalls, dodge crocs and sharks, and outrun a T-rex, a yeti, a kraken and a UFO. Free on phone and computer."><meta property="og:url" content="https://bluegrasspixel.com/rocky-rapids/"><meta property="og:image" content="https://bluegrasspixel.com/rocky-rapids/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1c2a20"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rocky Rapids">
+<link rel="manifest" href="manifest.json">
+<script src="/lib/bug.js" data-game="Rocky Rapids" data-pos="tr" defer></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:'Lilita One';src:url(lilita.woff2) format('woff2');font-display:swap}@font-face{font-family:Nunito;src:url(nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+:root{color-scheme:dark;--ink:#fff;--amber:#ffb52e;--bark:#2b1c12;--leaf:#7ed04b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1c2a20;color:var(--ink);font:800 16px/1.4 Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,.num{font-family:'Lilita One',system-ui,sans-serif;font-weight:400;line-height:1;margin:0;text-shadow:0 3px 0 #0006,0 6px 20px #0007}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#load{position:fixed;inset:0;z-index:9;background:#1c2a20;overflow:hidden;transition:opacity .6s}#load.out{opacity:0;pointer-events:none}
+#load img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;animation:zoom 9s ease-out both}@keyframes zoom{from{transform:scale(1.09)}}
+#load .in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:max(9vh,28px) 22px max(5vh,20px);background:linear-gradient(180deg,#0a1a14b0,#0a1a1400 34%,#0a1a1400 66%,#0a1a14d0)}
+#load h2{font-size:clamp(58px,17vw,120px);line-height:.88;color:#ffcb45;-webkit-text-stroke:.055em #3a1d0c;paint-order:stroke fill;filter:drop-shadow(0 .06em 0 #3a1d0c) drop-shadow(0 .1em .16em #0009);text-shadow:none;transform:rotate(-3deg)}#load h2 span{display:block;color:#fff;margin-left:.35em}
+#lbar{height:14px;width:min(280px,64vw);border-radius:99px;background:#0008;border:3px solid #fff;overflow:hidden;margin:0 auto 12px}#lbar b{display:block;height:100%;background:#ffcb45;transform-origin:left;animation:fill 7s cubic-bezier(.1,.6,.3,1) both}#lbar.full b{animation:none;transform:none}@keyframes fill{from{transform:scaleX(.03)}to{transform:scaleX(.9)}}
+#load p{margin:0;font-size:16px;text-shadow:0 1px 6px #000}#load small{display:block;font-size:14px;margin-top:8px;color:#e9f2ea;text-shadow:0 1px 6px #000}
+@media(orientation:landscape){#load h2{font-size:min(22vh,8vw)}#load h2 span{margin-left:.08em}#load img{object-position:50% 12%}#load .in{align-items:flex-start;text-align:left;padding-left:5vw}#load h2{max-width:none}#lbar{margin-left:0}}
+</style>
+<div id="load"><picture><source media="(orientation:landscape)" srcset="opening-l.jpg"><img src="opening-p.jpg" alt=""></picture><div class="in"><h2>Rocky<span>Rapids</span></h2><div><div id="lbar"><b></b></div><p id="lt">Getting the river ready</p><small>Bluegrass Pixel Co.</small></div></div></div>
+<canvas id="c" aria-label="Game view"></canvas>
+<style>
+.lay{position:fixed;inset:0;pointer-events:none;padding:14px 16px 18px;display:flex;flex-direction:column}
+.lay button{pointer-events:auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.gem{width:max-content;display:flex;align-items:center;gap:8px;background:#1d130ccc;border-radius:99px;padding:7px 16px 7px 11px;font-size:19px}
+.gem svg{flex:none}
+.rnd{width:46px;height:46px;border-radius:50%;background:#1d130ccc;display:grid;place-items:center}
+#dist{font-size:32px;text-align:center}#dist small{font:800 15px Nunito,sans-serif;display:block;margin-top:4px;text-shadow:0 1px 6px #000}
+#toast{position:absolute;left:0;right:0;top:19%;text-align:center;font:400 clamp(28px,8vw,46px)/1.05 'Lilita One',sans-serif;text-shadow:0 3px 0 #0007,0 6px 24px #000a;opacity:0;transform:scale(.9);transition:opacity .25s,transform .25s;padding:0 20px}
+#toast small{display:block;font:800 17px/1.35 Nunito,sans-serif;margin-top:6px}#toast.on{opacity:1;transform:none}
+#glide{position:absolute;left:50%;bottom:34px;width:min(240px,60vw);transform:translateX(-50%);text-align:center;font-size:15px;text-shadow:0 1px 6px #000}
+#glide i{display:block;height:9px;background:#0007;border-radius:9px;overflow:hidden;margin-top:6px}#glide b{display:block;height:100%;background:var(--leaf);transform-origin:left}
+</style>
+<div class="lay" id="hud" hidden><div class="top"><div><div class="gem"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M9 0l9 8-9 14L0 8z" fill="#ffb52e"/><path d="M9 0l4 8-4 14z" fill="#ffd982"/></svg><span id="hg">0</span></div><div id="hp" aria-label="Hearts"></div></div><div id="dist" class="num"><span id="hd">0 m</span><small id="hs"></small><div id="prog"><b id="pb"></b></div></div><button class="rnd" id="pause" aria-label="Pause"><svg width="18" height="18" fill="#fff"><rect x="2" y="1" width="5" height="16" rx="2"/><rect x="11" y="1" width="5" height="16" rx="2"/></svg></button></div><div id="glide"><span id="gl"></span><i><b id="gb"></b></i></div></div>
+<div class="lay" style="justify-content:flex-start"><div id="toast" role="status"></div></div>
+<style>
+#home{justify-content:space-between}
+#home h1{font-size:clamp(46px,13vw,84px);text-align:center;margin-top:8px;color:#fff}
+#home .nosub{text-align:center;margin:6px 0 0;text-shadow:0 1px 8px #000;font-size:16px}
+#pull{text-align:center;font:400 25px 'Lilita One',sans-serif;text-shadow:0 2px 0 #0007,0 3px 14px #000;margin-bottom:12px;animation:bob 1s infinite alternate ease-in-out}@keyframes bob{to{transform:translateY(7px)}}
+#meter{height:22px;width:min(420px,86%);margin:0 auto 12px;border-radius:99px;background:linear-gradient(90deg,#c8452c,#f2a331 45%,#7ed04b 78%,#7ed04b 94%,#c8452c 99%);position:relative;border:3px solid #1d130c}
+#meter b{position:absolute;top:-7px;width:7px;height:30px;border-radius:4px;background:#fff;box-shadow:0 0 0 3px #1d130c;left:0}
+.ups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(620px,100%);margin:0 auto}
+.ups button{background:#2b1c12e6;border-radius:16px;padding:10px 4px 9px;line-height:1.2;font-size:14px;display:grid;justify-items:center;gap:4px}
+.ups button svg{width:32px;height:32px}.ups small{color:#e6d3bb;font-size:13px;font-weight:700}
+.ups em{font-style:normal;background:var(--amber);color:#3a2000;border-radius:99px;padding:3px 10px;font-weight:900}.ups button:disabled{cursor:default}.ups button:disabled em{background:#6b5a4b;color:#efe3d6}
+@media(max-height:520px){#home h1{font-size:40px;margin-top:0}#pull{font-size:21px;margin-bottom:6px}.nav button{padding:6px 4px}.nav svg{width:26px;height:26px}#home{padding-bottom:10px}}
+#locker{justify-content:flex-end;padding:0}#locker .pan{pointer-events:auto;background:#2b1c12f0;border-radius:26px 26px 0 0;padding:14px 12px 16px;display:grid;gap:11px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tabs button{background:#fff2;border-radius:99px;font-weight:900}.tabs button[aria-selected=true]{background:#fff;color:#2b1c12}
+#cards{display:grid;grid-auto-flow:column;grid-auto-columns:104px;gap:9px;overflow-x:auto;touch-action:pan-x;padding:3px;scroll-snap-type:x proximity}#cards button{background:#4a3a2c;border-radius:16px;padding:0 0 7px;overflow:hidden;font-size:14px;line-height:1.15;position:relative;scroll-snap-align:start;display:grid;align-content:start;border:3px solid #0000}#cards button img{width:100%;aspect-ratio:1;display:block;margin-bottom:5px}#cards button.on{border-color:var(--amber)}#cards button.no img{filter:brightness(.55)}#cards small{font-size:13px;font-weight:700;color:#ffd98f}
+#buy{display:flex;justify-content:space-between;align-items:center;gap:10px}#buy .go,#buy .alt{margin:0;white-space:nowrap}#buy .go{font-size:20px;padding:11px 24px}#buy .go:disabled{background:#6b5a4b;color:#efe3d6}#ln{font:400 23px/1.1 'Lilita One',sans-serif}#ln small{display:block;font:700 14px/1.3 Nunito,sans-serif;color:#e6d3bb;margin-top:3px}
+.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(400px,100%);margin:0 auto}.nav button{background:#1d130cb8;border-radius:20px;padding:9px 4px 10px;display:grid;justify-items:center;gap:3px;font-size:15px;line-height:1.15;position:relative}.nav svg{width:34px;height:34px}.nav i{display:none;position:absolute;top:8px;right:24%;width:14px;height:14px;border-radius:50%;background:#ff3b4e;border:2px solid #fff}.nav .new i{display:block}
+.sheet{justify-content:flex-end;padding:0!important}.sheet .pan{pointer-events:auto;background:#2b1c12f0;border-radius:26px 26px 0 0;padding:16px 14px 18px;display:grid;gap:13px}.shead{display:flex;justify-content:space-between;align-items:center;gap:12px}.shead h2{font-size:28px}.shead .alt{margin:0;flex:none}.sheet .ups button{background:#4a3a2c}#world .tabs{margin-top:14px;width:100%}
+#locker .bar{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between}
+@media(min-aspect-ratio:1/1){#locker .pan{position:absolute;right:0;top:0;bottom:0;width:min(420px,52vw);border-radius:26px 0 0 26px;align-content:center}#cards{grid-auto-flow:row;grid-auto-columns:auto;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));overflow-y:auto;overflow-x:hidden;touch-action:pan-y;max-height:min(50vh,420px)}#locker .bar{right:auto}}
+.modal>.wide{width:min(560px,100%);max-height:94vh;display:flex;flex-direction:column;padding:22px 16px}#wl{overflow-y:auto;grid-auto-rows:max-content;touch-action:pan-y;display:grid;gap:8px;margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+#wl button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;border-radius:16px;padding:11px 14px;color:#fff;text-shadow:0 1px 4px #000a;gap:2px 8px;line-height:1.2}#wl button small{font-weight:700;font-size:13px;grid-column:1}#wl button:disabled{filter:grayscale(.8) brightness(.55);cursor:default}#wl .st{grid-row:1/3;grid-column:2;font-size:19px;letter-spacing:1px;color:#ffd34d}#wl .all{grid-column:1/-1;background:linear-gradient(90deg,#3f8a4a,#c98a34,#3f7fb0,#7a5ab0)}
+#wt{grid-template-columns:repeat(2,minmax(0,1fr))}#wt button{font:400 21px 'Lilita One',sans-serif;background:none;border-radius:0;border-bottom:4px solid #fff3;color:#d9c8b4}#wt button[aria-selected=true]{background:none;color:#fff;border-color:var(--amber)}#world .tabs#dl{margin-top:10px}#wl h3{font:400 21px 'Lilita One',sans-serif;margin:8px 0 0;grid-column:1/-1;text-align:left}.ms{grid-column:1/-1;background:#4a3a2c;border-radius:16px;padding:11px 14px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:7px 10px}.ms small{color:#ffd98f;font-size:14px}.ms i{grid-column:1/-1;height:8px;background:#0006;border-radius:9px;overflow:hidden}.ms b{display:block;height:100%;background:var(--leaf);transform-origin:left}#goal{width:max-content;max-width:92%;margin:0 auto 12px;background:#1d130ccc;border-radius:99px;padding:8px 18px;text-align:center;font-size:16px}.nav .new i{display:block}#over>div p{margin-top:8px}
+#dl button{font-size:16px}#dl button[aria-selected=true]{background:var(--amber);color:#3a2000}
+#hp{display:flex;gap:3px;margin-top:8px}#hp svg{width:23px;height:21px;filter:drop-shadow(0 2px 3px #0009)}#prog{height:7px;width:min(150px,34vw);background:#0007;border-radius:9px;margin:7px auto 0;overflow:hidden}#prog b{display:block;height:100%;background:var(--amber);transform-origin:left}
+#stars{font-size:52px;letter-spacing:6px;color:#ffd34d;line-height:1.1;margin-top:8px}.modal ul{list-style:none;padding:0;margin:10px 0 0;text-align:left;display:inline-block}
+.modal{position:fixed;inset:0;display:grid;place-items:center;background:#0c130ea6;padding:20px;text-align:center}
+.modal>div{background:#2b1c12f2;border-radius:28px;padding:28px 24px;width:min(400px,100%)}
+.modal h2{font-size:34px}.modal .num.big{font-size:54px;color:var(--amber);margin:14px 0 4px}.modal p{margin:6px 0 0;color:#efdfca}
+.go{background:var(--amber);color:#3a2000;font:400 23px 'Lilita One',sans-serif;border-radius:99px;padding:13px 34px;margin-top:20px}
+.alt{background:#fff2;border-radius:99px;padding:11px 24px;margin-top:10px}
+.lay{padding:calc(14px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) calc(16px + var(--safe-area-inset-right,env(safe-area-inset-right,0px))) calc(18px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) calc(16px + var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
+.sheet .pan,#locker .pan{padding-bottom:calc(18px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}#locker .bar{top:calc(14px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));left:calc(16px + var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}
+.modal{padding:calc(16px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) calc(16px + var(--safe-area-inset-right,env(safe-area-inset-right,0px))) calc(16px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) calc(16px + var(--safe-area-inset-left,env(safe-area-inset-left,0px)))}.modal{grid-template-rows:minmax(0,1fr)}.modal>div{max-height:100%;overflow-y:auto}.modal>.wide{max-height:100%;overflow:hidden}#glide{bottom:calc(34px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+</style>
+<style>#bp-bug,#bp-bug-pop{display:none}body:has(#home:not([hidden])):not(:has(#world:not([hidden]),#shop:not([hidden]))) :is(#bp-bug,#bp-bug-pop),body:has(#paused:not([hidden]),#over:not([hidden])) :is(#bp-bug,#bp-bug-pop){display:block}#bp-bug.bp{}body>#bp-bug{font-size:14px;opacity:.9;min-height:40px}#allg{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px));pointer-events:auto;min-height:40px;display:flex;align-items:center;padding:0 14px;border-radius:99px;background:#0a140e8c;border:1px solid #fff5;color:#fff;font:700 14px/1 system-ui,sans-serif;text-decoration:none}@media(max-aspect-ratio:1/1){#home h1{margin-top:50px}}</style><div class="lay" id="home" hidden><a id="allg" href="/#games">All games</a><h1>Rocky Rapids</h1>
+<div><div id="goal" hidden></div><div id="pull">Hold to surf</div><div id="meter" hidden><b id="nd"></b></div><div class="nav" id="nav"><button id="where"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#3f9ad0"/><path d="M8 10q5-5 9-2t-1 6-1 7-5-3-2-8zM20 17q5-1 6 1-2 6-5 7-2-4-1-8z" fill="#7ed04b"/></svg><span id="wn"></span><i></i></button><button id="upb"><svg viewBox="0 0 32 32"><path d="M16 3l11 12h-6v13H11V15H5z" fill="#ffb52e"/></svg>Upgrades<i></i></button><button id="lock"><svg viewBox="0 0 32 32"><path d="M11 5q5 4 10 0l8 5-3 7-4-2v13H10V15l-4 2-3-7z" fill="#ff7a5c"/></svg>Locker<i></i></button></div></div></div>
+<div class="lay sheet" id="shop" hidden><div class="pan"><div class="shead"><h2>Upgrades</h2><div class="gem"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M9 0l9 8-9 14L0 8z" fill="#ffb52e"/><path d="M9 0l4 8-4 14z" fill="#ffd982"/></svg><span id="bank">0</span></div></div><div class="ups" id="ups"></div><div class="shead"><span id="sub"></span><button class="alt" id="sx">Done</button></div></div></div>
+<div class="lay" id="locker" hidden><div class="bar"><div class="gem"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M9 0l9 8-9 14L0 8z" fill="#ffb52e"/><path d="M9 0l4 8-4 14z" fill="#ffd982"/></svg><span id="lb"></span></div></div><div class="pan"><div class="tabs" role="tablist"><button role="tab" data-k="w">Surfers</button><button role="tab" data-k="f">Outfits</button><button role="tab" data-k="b">Boards</button></div><div id="cards"></div><div id="buy"><div id="ln"></div><div style="display:flex;gap:8px"><button class="go" id="get"></button><button class="alt" id="lx">Done</button></div></div></div></div>
+<div class="modal" id="world" hidden><div class="wide"><div class="tabs two" id="wt" role="tablist"><button role="tab" data-k="r">Rivers</button><button role="tab" data-k="c">Challenges</button></div><div class="tabs" id="dl"></div><div id="wl"></div><button class="alt" id="wx">Back</button></div></div>
+
+<div class="modal" id="paused" hidden><div><h2>Paused</h2><p>Drag left and right to steer. In the air, keep holding to glide. Arrow keys and Space work too.</p><button class="go" id="resume">Keep surfing</button><br><button class="alt" id="quit">End run</button><br><button class="rnd" id="snd" aria-label="Sound" style="margin:14px auto 0"></button></div></div>
+<div class="modal" id="over" hidden><div><h2 id="ot"></h2><div id="stars"></div><div class="num big" id="od"></div><p id="op"></p><p id="on"></p><button class="go" id="next">Next river</button><br><button class="alt" id="redo">Ride again</button></div></div>
+<script src="models.js?v=f0aaf55b"></script>
+<script>addEventListener('error',()=>{const l=document.getElementById('lt');if(l&&!window.READY)l.textContent='The 3D view could not start here. Check your connection, or try another browser.'},true)</script>
+<script src="game.js?v=e5ef407a"></script></body></html>
