@@ -21,6 +21,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="/lib/bp.js" defer></script>
 <script src="/lib/bug.js" data-game="Ravenfjord" data-pos="tr" defer></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
@@ -95,11 +96,12 @@ canvas.map{width:100%;border-radius:5px;display:block;touch-action:manipulation;
 .glow{outline:3px solid #ffc84a!important;outline-offset:3px;animation:gw 1.1s ease-in-out infinite}@keyframes gw{50%{outline-color:#ffc84a33;box-shadow:0 0 22px #ffc84a88}}@media(prefers-reduced-motion:reduce){.glow{animation:none}}
 body:has(#sheet.on) #gd{top:8px;z-index:30;background:#10191a}body:has(#gd:not([hidden])) #gl{display:none}body:has(#gd:not([hidden])) .sh{max-height:calc(100vh - 150px)}body:has(#sheet.on) #gd em{display:none}#gd em{display:block;font-style:normal;color:#f2c565;font-size:16px}#gd em:empty{display:none}
 @media(max-width:600px){#gd{top:112px}.fight #gd{top:126px;left:auto;right:10px;transform:none;width:min(262px,66vw)}.fight #gd p{font-size:15px}}@media(max-height:480px){#gd{top:8px;width:min(330px,44vw);padding:6px 12px 8px}#gd p{font-size:14px}}
+#acc{margin:12px 0 2px;font-size:16px;max-width:44ch;text-shadow:0 1px 6px #000}#acc[hidden]{display:none}#acc a{color:#f2c565;display:inline-block;padding:6px 0}
 #bp-bug{display:none}body:has(#title.on) #bp-bug,body:has(#sheet.on) #bp-bug{display:block}body:has(#gd:not([hidden])) #bp-bug{display:none!important}#sitehome{position:absolute;top:14px;left:5vw;color:#d9d2bf;font-size:16px;text-decoration:none;padding:8px 0;text-shadow:0 1px 6px #000}#sitehome:hover{text-decoration:underline}
 </style></head><body>
 <canvas id="c" aria-label="Ravenfjord game view" tabindex="0"></canvas>
 <div id="load"><h1>Ravenfjord</h1><div class="bar"><i id="lb"></i></div><div id="lt">Raising the sail</div></div>
-<div id="title"><a id="sitehome" href="/#games">&larr; All games</a><h1>Ravenfjord</h1><p>Build a village and sail the whole Earth. Trade, raid, found your own towns and face five rival jarls.</p><div class="btns" id="tb"></div><small>A Bluegrass Pixel Co. game</small></div>
+<div id="title"><a id="sitehome" href="/#games">&larr; All games</a><h1>Ravenfjord</h1><p>Build a village and sail the whole Earth. Trade, raid, found your own towns and face five rival jarls.</p><div class="btns" id="tb"></div><div id="acc" hidden></div><small>A Bluegrass Pixel Co. game</small></div>
 <div class="hud" id="top" hidden><div id="res"></div><div id="day"></div></div>
 <button class="hud" id="gear" aria-label="Menu" style="top:8px;right:10px;z-index:8" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <div class="hud" id="gl" hidden></div>
@@ -116,6 +118,6 @@ body:has(#sheet.on) #gd{top:8px;z-index:30;background:#10191a}body:has(#gd:not([
 <script>(function(){function say(t){var e=document.getElementById('lt');if(e&&document.getElementById('load')){e.textContent=t;e.style.maxWidth='34ch';e.style.textAlign='center'}}
 var ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2')}catch(e){}
 if(!ok)say('This browser cannot show 3D graphics right now. Try Chrome, Edge or Safari, close a few other tabs, or use another device.');
-else addEventListener('error',function(e){if(e.message||/script/i.test(e.target&&e.target.tagName))say('Something stopped the game from loading. Check your connection and reload the page.')},true)})()</script>
+else addEventListener('error',function(e){if(e.message||/(ravenfjord|ui)\.js/.test(e.target&&e.target.src||''))say('Something stopped the game from loading. Check your connection and reload the page.')},true)})()</script>
 <script type="module" src="js/ravenfjord.js"></script>
 <div id="gd" hidden></div><div id="scn" hidden></div></body></html>
