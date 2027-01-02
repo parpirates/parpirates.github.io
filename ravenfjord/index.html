@@ -113,5 +113,9 @@ body:has(#sheet.on) #gd{top:8px;z-index:30;background:#10191a}body:has(#gd:not([
 <div id="hsea" hidden><div class="hud" id="sbar"><div class="bar h"><i id="hull" style="background:#b58a55"></i></div><div id="spd" style="font-weight:700;font-size:15px"></div></div><div class="hud" id="wind"><span></span><svg viewBox="-20 -20 40 40"><circle r="18" fill="#131c1dc0" stroke="#efe5d066"/><path d="M0-13L7 6L0 2L-7 6Z" fill="#efe5d0"/></svg></div><div class="hud" id="mbar" hidden><b></b><div class="bar"><i style="background:#c44a38"></i></div></div><div class="hud" id="seab"><button data-k="map">Map</button><button id="sailb" data-k="dodge">Lower sail</button><button id="fpt" data-k="heavy">Fire pot</button><button id="vol" class="p" data-k="atk">Volley</button></div></div>
 <div id="nums"></div><div id="fade"><span></span></div>
 <div id="sheet"><div class="sh" role="dialog" aria-modal="true"><header><h2></h2><button aria-label="Close" id="cls">&times;</button></header><div class="bd"></div></div></div>
+<script>(function(){function say(t){var e=document.getElementById('lt');if(e&&document.getElementById('load')){e.textContent=t;e.style.maxWidth='34ch';e.style.textAlign='center'}}
+var ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2')}catch(e){}
+if(!ok)say('This browser cannot show 3D graphics right now. Try Chrome, Edge or Safari, close a few other tabs, or use another device.');
+else addEventListener('error',function(e){if(e.message||/script/i.test(e.target&&e.target.tagName))say('Something stopped the game from loading. Check your connection and reload the page.')},true)})()</script>
 <script type="module" src="js/ravenfjord.js"></script>
 <div id="gd" hidden></div><div id="scn" hidden></div></body></html>
